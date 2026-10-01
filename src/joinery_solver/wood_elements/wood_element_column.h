@@ -15,6 +15,8 @@ public:
     std::vector<session_cpp::Plane> cuts; // Planes the solid is cut by, each keeping the side its normal points to; call invalidate_geometry() after assigning.
     std::vector<session_cpp::Polyline> profile; // Section loops in the profile frame the section was placed from, loop 0 the outline, then holes; empty when the section was given.
     double rotation = 0.0; // Degrees the profile x axis turns from world x about the axis.
+    session_cpp::Polyline head; // Closed head section at the axis base, as many points as the section and corner i of one facing corner i of the other; empty for no head.
+    double head_height = 0.0; // Length of the head at the axis top, where the head section replaces the section in one solid.
 
 private:
     mutable std::optional<session_cpp::Mesh> _element_geometry_mesh; // Cache of the mesh form.
