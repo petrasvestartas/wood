@@ -66,9 +66,9 @@ Eccentric crossing roundwood trunks joined at 60° by conical cross-lap tiles (`
 
 \include{lineno} elements/element_edge_raw_cross.cpp
 
-## All five Joinery Solver connection types on raw wood
+## Four Joinery Solver connection types on raw wood
 
-All five curve-axis and pair-polygon connection configurations on 3D-scanned spruce trunks side by side (Thesis Fig. 5.3 A–E and 5.42): two parallel `Side-Side` raw logs interlocked along surfaced inner cheeks by a vertical-drop longitudinal cog key (A), an inclined `Top-Side` angled tenon-and-mortise branch sliding along its axis into a spot-faced pocket mortise with a transverse wooden pin (B, Fig. 5.42), an eccentric 60° `Cross` 6-cut extended conical cross-lap with a central wooden pin (C), two obliquely crossed `Top-Top` raw trunks resting on a surfaced contact saddle with four vertical wooden dowels (D), and a colinear `End-End` *Trait de Jupiter* hooked cogged scarf (`cogged_lap_folding_wedges_splice`) locked by twin opposing hardwood folding wedges and two vertical pins (E).
+The four curve-axis and pair-polygon Joinery Solver connection configurations on 3D-scanned spruce trunks side by side (Thesis Fig. 5.3 A–D, 5.41 D, 5.42 and 5.44): two staggered `Side-Side` raw logs surfaced along their shared seam and interlocked by a vertical-drop cog (A), an inclined `Top-Side` round-wood tenon-and-mortise T-joint with four 45° chamfered shoulder/bisector cuts seated into a compact chamfered pocket and locked by a transverse wooden pin (B), an eccentric 60° `Cross` 6-cut extended conical cross-lap with a central wooden pin (C), and two obliquely crossed `Top-Top` raw trunks resting on a chamfered contact saddle with four vertical wooden dowels (D).
 
 | assembly | apart | still |
 |---|---|---|
@@ -76,19 +76,9 @@ All five curve-axis and pair-polygon connection configurations on 3D-scanned spr
 
 \include{lineno} elements/element_edge_raw_joints.cpp
 
-## Castellated shear-cog and butterfly-key slab
-
-Side-to-side slab joinery on four full-length parallel scanned spruce trunks surfaced flat along their top deck while preserving natural round bark underneath and on the outer flanks: five alternating 22 mm castellated longitudinal shear cogs interlock adjacent logs along every seam, reinforced by transverse cylindrical wooden dowels and staggered inlaid double-dovetail butterfly keys.
-
-| assembly | apart | still |
-|---|---|---|
-| ![](joint_library/assembly_element_edge_raw_parallel.gif) | ![](joint_library/assembly_element_edge_raw_parallel.png) | ![](elements/element_edge_raw_parallel.png) |
-
-\include{lineno} elements/element_edge_raw_parallel.cpp
-
 ## Cantilevered grooved stave bench
 
-Cantilevered raw-wood wall-to-deck bench prototype (Thesis Fig. 5.22 B, 5.23 and 5.44): eight vertical scanned spruce wall logs arranged in two cheek-to-cheek rows carry minimally milled rectangular through-tenons terminating flush with the flat planed seat surface, supporting four cantilevered deck staves with planed outer benchmark flanks, natural round bark soffits underneath, stepped longitudinal rabbet grooves, and 10 mm radius transverse wooden dowels.
+Cantilevered raw-wood bench prototype (Thesis Fig. 5.22 B, 5.23 and 5.44): eight vertical scanned spruce round-wood legs arranged in two rows preserve their natural round bark cylinders and carry minimally milled rectangular through-tenons with four-sided 45° chamfered shoulder cuts, supporting four cantilevered deck staves surfaced flat on top and on both outer reference flanks while retaining natural round bark soffits underneath, stepped longitudinal rabbet grooves, and 10 mm radius transverse wooden dowels.
 
 | assembly | apart | still |
 |---|---|---|
@@ -96,9 +86,9 @@ Cantilevered raw-wood wall-to-deck bench prototype (Thesis Fig. 5.22 B, 5.23 and
 
 \include{lineno} elements/element_edge_raw_bench.cpp
 
-## Side-to-top half-dovetail nexorade and six-panel dowel-nut prototype
+## Doubly curved side-to-top nexorade shell
 
-Side-to-top reciprocal raw-wood framing and recessed roof panelling (Thesis Fig. 5.45 D3, 5.46, 5.47 A–C and 9.8 A–D): an eight-log multi-cell woven planar reciprocal grillage with upward-oriented stopped half-dovetail joints and an underside fourth-corner closure allowing collision-free vertical assembly (left), beside the seventeen-log, six-panel staggered reciprocal raw-wood prototype joined at twenty-four T-nodes by Dowel-Nut connections (spot-faced saddle + axial dowel anchored into an intersecting vertical cylindrical cross-plug) and six recessed planar timber panels seated flush into surfaced log rebates (right).
+Doubly curved `Side-to-Top` reciprocal raw-wood shell generated from a synclastic 4×6 quad-mesh vault surface (Thesis Fig. 9.5, 9.6, 9.7, 9.8 and 9.21): thirty-five scanned spruce roundwood logs follow checkerboard translational Nexor axes around reciprocal engagement windows, surfaced tangent to the curved shell on top with chamfered ends hiding curvature shift, and joined at fifty-eight `Side-to-Top` milled side-saddle pockets with axial wooden dowels.
 
 | assembly | apart | still |
 |---|---|---|
@@ -158,23 +148,13 @@ Single- and double-ring spatial reciprocal roundwood shells (Thesis Fig. 5.62 A1
 
 ## Segmented three-row staggered raw-timber arch
 
-IBOIS segmented three-row staggered raw-timber arch (Thesis Fig. 8.7, 8.9, 8.16 and 8.17): ten scanned spruce log segments sawn flat only on their two vertical side cheeks while retaining natural round bark on both extrados and intrados, landing on horizontal springing cuts and interlocked end-to-end within each ply by multi-tenon radial finger butt joints and side-by-side across every staggered overlap by four-ridge longitudinal cheek groove pockets.
+IBOIS segmented 15-element three-row staggered raw-timber arch (Thesis Fig. 8.7, 8.9, 8.14, 8.16 and 8.17): five scanned spruce log segments per ply sawn flat on their two vertical side cheeks while retaining natural round bark on both extrados and intrados, landing on horizontal springing cuts and interlocked end-to-end within each ply by 9-band radial multi-finger butt joints and side-by-side across every staggered bisector overlap by alternating extruded male ridges and recessed female finger-groove slots.
 
 | assembly | apart | still |
 |---|---|---|
 | ![](joint_library/assembly_element_edge_raw_arch.gif) | ![](joint_library/assembly_element_edge_raw_arch.png) | ![](elements/element_edge_raw_arch.png) |
 
 \include{lineno} elements/element_edge_raw_arch.cpp
-
-## Pointed Gothic tree-fork portal nave
-
-Two-bay pointed tree-fork portal nave (Thesis Appendix A Fig. A.3 B–C): four vertical roundwood piers topped by bifurcated spruce Y-fork capitals (`raw_fork_1`) branch inward so both limbs of each natural fork triangulate the inclined pointed Gothic arch rafters via pegged stopped-dovetail half-lap joints, meeting at pointed crown bridles and tied longitudinally by two raw-wood purlins in eccentric conical cross-laps.
-
-| assembly | apart | still |
-|---|---|---|
-| ![](joint_library/assembly_element_edge_raw_fork_arch.gif) | ![](joint_library/assembly_element_edge_raw_fork_arch.png) | ![](elements/element_edge_raw_fork_arch.png) |
-
-\include{lineno} elements/element_edge_raw_fork_arch.cpp
 
 ## Bifurcated fork pavilion
 
@@ -203,8 +183,8 @@ Diameters D, tapers and fork angles of debarked roundwood logs and naturally gro
 | --- | --- | --- | --- |
 | Conical cross-lap (`cross_half_lap`, `cross_sliced_half_lap`, `segment_proxy`) | Axis offset dz = 0.44 to 0.50 D, pocket depth under D / 3 (over 2 D / 3 section preserved) | Conical pocket mouth stretched past local bark overhang | 16 to 20 mm central or crossed diagonal hardwood pins |
 | Dovetail T-bridle & wedged tusk tenon (`dovetail_t_bridle`, `horizontally_wedged_tusk_tenon`) | Full-depth bridle tines or 0.36 D protruding through-tenon | Squared entering cheeks + spot-faced carrier entry and exit seats | Twin opposing horizontal hardwood keys or dovetail bridle |
-| Side-to-top half-dovetails, dowel-nut & serrated fingers | Stopped dovetail 0.72 D, 3-tooth finger tenons, recessed panel rebates | Spot-faced cheek saddles + top panel rebates | Axial bolts into vertical cylindrical dowel-nuts, hardwood pins |
-| Hooked cogged, Jupiter & radial finger arch scarfs | Lap length 2.0 to 2.9 D or 3-tenon radial finger butt | Radial `raw_overshoot` + sawn side cheeks keeping bark extrados/intrados | Folding wedges, longitudinal cheek grooves and transverse dowels |
-| Castellated shear-cog, rabbeted bench & butterfly-key slabs | 12 to 22 mm longitudinal seam cogs/rabbets, key depth 0.22 D | Surfaced top deck, natural bark soffit and milled wall tenons | Inlaid flared butterfly keys + 20 mm transverse wooden dowels |
+| Side-to-top curved nexorade saddles & chamfered roundwood T-joints | Milled flat side-saddle 0.30 D or through/blind tenon with 45° chamfered cuts | Top shell surfacing + chamfered top ends + 45° shoulder/bisector cuts | Axial wooden dowels & transverse wooden pins |
+| Radial multi-finger arch butts & lateral groove stripes | 9-band radial butt fingers (15 mm) + 5-stripe bisector lateral finger-grooves (±6 mm) | Sawn side cheeks keeping natural round bark extrados and intrados | Interlocking lateral male/female stripe ridges |
+| Rabbeted raw-wood stave decks | 10 to 20 mm stepped longitudinal seam rabbets | Surfaced top deck, planed outer flanks, natural round bark soffit | 10 mm radius transverse wooden dowels |
 
-Sources: [Vestartas (2021)](https://raw.githubusercontent.com/petrasvestartas/storage/refs/heads/main/images/papers/2021_phd_thesis.pdf), chapters 2, 5.2–5.5, 8.2–8.3, 9.1–9.4 and appendices A.3–A.4 (Rossiniere spruce fork truss, cantilevered grooved stave bench, side-to-top dowel-nut nexorade, segmented three-row raw-timber arch, conical reciprocal shells and pointed fork arch nave); Vestartas, Rezaei Rad & Weinand (2021), *Robotically-Fabricated Nexorades from Whole Timber*; Rogeau, Latteur & Weinand (2021), *An Integrated Design Tool for Timber Plate Structures to Generate Joints Geometry, Fabrication Toolpath, and Robot Trajectories*; Mollica & Self (2016), *Tree Fork Truss: Geometric Strategies for Exploiting Inherent Material Form*, *Advances in Architectural Geometry* (Hooke Park Wood Chip Barn); Zachary Mollica, [*From tree scan to building component*](https://zacharymolli.ca/from-tree-scan-to-building-component/), [*Ground to Crown*](https://zacharymolli.ca/ground-to-crown/) and [*Weird Wood Index*](https://zacharymolli.ca/weird-wood-index/); Bauer & Pauli (2024), *Joinery Compendium*.
+Sources: [Vestartas (2021)](https://raw.githubusercontent.com/petrasvestartas/storage/refs/heads/main/images/papers/2021_phd_thesis.pdf), chapters 2, 5.2–5.5, 8.4–8.5, 9.1–9.6 and appendix A (Rossiniere spruce fork truss, cantilevered grooved stave bench with minimally milled chamfered tenons, doubly curved side-to-top nexorade shell, segmented 15-element raw-timber arch and conical reciprocal shells); Vestartas, Rezaei Rad & Weinand (2021), *Robotically-Fabricated Nexorades from Whole Timber*; Rogeau, Latteur & Weinand (2021), *An Integrated Design Tool for Timber Plate Structures to Generate Joints Geometry, Fabrication Toolpath, and Robot Trajectories*; Mollica & Self (2016), *Tree Fork Truss: Geometric Strategies for Exploiting Inherent Material Form*, *Advances in Architectural Geometry* (Hooke Park Wood Chip Barn); Zachary Mollica, [*From tree scan to building component*](https://zacharymolli.ca/from-tree-scan-to-building-component/), [*Ground to Crown*](https://zacharymolli.ca/ground-to-crown/) and [*Weird Wood Index*](https://zacharymolli.ca/weird-wood-index/); Bauer & Pauli (2024), *Joinery Compendium*.
