@@ -66,9 +66,9 @@ Eccentric crossing roundwood trunks joined at 60° by conical cross-lap tiles (`
 
 \include{lineno} elements/element_edge_raw_cross.cpp
 
-## Tusk tenon, dovetail brace, Jupiter scarf and dowelled lap
+## All five Joinery Solver connection types on raw wood
 
-All primary connection topologies on 3D-scanned spruce trunks (Thesis Fig. 5.3 A–E): a horizontally wedged through tusk tenon post (`horizontally_wedged_tusk_tenon`, with spot-faced entry and exit seats and twin opposing horizontal hardwood keys) beside an inclined pegged stopped-dovetail half-lap strut (`pegged_angled_stopped_dovetail_half_lap`) on one raw carrier (left), a colinear *Trait de Jupiter* hooked cogged scarf (`cogged_lap_folding_wedges_splice`) locked by full-height opposing folding wedges and two cylindrical pins (bottom right), and a top-to-top overlapping raw-log splice with a surfaced contact saddle and four vertical wooden dowels (top right, Fig. 5.3 D).
+All five curve-axis and pair-polygon connection configurations on 3D-scanned spruce trunks side by side (Thesis Fig. 5.3 A–E and 5.42): two parallel `Side-Side` raw logs interlocked along surfaced inner cheeks by a vertical-drop longitudinal cog key (A), an inclined `Top-Side` angled tenon-and-mortise branch sliding along its axis into a spot-faced pocket mortise with a transverse wooden pin (B, Fig. 5.42), an eccentric 60° `Cross` 6-cut extended conical cross-lap with a central wooden pin (C), two obliquely crossed `Top-Top` raw trunks resting on a surfaced contact saddle with four vertical wooden dowels (D), and a colinear `End-End` *Trait de Jupiter* hooked cogged scarf (`cogged_lap_folding_wedges_splice`) locked by twin opposing hardwood folding wedges and two vertical pins (E).
 
 | assembly | apart | still |
 |---|---|---|
@@ -78,7 +78,7 @@ All primary connection topologies on 3D-scanned spruce trunks (Thesis Fig. 5.3 A
 
 ## Castellated shear-cog and butterfly-key slab
 
-Side-to-side slab joinery on four parallel scanned spruce trunks surfaced flat along their top deck while preserving natural round bark underneath and on the outer flanks: five alternating 22 mm castellated longitudinal shear cogs interlock adjacent logs along every seam, reinforced by transverse cylindrical wooden dowels and staggered inlaid double-dovetail butterfly keys.
+Side-to-side slab joinery on four full-length parallel scanned spruce trunks surfaced flat along their top deck while preserving natural round bark underneath and on the outer flanks: five alternating 22 mm castellated longitudinal shear cogs interlock adjacent logs along every seam, reinforced by transverse cylindrical wooden dowels and staggered inlaid double-dovetail butterfly keys.
 
 | assembly | apart | still |
 |---|---|---|
@@ -88,7 +88,7 @@ Side-to-side slab joinery on four parallel scanned spruce trunks surfaced flat a
 
 ## Cantilevered grooved stave bench
 
-Cantilevered raw-wood wall-to-deck bench prototype (Thesis Fig. 5.22, 5.23 and 5.44): four vertical scanned spruce wall logs with surfaced inner cheeks and minimally milled rectangular top tenons support four cantilevered deck staves surfaced flat on top while keeping natural round bark underneath, interlocked along every longitudinal seam by stepped rabbet grooves and 10 mm radius transverse wooden dowels.
+Cantilevered raw-wood wall-to-deck bench prototype (Thesis Fig. 5.22 B, 5.23 and 5.44): eight vertical scanned spruce wall logs arranged in two cheek-to-cheek rows carry minimally milled rectangular through-tenons terminating flush with the flat planed seat surface, supporting four cantilevered deck staves with planed outer benchmark flanks, natural round bark soffits underneath, stepped longitudinal rabbet grooves, and 10 mm radius transverse wooden dowels.
 
 | assembly | apart | still |
 |---|---|---|
@@ -96,9 +96,9 @@ Cantilevered raw-wood wall-to-deck bench prototype (Thesis Fig. 5.22, 5.23 and 5
 
 \include{lineno} elements/element_edge_raw_bench.cpp
 
-## Side-to-top dovetail pinwheel, dowel-nut and panelled bay
+## Side-to-top half-dovetail nexorade and six-panel dowel-nut prototype
 
-Side-to-top reciprocal raw-wood framing and recessed roof panelling (Thesis Fig. 5.45, 5.46, 5.47 and 9.8): a four-log cyclic reciprocal pinwheel with upward-oriented stopped half-dovetails and an upward-projecting fourth-corner dovetail closure allowing collision-free vertical assembly (left), beside a panelled raw-wood bay combining Dowel-Nut T-joints (spot-faced saddle + axial dowel anchored by an intersecting vertical cross-plug), three-tooth serrated finger pockets, and recessed planar timber panels seated flush into surfaced log rebates (right).
+Side-to-top reciprocal raw-wood framing and recessed roof panelling (Thesis Fig. 5.45 D3, 5.46, 5.47 A–C and 9.8 A–D): an eight-log multi-cell woven planar reciprocal grillage with upward-oriented stopped half-dovetail joints and an underside fourth-corner closure allowing collision-free vertical assembly (left), beside the seventeen-log, six-panel staggered reciprocal raw-wood prototype joined at twenty-four T-nodes by Dowel-Nut connections (spot-faced saddle + axial dowel anchored into an intersecting vertical cylindrical cross-plug) and six recessed planar timber panels seated flush into surfaced log rebates (right).
 
 | assembly | apart | still |
 |---|---|---|
@@ -108,7 +108,7 @@ Side-to-top reciprocal raw-wood framing and recessed roof panelling (Thesis Fig.
 
 ## Triangular tree-fork space truss
 
-The seven-member Rossiniere triangular space truss reconstructed from three 3D-scanned spruce forks (`raw_fork_0..2`) and four straight logs (`raw_log_0..3`): chord proxies solve four stop-splayed cogged scarf splices (`stop_splayed_cogged_scarf`) combining sloped scarf tables, central tension hooks and pairs of cylindrical wooden pins, while `EdgeRawElement::branch_proxy` solves three cyclic pegged stopped-dovetail half-lap fork-branch joints (`pegged_angled_stopped_dovetail_half_lap`) triangulating all three chords into a collision-free assembly sequence.
+The seven-member Rossiniere triangular space truss reconstructed from three 3D-scanned spruce forks (`raw_fork_0..2`) and four straight logs (`raw_log_0..3`, Thesis Fig. 5.43 C): chord proxies solve four stop-splayed cogged scarf splices (`stop_splayed_cogged_scarf`) combining sloped scarf tables, central tension hooks and pairs of cylindrical wooden pins, while `EdgeRawElement::branch_proxy` solves three cyclic pegged stopped-dovetail half-lap fork-branch joints (`pegged_angled_stopped_dovetail_half_lap`) triangulating all three chords into a collision-free assembly sequence.
 
 | assembly | apart | still |
 |---|---|---|
@@ -118,7 +118,7 @@ The seven-member Rossiniere triangular space truss reconstructed from three 3D-s
 
 ## Reciprocal conical nexorade
 
-A six-log raw-wood reciprocal nexorade where four transverse spruce logs weave alternately over and under two tip-to-butt longitudinal trunks around three cyclic windows. All eight eccentric crossings (dz = ±54 mm, pocket depth under D / 3) use six-cut conical cross-lap joints whose sloped cheeks allow each woven rung to rotate 30° into seat about its midpoint before locking with cylindrical wooden pins.
+A six-log raw-wood reciprocal nexorade (Thesis Fig. 5.60 C) where four transverse spruce logs weave alternately over and under two tip-to-butt longitudinal trunks around three cyclic windows. All eight eccentric crossings (dz = ±54 mm, pocket depth under D / 3) use six-cut conical cross-lap joints whose sloped cheeks allow each woven rung to rotate 30° into seat about its midpoint before locking with cylindrical wooden pins.
 
 | assembly | apart | still |
 |---|---|---|
@@ -128,7 +128,7 @@ A six-log raw-wood reciprocal nexorade where four transverse spruce logs weave a
 
 ## Doubly curved bent gridshell
 
-Arched whole-timber gridshell (`EdgeRawElement::from_bent_stock`, Thesis Fig. 5.58 B and 5.59): six scanned spruce trunks warped along doubly curved shell centrelines cross at nine eccentric nodes (dz = 54 mm), where local straight tangent proxies (`segment_proxy`) cut six-plane conical cross-lap saddles and radial cylindrical hardwood pins while preserving over two-thirds of every curved trunk section.
+Arched 5×5 whole-timber gridshell (`EdgeRawElement::from_bent_stock`, Thesis Fig. 5.58 B and 5.59): ten scanned spruce trunks warped along doubly curved shell centrelines cross at twenty-five eccentric nodes (dz = 58 mm), where local straight tangent proxies (`segment_proxy`) cut six-plane conical cross-lap saddles and radial cylindrical wooden pins while preserving over two-thirds of every curved trunk section.
 
 | assembly | apart | still |
 |---|---|---|
@@ -138,7 +138,7 @@ Arched whole-timber gridshell (`EdgeRawElement::from_bent_stock`, Thesis Fig. 5.
 
 ## Two-layer vertical reciprocal frame
 
-Vertical two-layer raw-wood reciprocal prototype (Thesis Fig. 5.60 and 5.61): four upright scanned spruce columns mortised into a timber base slab carry conical cross-lap pockets on both their front (`-Y`) and back (`+Y`) faces, clamping four staggered inclined horizontal raw-wood rails with sixteen transverse hardwood pins.
+Vertical two-layer raw-wood reciprocal prototype (Thesis Fig. 5.60 and 5.61): four upright scanned spruce columns mortised into a timber base slab flank a central window while six alternating front (`-Y`) and back (`+Y`) horizontal raw-wood rails clamp both faces of the columns across sixteen double-sided conical cross-lap joints and flush transverse hardwood pins.
 
 | assembly | apart | still |
 |---|---|---|
@@ -148,7 +148,7 @@ Vertical two-layer raw-wood reciprocal prototype (Thesis Fig. 5.60 and 5.61): fo
 
 ## Spatial reciprocal dome and hyperboloid tower
 
-Single- and double-ring spatial reciprocal roundwood shells (Thesis Fig. 5.62 A and 9.21): a nine-log hexagonal reciprocal dome crowned by a three-bar triangular ring (left) beside a ten-log hyperboloid reciprocal funnel tower (right), joined at every eccentric crossing by six-cut conical cross-laps and radial wooden pins.
+Single- and double-ring spatial reciprocal roundwood shells (Thesis Fig. 5.62 A1–A2 and 9.21): a spherical tri-hexagonal reciprocal geodesic dome springing from three arched foundation curbs around a three-bar crown pinwheel (left) beside a wide flared sixteen-log hyperboloid reciprocal funnel (right), joined at every eccentric crossing by six-cut conical cross-laps and flush radial wooden pins.
 
 | assembly | apart | still |
 |---|---|---|
@@ -158,7 +158,7 @@ Single- and double-ring spatial reciprocal roundwood shells (Thesis Fig. 5.62 A 
 
 ## Segmented three-row staggered raw-timber arch
 
-IBOIS segmented three-row staggered raw-timber arch (Thesis Fig. 8.7, 8.9, 8.16 and 8.17): ten scanned spruce log segments sawn flat only on their two vertical side cheeks while retaining natural round bark on both extrados and intrados, interlocked end-to-end within each ply by three-tenon radial finger butt joints and side-by-side across every staggered overlap by three parallel longitudinal cheek grooves and transverse wooden dowels.
+IBOIS segmented three-row staggered raw-timber arch (Thesis Fig. 8.7, 8.9, 8.16 and 8.17): ten scanned spruce log segments sawn flat only on their two vertical side cheeks while retaining natural round bark on both extrados and intrados, landing on horizontal springing cuts and interlocked end-to-end within each ply by multi-tenon radial finger butt joints and side-by-side across every staggered overlap by four-ridge longitudinal cheek groove pockets.
 
 | assembly | apart | still |
 |---|---|---|
@@ -168,7 +168,7 @@ IBOIS segmented three-row staggered raw-timber arch (Thesis Fig. 8.7, 8.9, 8.16 
 
 ## Pointed Gothic tree-fork portal nave
 
-Two-bay pointed tree-fork portal nave (Thesis Appendix A Fig. A.3 B–C): four upright bifurcated spruce Y-fork columns (`raw_fork_1`) tilt outward so both limbs of each natural fork engage the inclined pointed Gothic arch rafters in pegged stopped-dovetail half-lap joints, meeting at pointed crown bridles and tied longitudinally by raw-wood purlins in eccentric conical cross-laps.
+Two-bay pointed tree-fork portal nave (Thesis Appendix A Fig. A.3 B–C): four vertical roundwood piers topped by bifurcated spruce Y-fork capitals (`raw_fork_1`) branch inward so both limbs of each natural fork triangulate the inclined pointed Gothic arch rafters via pegged stopped-dovetail half-lap joints, meeting at pointed crown bridles and tied longitudinally by two raw-wood purlins in eccentric conical cross-laps.
 
 | assembly | apart | still |
 |---|---|---|

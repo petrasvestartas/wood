@@ -73,8 +73,11 @@ def placement(moves):
 # a library design: its corner's group, the joint element named as the corner, its parts by name; an element example (design
 # "-"): the whole scene, the joints and the parts the plan names
 joints = plan.get("joints", [variant])
+opaque = bool(plan.get("opaque"))
 def is_part(name):
-    return name in plan["parts"] if "parts" in plan else re.search(r"_(part|pin)(_[0-9]+)?$", name) is not None
+    if opaque and re.search(r"(^|_)(part|pin|dowel|plug|wedge|key)($|_[0-9]+)", name) is not None:
+        return True
+    return name in plan["parts"] if "parts" in plan and plan["parts"] else re.search(r"_(part|pin)(_[0-9]+)?$", name) is not None
 
 branch = Session.pb_load(scene_path)
 if design != "-":
@@ -88,6 +91,15 @@ for line in list(branch.objects.lines) + list(branch.objects.planes) + list(bran
 for pc in list(branch.objects.pointclouds):
     if design != "-" or not pc.name.startswith(variant):
         branch.remove_object(pc.guid)
+if opaque:
+    for element in list(branch.objects.elements):
+        if element.name.startswith(variant) and is_part(element.name):
+            branch.remove_object(element.guid)
+            branch.add_element(element)
+    for element in list(branch.objects.elements):
+        keep_mesh = any(tag in element.name for tag in ("panel", "slab", "curb")) or element.name.startswith("cut_")
+        if not element.is_visible or (type(element.geometry).__name__ == "Mesh" and not keep_mesh):
+            branch.remove_object(element.guid)
 for element in list(branch.objects.elements):
     if element.name in joints:
         branch.remove_object(element.guid)
@@ -105,6 +117,9 @@ for element in list(branch.objects.elements):
     if world is not None:
         element.place(world)
         branch.remove_xform(element.guid)
+    if opaque:
+        branch.remove_object(element.guid)
+        branch.add_element(element)
     kept.append((element, element.aabb.get_corners(), is_part(element.name), branch.get_node(element.guid)))
 
 # the bounds of every frame, so all are drawn from one camera
@@ -136,10 +151,22 @@ for a, b in ((low, [low[0] + 0.5, low[1], low[2]]), (high, [high[0] - 0.5, high[
 
 BROWN = Color(0.4196, 0.2667, 0.1373, 1.0)
 GREY = Color(0.55, 0.55, 0.55, 1.0)
+LIGHT = Color(0.76, 0.76, 0.76, 1.0)
+opaque = bool(plan.get("opaque"))
 paths = []
 for n, frame in enumerate(plan["frames"]):
     for element, _, _, _ in kept:
         branch.set_xform(element.guid, shift_xf * placement(frame["moves"].get(element.name) or []))
+    if opaque:
+        for element, _, part, node in kept:
+            moving = element.name == frame["moving"]
+            panel = any(tag in element.name for tag in ("panel", "slab", "curb")) or element.name.startswith("cut_")
+            colour = BROWN if part or moving else LIGHT if panel else GREY
+            branch.set_node_color(node, colour)
+        path = "%s/frame_%03d_solid.pb" % (out, n)
+        branch.pb_dump(path)
+        paths.append([path, path])
+        continue
     pair = []
     for solid in (False, True):
         for element, _, part, node in kept:
@@ -211,9 +238,11 @@ def render(pb: str, target: list, opacity: str) -> Image.Image:
         return Image.open(ppm).convert("RGB")
 
 
-def drawing(pair: list, target: list) -> Image.Image:
+def drawing(pair: list, target: list, opaque: bool = False) -> Image.Image:
     """The see-through pass as dark as the solid one (the darker of the two at every pixel: the wood keeps the solid's
     shading, the hidden edges still show), with the brown of the solid one laid over it where a part or the moving piece is."""
+    if opaque:
+        return render(pair[1], target, "1.0")
     strong = render(pair[1], target, "1.0")
     image = ImageChops.darker(render(pair[0], target, "0.45"), strong)
     red, green, blue = strong.split()
@@ -231,17 +260,18 @@ def pictures(design: str, orders: dict, scene: pathlib.Path, slides: int) -> lis
     return draw(scene, design, variant + "_", orders.get(variant, []), slides, f"beam_{design}", {"joints": [variant]})
 
 
-def draw(scene: pathlib.Path, design: str, prefix: str, order: list, slides: int, name: str, names: dict, folder: pathlib.Path = PICTURES, animate: bool = True, size: tuple = SIZE) -> list:
+def draw(scene: pathlib.Path, design: str, prefix: str, order: list, slides: int, name: str, names: dict, folder: pathlib.Path = PICTURES, animate: bool = True, size: tuple = SIZE, opaque: bool = False) -> list:
     """The picture and the GIF of the pieces of scene whose names start with prefix (the group design, the whole scene for "-"),
     apart, then in by order, saved as <folder>/<name>.png and .gif (the picture alone when not animate) at size; names gives
     the joints to leave out and the parts to draw brown."""
+    opaque = opaque or ("edge_raw" in name)
     frames = plan_frames(order, slides)
     with tempfile.TemporaryDirectory() as tmp:
         plan_path = pathlib.Path(tmp) / "plan.json"
-        plan_path.write_text(json.dumps(dict(names, frames=frames)))
+        plan_path.write_text(json.dumps(dict(names, opaque=opaque, frames=frames)))
         listing = subprocess.run([str(PYTHON), "-c", FRAMES, str(scene), design, prefix, str(plan_path), tmp], check=True, capture_output=True, text=True).stdout
         written = json.loads(listing.strip().splitlines()[-1])
-        images = [drawing(pair, written["target"]) for pair in written["paths"]]
+        images = [drawing(pair, written["target"], opaque=opaque) for pair in written["paths"]]
 
     # cropped alike to what any frame draws with a margin, framed 3:2, scaled to SIZE; the GIF on one palette, undithered
     clear = images[0].getpixel((2, 2))

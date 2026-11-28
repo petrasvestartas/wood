@@ -52,7 +52,7 @@ int main() {
 
     // 2. Nine-cut sliced conical cross-lap at 60 degrees with two diagonal pins (PhD Fig. 5.55 C & Fig. 5.57 B)
     const std::shared_ptr<TreeNode> sliced_group = scene.group_named("sliced_conical");
-    const Vector shift(960.0, -554.0, 0.0);
+    const Vector shift(680.0, 680.0, 0.0);
     const std::shared_ptr<EdgeRawElement> slc_lower = EdgeRawElement::from_stock(
         Line::from_points(Point(-346.0, 200.0, 62.0) + shift, Point(346.0, -200.0, 62.0) + shift),
         64.0,
