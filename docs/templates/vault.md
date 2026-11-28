@@ -2,7 +2,7 @@
 
 [TOC]
 
-Parametric ribbed timber vaults, stereotomic masonry vaults, subdivided NURBS / sewn-BRep NGon block shells, free-form field-guided and geodesic brick shells, and boundary-inclusive trivalent dual shells in `src/templates/vault/`: every template is a session built from its guide in `vault_guide.h` (`Arch(ArchGuide)`, `Barrel(BarrelGuide)`, `Dome(DomeGuide)`, `Wall(WallGuide)`, `CrossVault(CrossVaultGuide)`, `CloisterVault(CloisterVaultGuide)`, `GothicRibbedVault(GothicRibbedVaultGuide)`, `SurfaceVault(SurfaceVaultGuide)`, `TileVault(TileVaultGuide)`, `CalgaryVault(CalgaryVaultGuide)`), the defaults being the examples' settings. `SurfaceDivision` subdivides single NURBS patches or multi-patch sewn BRep shells across shared seams (`quads`, `diamonds`, `hexagons`, `dual_hexagons`, `bricks`, `chebyshev`, `geodesic_bricks`), `ngon_solids` extrudes planar-sided blocks (`planarized`) with planar projected caps (`flatten_caps`) and optional tangential or alternating-bevel shifts, `tile_vault` materialises free-form triangle shells via pure-C++ `Directional` field-guided quad remeshing + `ShapeUp` + `BIP` brick matching or Chalmers geodesic-coordinate constant-bed-height courses, and `calgary_vault` builds variable-thickness chamfered and bevelled trivalent dual shells.
+Parametric ribbed timber vaults, stereotomic masonry vaults, subdivided NURBS / sewn-BRep NGon block shells, and boundary-inclusive trivalent dual shells in `src/templates/vault/`: every template is a session built from its guide in `vault_guide.h` (`Arch(ArchGuide)`, `Barrel(BarrelGuide)`, `Dome(DomeGuide)`, `Wall(WallGuide)`, `CrossVault(CrossVaultGuide)`, `CloisterVault(CloisterVaultGuide)`, `GothicRibbedVault(GothicRibbedVaultGuide)`, `SurfaceVault(SurfaceVaultGuide)`, `CalgaryVault(CalgaryVaultGuide)`), the defaults being the examples' settings. `SurfaceDivision` subdivides single NURBS patches or multi-patch sewn BRep shells across shared seams (`quads`, `diamonds`, `hexagons`, `dual_hexagons`, `bricks`, `chebyshev`, `geodesic_bricks`), `ngon_solids` extrudes planar-sided blocks (`planarized`) with planar projected caps (`flatten_caps`) and optional tangential or alternating-bevel shifts, and `calgary_vault` builds variable-thickness chamfered and bevelled trivalent dual shells.
 
 <div class="wood-card-grid cols-4">
   <a class="wood-card" href="#vault_quadripartite">
@@ -96,18 +96,6 @@ Parametric ribbed timber vaults, stereotomic masonry vaults, subdivided NURBS / 
   <a class="wood-card" href="#vault_shifted_chebyshev">
     <img src="templates_vault_11_shifted_facets_shifted_chebyshev.webp" alt="Shifted Chebyshev Dome">
     <span class="wood-card-title">Shifted Chebyshev Dome</span>
-  </a>
-  <a class="wood-card" href="#vault_brick_tiling">
-    <img src="templates_vault_12_brick_tiling_funicular_running.webp" alt="Funicular Brick Tiling">
-    <span class="wood-card-title">Funicular Brick Tiling</span>
-  </a>
-  <a class="wood-card" href="#vault_tripod_tiling">
-    <img src="templates_vault_12_brick_tiling_tripod_running.webp" alt="Tripod Shell Brick Tiling">
-    <span class="wood-card-title">Tripod Shell Brick Tiling</span>
-  </a>
-  <a class="wood-card" href="#vault_geodesic_tiling">
-    <img src="templates_vault_12_brick_tiling_funicular_geodesic.webp" alt="Geodesic Oculus Shell">
-    <span class="wood-card-title">Geodesic Oculus Shell</span>
   </a>
   <a class="wood-card" href="#vault_calgary_dual_shell">
     <img src="templates_vault_13_calgary_dual_shell_calgary_chamfered.webp" alt="Calgary Dual Shell">
@@ -374,64 +362,6 @@ Equal-edge Chebyshev pendentive dome with tangential extrados-intrados shift and
 
 ---
 
-## Free-Form Brick Tiling {#vault_brick_tiling}
-
-Pure-C++ seamless field-guided quad remeshing (`Directional` power-field alignment + curl-reduced seamless parameterization + exact integer-grid polygon tracing, Vaxman) and `ShapeUp` local-global squareness regularization (Bouaziz et al., SGP 2012) paired with Binary Integer Programming brick matching (Du, Van Mele &amp; Block, IASS 2023), alongside constant-bed-height geodesic-coordinate running-bond courses (`GEODESIC_COURSES`, Adiels, Ander &amp; Williams, IASS 2017), materialise free-form funicular oculus vaults and cantilevered three-support tripod shells into planar-sided stereotomic blocks and constant-size rectangular tiles.
-
-### Funicular Running-Bond Blocks
-
-<div class="wood-pair-grid">
-  <img src="templates_vault_12_brick_tiling_funicular_running.webp" alt="Funicular running-bond brick vault 3D view">
-  <img src="templates_vault_12_brick_tiling_funicular_running_bottom.webp" alt="Funicular running-bond brick vault intrados view">
-</div>
-
-### Funicular Standard Tiles
-
-<div class="wood-pair-grid">
-  <img src="templates_vault_12_brick_tiling_funicular_tiles.webp" alt="Funicular standard tile vault 3D view">
-  <img src="templates_vault_12_brick_tiling_funicular_tiles_bottom.webp" alt="Funicular standard tile vault intrados view">
-</div>
-
-### Funicular Herringbone Blocks
-
-<div class="wood-pair-grid">
-  <img src="templates_vault_12_brick_tiling_funicular_herringbone.webp" alt="Funicular herringbone brick vault 3D view">
-  <img src="templates_vault_12_brick_tiling_funicular_herringbone_bottom.webp" alt="Funicular herringbone brick vault intrados view">
-</div>
-
-### Funicular Polar Geodesic Courses {#vault_geodesic_tiling}
-
-<div class="wood-pair-grid">
-  <img src="templates_vault_12_brick_tiling_funicular_geodesic.webp" alt="Funicular polar geodesic brick vault 3D view">
-  <img src="templates_vault_12_brick_tiling_funicular_geodesic_bottom.webp" alt="Funicular polar geodesic brick vault intrados view">
-</div>
-
-### Tripod Staggered, Running-Bond, Herringbone &amp; Geodesic Shells {#vault_tripod_tiling}
-
-<div class="wood-pair-grid">
-  <img src="templates_vault_12_brick_tiling_tripod_staggered.webp" alt="Tripod staggered brick shell 3D view">
-  <img src="templates_vault_12_brick_tiling_tripod_staggered_bottom.webp" alt="Tripod staggered brick shell intrados view">
-</div>
-
-<div class="wood-pair-grid">
-  <img src="templates_vault_12_brick_tiling_tripod_running.webp" alt="Tripod running-bond tile shell 3D view">
-  <img src="templates_vault_12_brick_tiling_tripod_running_bottom.webp" alt="Tripod running-bond tile shell intrados view">
-</div>
-
-<div class="wood-pair-grid">
-  <img src="templates_vault_12_brick_tiling_tripod_herringbone.webp" alt="Tripod herringbone tile shell 3D view">
-  <img src="templates_vault_12_brick_tiling_tripod_herringbone_bottom.webp" alt="Tripod herringbone tile shell intrados view">
-</div>
-
-<div class="wood-pair-grid">
-  <img src="templates_vault_12_brick_tiling_tripod_geodesic.webp" alt="Tripod parallel geodesic brick shell 3D view">
-  <img src="templates_vault_12_brick_tiling_tripod_geodesic_bottom.webp" alt="Tripod parallel geodesic brick shell intrados view">
-</div>
-
-\include{lineno} templates_vault_12_brick_tiling.cpp
-
----
-
 ## Calgary Dual Shell {#vault_calgary_dual_shell}
 
 Stereotomic trivalent dual-shell materialisations of the 9.5 m × 11.2 m × 3.0 m four-pier asymmetric Calgary 2025 thrust shell (`CalgaryVaultGuide` / `CalgaryVault`): boundary-inclusive trivalent dualization with NURBS-smoothed arch borders, Delaunay XY variable thickness (300 mm lower piers to 100 mm crown), flat-top stepped extrados blocks, chamfered trivalent corners, and alternating interlocking side-plane bevels.
@@ -488,10 +418,6 @@ Block by block from the springings to the crown; the Gothic bays their support b
 | **Shifted facets**, 576 elements, 572 moves | | |
 | ![bevelled hex dome, 98 pieces](assembly/assembly_templates_vault_11_shifted_facets_bevelled_hex_dome.gif) bevelled hex dome, 98 pieces | ![shifted chebyshev, 188 pieces](assembly/assembly_templates_vault_11_shifted_facets_shifted_chebyshev.gif) shifted chebyshev, 188 pieces | ![shifted groin, 145 pieces](assembly/assembly_templates_vault_11_shifted_facets_shifted_groin.gif) shifted groin, 145 pieces |
 | ![shifted hex, 145 pieces](assembly/assembly_templates_vault_11_shifted_facets_shifted_hex.gif) shifted hex, 145 pieces |  |  |
-| **Free-form brick tiling**, 2001 elements, 1993 moves | | |
-| ![funicular geodesic, 250 pieces](assembly/assembly_templates_vault_12_brick_tiling_funicular_geodesic.gif) funicular geodesic, 250 pieces | ![funicular herringbone, 253 pieces](assembly/assembly_templates_vault_12_brick_tiling_funicular_herringbone.gif) funicular herringbone, 253 pieces | ![funicular running, 255 pieces](assembly/assembly_templates_vault_12_brick_tiling_funicular_running.gif) funicular running, 255 pieces |
-| ![funicular tiles, 256 pieces](assembly/assembly_templates_vault_12_brick_tiling_funicular_tiles.gif) funicular tiles, 256 pieces | ![tripod geodesic, 242 pieces](assembly/assembly_templates_vault_12_brick_tiling_tripod_geodesic.gif) tripod geodesic, 242 pieces | ![tripod herringbone, 271 pieces](assembly/assembly_templates_vault_12_brick_tiling_tripod_herringbone.gif) tripod herringbone, 271 pieces |
-| ![tripod running, 261 pieces](assembly/assembly_templates_vault_12_brick_tiling_tripod_running.gif) tripod running, 261 pieces | ![tripod staggered, 213 pieces](assembly/assembly_templates_vault_12_brick_tiling_tripod_staggered.gif) tripod staggered, 213 pieces |  |
 | **Calgary dual shell**, 312 elements, 309 moves | | |
 | ![calgary bevelled, 104 pieces](assembly/assembly_templates_vault_13_calgary_dual_shell_calgary_bevelled.gif) calgary bevelled, 104 pieces | ![calgary blocks, 104 pieces](assembly/assembly_templates_vault_13_calgary_dual_shell_calgary_blocks.gif) calgary blocks, 104 pieces | ![calgary chamfered, 104 pieces](assembly/assembly_templates_vault_13_calgary_dual_shell_calgary_chamfered.gif) calgary chamfered, 104 pieces |
 
