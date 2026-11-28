@@ -65,18 +65,19 @@ std::shared_ptr<JointBeamElement> make_solid_joint(
 
 } // namespace
 
-/// Segmented three-row staggered raw-timber arch (Thesis Fig. 8.7, 8.9, 8.16, 8.17): bark-extrados/intrados logs joined by radial multi-tenon fingers and longitudinal cheek grooves.
+/// Segmented three-row staggered raw-timber arch (Thesis Fig. 8.7, 8.9, 8.16, 8.17): ten sawn-cheek bark segments with flat springing feet, radial multi-tenon butt fingers, and multi-ridge lateral cheek grooves.
 int main() {
 
     WoodSession scene("element_edge_raw_arch");
 
-    const std::array<std::string, 4> stocks = {"raw_log_0", "raw_log_1", "raw_log_2", "raw_log_3"};
+    const std::array<std::string, 2> long_stocks = {"raw_log_0", "raw_log_1"};
+    const std::array<std::string, 4> mid_stocks = {"raw_log_0", "raw_log_2", "raw_log_3", "raw_log_1"};
 
-    const double R = 1366.67;
+    const double R = 1480.0;
     const Point center(0.0, 0.0, 560.0 - R);
-    const double half_angle = std::asin(1040.0 / R);
-    const double ply_pitch = 84.0;
-    const double half_thick = 41.6;
+    const double half_angle = std::acos((R - 560.0) / R);
+    const double ply_pitch = 74.0;
+    const double half_thick = 36.6;
 
     const auto arch_pt = [&](double u, double y) -> Point {
         const double a = -half_angle + 2.0 * half_angle * u;
@@ -100,9 +101,10 @@ int main() {
                          double y_center,
                          const std::string& prefix,
                          const std::shared_ptr<TreeNode>& group,
+                         bool use_long_only,
                          size_t stock_offset) {
         std::vector<std::shared_ptr<EdgeRawElement>> segs;
-        const double finger_ext = 15.0;
+        const double finger_ext = 16.0;
         for (size_t i = 0; i + 1 < u_breaks.size(); i++) {
             const double u0 = u_breaks[i];
             const double u1 = u_breaks[i + 1];
@@ -112,27 +114,39 @@ int main() {
             const Vector t0 = arch_tangent(u0);
             const Vector t1 = arch_tangent(u1);
 
-            const double ext0 = i > 0 ? finger_ext : 0.0;
-            const double ext1 = (i + 2 < u_breaks.size()) ? finger_ext : 0.0;
+            const double ext0 = i > 0 ? finger_ext : 95.0;
+            const double ext1 = (i + 2 < u_breaks.size()) ? finger_ext : 95.0;
+            const std::string stock = use_long_only ? long_stocks[(i + stock_offset) % 2]
+                                                    : mid_stocks[(i + stock_offset) % 4];
 
             const std::shared_ptr<EdgeRawElement> seg = EdgeRawElement::from_stock(
                 Line::from_points(p0 - dir * (ext0 + 35.0), p1 + dir * (ext1 + 35.0)),
-                62.0,
-                stocks[(i + stock_offset) % 4],
-                40.0 * static_cast<double>(i + stock_offset),
+                54.0,
+                stock,
+                35.0 * static_cast<double>(i + 2 * stock_offset),
                 true,
                 fmt::format("{}_{}", prefix, i)
             );
+
+            // Horizontal ground abutment cuts (z = 0) at both springing ends (Fig. 8.7 B3 & Fig. 8.17), radial cuts at interior butt joints
+            const Plane start_cut =
+                i == 0 ? Plane::from_point_normal({p0[0], y_center, 0.0}, {0.0, 0.0, 1.0})
+                       : Plane::from_point_normal(p0 - t0 * finger_ext, t0);
+            const Plane end_cut = (i + 2 == u_breaks.size())
+                                      ? Plane::from_point_normal({p1[0], y_center, 0.0}, {0.0, 0.0, 1.0})
+                                      : Plane::from_point_normal(p1 + t1 * finger_ext, t1 * -1.0);
+
             seg->cuts = {
-                Plane::from_point_normal(p0 - t0 * ext0, t0),
-                Plane::from_point_normal(p1 + t1 * ext1, t1 * -1.0),
-                Plane::from_point_normal({0.0, y_center - half_thick, 320.0}, {0.0, 1.0, 0.0}),
-                Plane::from_point_normal({0.0, y_center + half_thick, 320.0}, {0.0, -1.0, 0.0}),
+                start_cut,
+                end_cut,
+                Plane::from_point_normal({0.0, y_center - half_thick, 280.0}, {0.0, 1.0, 0.0}),
+                Plane::from_point_normal({0.0, y_center + half_thick, 280.0}, {0.0, -1.0, 0.0}),
             };
             scene.add(seg, group);
             segs.push_back(seg);
         }
 
+        // Radial 7-band multi-tenon finger butt joints along each ply (Thesis Fig. 8.7 A6 & Fig. 8.9 B)
         for (size_t i = 0; i + 1 < segs.size(); i++) {
             const double um = u_breaks[i + 1];
             const Point pm = arch_pt(um, y_center);
@@ -140,12 +154,14 @@ int main() {
             const Vector et = arch_tangent(um);
             const Vector ey = Vector::y_axis();
 
-            const std::array<std::pair<double, double>, 5> bands = {{
-                {-75.0, -27.0},
-                {-27.0, -9.0},
-                {-9.0, 9.0},
-                {9.0, 27.0},
-                {27.0, 75.0},
+            const std::array<std::pair<double, double>, 7> bands = {{
+                {-70.0, -33.0},
+                {-33.0, -19.0},
+                {-19.0, -6.0},
+                {-6.0, 6.0},
+                {6.0, 19.0},
+                {19.0, 33.0},
+                {33.0, 70.0},
             }};
             std::vector<Mesh> cut_left;
             std::vector<Mesh> cut_right;
@@ -154,11 +170,11 @@ int main() {
                 const double r_half = 0.5 * (bands[b].second - bands[b].first) + 0.45;
                 if (b % 2 == 1) {
                     cut_left.push_back(
-                        frame_box(pm + er * r_mid, et, ey, er, finger_ext + 0.6, 55.0, r_half)
+                        frame_box(pm + er * r_mid, et, ey, er, finger_ext + 0.6, 48.0, r_half)
                     );
                 } else {
                     cut_right.push_back(
-                        frame_box(pm + er * r_mid, et, ey, er, finger_ext + 0.6, 55.0, r_half)
+                        frame_box(pm + er * r_mid, et, ey, er, finger_ext + 0.6, 48.0, r_half)
                     );
                 }
             }
@@ -179,16 +195,18 @@ int main() {
         return segs;
     };
 
-    const std::vector<double> u_mid = {0.0, 0.25, 0.50, 0.75, 1.0};
-    const std::vector<double> u_outer = {0.07, 0.36, 0.64, 0.93};
+    // Middle ply: 4 segments; Front & Back plies: 3 staggered segments reaching ground at both ends (Fig. 8.7 B3 & Fig. 8.17)
+    const std::vector<double> u_mid = {0.0, 0.24, 0.50, 0.76, 1.0};
+    const std::vector<double> u_outer = {0.0, 0.35, 0.65, 1.0};
 
     const std::vector<std::shared_ptr<EdgeRawElement>> ply_mid =
-        build_ply(u_mid, 0.0, "arch_mid", mid_group, 0);
+        build_ply(u_mid, 0.0, "arch_mid", mid_group, false, 0);
     const std::vector<std::shared_ptr<EdgeRawElement>> ply_front =
-        build_ply(u_outer, -ply_pitch, "arch_front", front_group, 1);
+        build_ply(u_outer, -ply_pitch, "arch_front", front_group, true, 0);
     const std::vector<std::shared_ptr<EdgeRawElement>> ply_back =
-        build_ply(u_outer, ply_pitch, "arch_back", back_group, 2);
+        build_ply(u_outer, ply_pitch, "arch_back", back_group, true, 1);
 
+    // Multi-ridge lateral finger-groove pockets across every staggered cheek overlap (Thesis Fig. 8.7 A5, Fig. 8.9 D-E, Fig. 8.16 & 8.17)
     auto add_cheek_grooves = [&](const std::vector<std::shared_ptr<EdgeRawElement>>& outer_ply,
                                  const std::vector<double>& u_out,
                                  double y_seam,
@@ -200,9 +218,9 @@ int main() {
             for (size_t m = 0; m < ply_mid.size(); m++) {
                 const double ub0 = u_mid[m];
                 const double ub1 = u_mid[m + 1];
-                const double u_lo = std::max(ua0, ub0) + 0.025;
-                const double u_hi = std::min(ua1, ub1) - 0.025;
-                if (u_hi - u_lo < 0.06)
+                const double u_lo = std::max(ua0, ub0) + 0.035;
+                const double u_hi = std::min(ua1, ub1) - 0.035;
+                if (u_hi - u_lo < 0.055)
                     continue;
 
                 const double u_c = 0.5 * (u_lo + u_hi);
@@ -215,12 +233,12 @@ int main() {
 
                 std::vector<Mesh> mid_grooves;
                 std::vector<Mesh> out_grooves;
-                for (double roff : {-22.0, 0.0, 22.0}) {
+                for (double roff : {-24.0, -8.0, 8.0, 24.0}) {
                     mid_grooves.push_back(frame_box(
-                        pc + er * roff - ey * (y_out_sign * 4.0), et, ey, er, half_chord, 4.8, 5.2
+                        pc + er * roff + ey * (y_out_sign * 5.0), et, ey, er, half_chord, 6.2, 4.2
                     ));
                     out_grooves.push_back(frame_box(
-                        pc + er * roff + ey * (y_out_sign * 4.0), et, ey, er, half_chord, 4.8, 5.2
+                        pc + er * roff - ey * (y_out_sign * 5.0), et, ey, er, half_chord, 6.2, 4.2
                     ));
                 }
 
@@ -236,31 +254,6 @@ int main() {
                 scene.add(seam, joint_group);
                 scene.add_interaction(seam, ply_mid[m], seam->interaction(0));
                 scene.add_interaction(seam, outer_ply[o], seam->interaction(1));
-
-                const Point pd = arch_pt(u_c, 0.0);
-                const Line d_axis = Line::from_points(
-                    Point(pd[0], y_out_sign > 0.0 ? -18.0 : -ply_pitch - 32.0, pd[2]),
-                    Point(pd[0], y_out_sign > 0.0 ? ply_pitch + 32.0 : 18.0, pd[2])
-                );
-                const std::shared_ptr<JointPinElement> dowel =
-                    std::make_shared<JointPinElement>(d_axis, 8.0, 0.04);
-                dowel->name = fmt::format("{}_dowel_{}_{}", tag, o, m);
-                scene.add(dowel, joint_group);
-
-                Line b_axis = d_axis;
-                b_axis.extend_equally(30.0);
-                for (size_t k = 0; k < 2; k++) {
-                    const std::shared_ptr<EdgeRawElement>& target =
-                        k == 0 ? ply_mid[m] : outer_ply[o];
-                    const std::shared_ptr<JointElement> bore = JointElement::drill(b_axis, 8.0);
-                    bore->name = fmt::format("{}_bore_{}_{}_{}", tag, o, m, k);
-                    bore->is_visible = false;
-                    bore->target_insertions = {
-                        {{0.0, k == 0 ? y_out_sign : -y_out_sign, 0.0}}
-                    };
-                    scene.add(bore, joint_group);
-                    scene.add_interaction(bore, target, bore->interaction(0));
-                }
             }
         }
     };
@@ -275,7 +268,7 @@ int main() {
 
 /*
 |||||||| DESCRIPTION ||||||||
-Segmented three-row staggered raw-timber arch (Thesis Fig. 8.7, 8.9, 8.16 and 8.17): ten scanned spruce log segments sawn flat on their two vertical side cheeks while preserving natural round bark along both extrados and intrados, interlocked end-to-end by three-tenon radial finger butt joints and side-by-side across every staggered overlap by three parallel longitudinal cheek grooves and transverse wooden dowels.
+Segmented three-row staggered raw-timber arch (Thesis Fig. 8.7, 8.9, 8.16 and 8.17): ten scanned spruce log segments sawn flat on their two vertical side cheeks while preserving natural round bark along both extrados and intrados, landing on horizontal springing cuts and interlocked end-to-end by multi-tenon radial finger butt joints and side-by-side by four-ridge longitudinal cheek groove pockets.
 
 |||||||| DIRECTORY ||||||||
 cd wood_research/wood

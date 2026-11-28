@@ -186,21 +186,22 @@ int main() {
     const std::shared_ptr<TreeNode> pins_group = scene.group_named("pins");
 
     constexpr size_t count = 4;
-    constexpr double pitch = 98.0;
+    constexpr double pitch = 92.0;
     constexpr double cog_half = 11.0;
-    constexpr double z_axis = 70.0;
-    constexpr double z_top = 110.0;
+    constexpr double z_axis = 66.0;
+    constexpr double z_top = 102.0;
 
-    const std::array<const char*, count> stocks = {"raw_log_2", "raw_log_3", "raw_log_0", "raw_log_1"};
+    const std::array<const char*, count> stocks = {"raw_log_0", "raw_log_1", "raw_log_0", "raw_log_1"};
+    const std::array<double, count> rolls = {10.0, 85.0, 175.0, 260.0};
     std::array<std::shared_ptr<EdgeRawElement>, count> logs;
 
     for (size_t i = 0; i < count; i++) {
         const double y = (static_cast<double>(i) - 1.5) * pitch;
         logs[i] = EdgeRawElement::from_stock(
             Line::from_points({-640.0, y, z_axis}, {640.0, y, z_axis}),
-            60.0,
+            54.0,
             stocks[i],
-            45.0 * static_cast<double>(i),
+            rolls[i],
             true,
             fmt::format("slab_log_{}", i)
         );

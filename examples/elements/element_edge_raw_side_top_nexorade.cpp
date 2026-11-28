@@ -39,15 +39,15 @@ std::shared_ptr<JointBeamElement> make_binary_box_joint(
     const Element& b,
     const Mesh& cut_a,
     const Mesh& cut_b,
-    const Vector& in_a,
-    const Vector& in_b,
+    const std::vector<Vector>& in_a,
+    const std::vector<Vector>& in_b,
     const std::string& name
 ) {
     const std::shared_ptr<JointBeamElement> joint = std::make_shared<JointBeamElement>();
     joint->name = name;
     joint->is_visible = false;
     joint->targets = {a.guid(), b.guid()};
-    joint->target_insertions = {{in_a}, {in_b}};
+    joint->target_insertions = {in_a, in_b};
 
     JointCutStep sa;
     sa.label = "A2";
@@ -63,9 +63,7 @@ std::shared_ptr<JointBeamElement> make_binary_box_joint(
     return joint;
 }
 
-/// Builds an explicit world-+Z oriented flared half-dovetail lap at `corner` (`u_tenon` points out of the tenon bar's end into the carrier).
-/// When `tenon_drops_from_top` is true, `tenon_bar` keeps its upper flared dovetail (`z >= z_c`) and drops along `-Z` into `carrier_bar`'s top socket.
-/// When `tenon_drops_from_top` is false (the 4th closure corner!), `tenon_bar` keeps an upward-standing flared dovetail (`z >= z_c`) and `carrier_bar` drops along `-Z` over it via an underside socket!
+/// Upward-oriented stopped half-dovetail side-to-top joint (`u_tenon` points out of `tenon_bar`'s end into `carrier_bar`'s flank).
 void add_upward_half_dovetail_corner(
     WoodSession& scene,
     const std::shared_ptr<EdgeRawElement>& tenon_bar,
@@ -80,13 +78,12 @@ void add_upward_half_dovetail_corner(
     const double zc = corner[2];
     const double z_split = tenon_drops_from_top ? (zc + 1.0) : (zc - 1.0);
 
-    // Flared dovetail cheeks in XY: neck half-width 17 mm at corner - u_tenon*48 widening to 26 mm at corner + u_tenon*30
     for (int side : {-1, 1}) {
         const double s = static_cast<double>(side);
-        const Point p_neck = corner - u_tenon * 48.0 + v_perp * (s * 17.0);
-        const Point p_head = corner + u_tenon * 32.0 + v_perp * (s * 26.0);
+        const Point p_neck = corner - u_tenon * 50.0 + v_perp * (s * 16.0);
+        const Point p_head = corner + u_tenon * 32.0 + v_perp * (s * 25.0);
         const Point p_out1 = corner + u_tenon * 32.0 + v_perp * (s * 105.0);
-        const Point p_out0 = corner - u_tenon * 48.0 + v_perp * (s * 105.0);
+        const Point p_out0 = corner - u_tenon * 50.0 + v_perp * (s * 105.0);
         std::vector<Point> ring = {p_neck, p_head, p_out1, p_out0};
         if (side > 0)
             std::reverse(ring.begin(), ring.end());
@@ -103,38 +100,35 @@ void add_upward_half_dovetail_corner(
         );
     }
 
-    // Tenon bar loses its lower half when dropping from top (z < z_split), or upper half when staying below (z > z_split)
     const double cut_z0 = tenon_drops_from_top ? (z_split - 105.0) : z_split;
     const Polyline half_ring({
-        corner - u_tenon * 50.0 - v_perp * 105.0 + Vector(0.0, 0.0, cut_z0 - zc),
+        corner - u_tenon * 52.0 - v_perp * 105.0 + Vector(0.0, 0.0, cut_z0 - zc),
         corner + u_tenon * 34.0 - v_perp * 105.0 + Vector(0.0, 0.0, cut_z0 - zc),
         corner + u_tenon * 34.0 + v_perp * 105.0 + Vector(0.0, 0.0, cut_z0 - zc),
-        corner - u_tenon * 50.0 + v_perp * 105.0 + Vector(0.0, 0.0, cut_z0 - zc),
-        corner - u_tenon * 50.0 - v_perp * 105.0 + Vector(0.0, 0.0, cut_z0 - zc),
+        corner - u_tenon * 52.0 + v_perp * 105.0 + Vector(0.0, 0.0, cut_z0 - zc),
+        corner - u_tenon * 52.0 - v_perp * 105.0 + Vector(0.0, 0.0, cut_z0 - zc),
     });
     const Mesh cut_tenon_half =
         Mesh::loft({half_ring}, {half_ring.translated(Vector(0.0, 0.0, 105.0))}, true);
 
     if (tenon_drops_from_top) {
-        // Carrier bar loses an upward-opening flared dovetail pocket (z >= zc - 0.5) + shoulder relief so tenon_bar drops along -Z!
         const std::vector<Point> sock = {
-            corner - u_tenon * 64.0 - v_perp * 18.8 + Vector(0.0, 0.0, -0.5),
-            corner + u_tenon * 30.5 - v_perp * 27.5 + Vector(0.0, 0.0, -0.5),
-            corner + u_tenon * 30.5 + v_perp * 27.5 + Vector(0.0, 0.0, -0.5),
-            corner - u_tenon * 64.0 + v_perp * 18.8 + Vector(0.0, 0.0, -0.5),
-            corner - u_tenon * 64.0 - v_perp * 18.8 + Vector(0.0, 0.0, -0.5),
+            corner - u_tenon * 68.0 - v_perp * 17.8 + Vector(0.0, 0.0, -0.5),
+            corner + u_tenon * 30.5 - v_perp * 26.8 + Vector(0.0, 0.0, -0.5),
+            corner + u_tenon * 30.5 + v_perp * 26.8 + Vector(0.0, 0.0, -0.5),
+            corner - u_tenon * 68.0 + v_perp * 17.8 + Vector(0.0, 0.0, -0.5),
+            corner - u_tenon * 68.0 - v_perp * 17.8 + Vector(0.0, 0.0, -0.5),
         };
         const Mesh cut_carrier_top =
             Mesh::loft({Polyline(sock)}, {Polyline(sock).translated(Vector(0.0, 0.0, 105.0))}, true);
 
-        // Spot-face inner flank of carrier_bar where tenon_bar enters so irregular bark never snags during vertical -Z drop!
-        const Point flank_c = corner - u_tenon * 54.0;
+        const Point flank_c = corner - u_tenon * 58.0;
         const Polyline flank_ring({
-            flank_c - u_tenon * 24.0 - v_perp * 105.0 - Vector(0.0, 0.0, 105.0),
+            flank_c - u_tenon * 28.0 - v_perp * 105.0 - Vector(0.0, 0.0, 105.0),
             flank_c + u_tenon * 10.0 - v_perp * 105.0 - Vector(0.0, 0.0, 105.0),
             flank_c + u_tenon * 10.0 + v_perp * 105.0 - Vector(0.0, 0.0, 105.0),
-            flank_c - u_tenon * 24.0 + v_perp * 105.0 - Vector(0.0, 0.0, 105.0),
-            flank_c - u_tenon * 24.0 - v_perp * 105.0 - Vector(0.0, 0.0, 105.0),
+            flank_c - u_tenon * 28.0 + v_perp * 105.0 - Vector(0.0, 0.0, 105.0),
+            flank_c - u_tenon * 28.0 - v_perp * 105.0 - Vector(0.0, 0.0, 105.0),
         });
         subtract_box(
             scene,
@@ -150,32 +144,31 @@ void add_upward_half_dovetail_corner(
             *tenon_bar,
             cut_carrier_top,
             cut_tenon_half,
-            Vector(0.0, 0.0, 1.0),
-            Vector(0.0, 0.0, -1.0),
+            {{0.0, 0.0, 1.0}},
+            {{0.0, 0.0, -1.0}},
             prefix
         );
         scene.add(dt, group);
         scene.add_interaction(dt, carrier_bar, dt->interaction(0));
         scene.add_interaction(dt, tenon_bar, dt->interaction(1));
     } else {
-        // Closing 4th corner: tenon_bar (fan_3) stays below; carrier_bar (fan_0) loses an UNDERSIDE socket (z <= zc + 0.5) so fan_0 drops along -Z!
         const std::vector<Point> sock = {
-            corner - u_tenon * 64.0 - v_perp * 18.8 + Vector(0.0, 0.0, -105.0),
-            corner + u_tenon * 30.5 - v_perp * 27.5 + Vector(0.0, 0.0, -105.0),
-            corner + u_tenon * 30.5 + v_perp * 27.5 + Vector(0.0, 0.0, -105.0),
-            corner - u_tenon * 64.0 + v_perp * 18.8 + Vector(0.0, 0.0, -105.0),
-            corner - u_tenon * 64.0 - v_perp * 18.8 + Vector(0.0, 0.0, -105.0),
+            corner - u_tenon * 68.0 - v_perp * 17.8 + Vector(0.0, 0.0, -105.0),
+            corner + u_tenon * 30.5 - v_perp * 26.8 + Vector(0.0, 0.0, -105.0),
+            corner + u_tenon * 30.5 + v_perp * 26.8 + Vector(0.0, 0.0, -105.0),
+            corner - u_tenon * 68.0 + v_perp * 17.8 + Vector(0.0, 0.0, -105.0),
+            corner - u_tenon * 68.0 - v_perp * 17.8 + Vector(0.0, 0.0, -105.0),
         };
         const Mesh cut_carrier_bot =
             Mesh::loft({Polyline(sock)}, {Polyline(sock).translated(Vector(0.0, 0.0, 105.5))}, true);
 
-        const Point flank_c = corner - u_tenon * 54.0;
+        const Point flank_c = corner - u_tenon * 58.0;
         const Polyline flank_ring({
-            flank_c - u_tenon * 24.0 - v_perp * 105.0 - Vector(0.0, 0.0, 105.0),
+            flank_c - u_tenon * 28.0 - v_perp * 105.0 - Vector(0.0, 0.0, 105.0),
             flank_c + u_tenon * 10.0 - v_perp * 105.0 - Vector(0.0, 0.0, 105.0),
             flank_c + u_tenon * 10.0 + v_perp * 105.0 - Vector(0.0, 0.0, 105.0),
-            flank_c - u_tenon * 24.0 + v_perp * 105.0 - Vector(0.0, 0.0, 105.0),
-            flank_c - u_tenon * 24.0 - v_perp * 105.0 - Vector(0.0, 0.0, 105.0),
+            flank_c - u_tenon * 28.0 + v_perp * 105.0 - Vector(0.0, 0.0, 105.0),
+            flank_c - u_tenon * 28.0 - v_perp * 105.0 - Vector(0.0, 0.0, 105.0),
         });
         subtract_box(
             scene,
@@ -191,8 +184,8 @@ void add_upward_half_dovetail_corner(
             *carrier_bar,
             cut_tenon_half,
             cut_carrier_bot,
-            Vector(0.0, 0.0, 1.0),
-            Vector(0.0, 0.0, -1.0),
+            {{0.0, 0.0, 1.0}},
+            {{0.0, 0.0, -1.0}},
             prefix
         );
         scene.add(dt, group);
@@ -201,400 +194,343 @@ void add_upward_half_dovetail_corner(
     }
 }
 
+/// Connects `butt_log`'s end at `meet` (`u_in` pointing out of `butt_log` into `carrier_log`) via a Dowel-Nut saddle + axial dowel + vertical cross-plug (Thesis Fig. 5.47 A).
+void add_dowel_nut_tee(
+    WoodSession& scene,
+    const std::shared_ptr<EdgeRawElement>& carrier_log,
+    const std::shared_ptr<EdgeRawElement>& butt_log,
+    const Point& meet,
+    const Vector& u_in,
+    const std::string& tag,
+    const std::shared_ptr<TreeNode>& group
+) {
+    const Vector v_perp(-u_in[1], u_in[0], 0.0);
+    const double cheek = 40.0;
+    const Point face_pt = meet - u_in * cheek;
+
+    const Polyline c_ring({
+        face_pt - u_in * 75.0 - v_perp * 92.0 - Vector(0.0, 0.0, 105.0),
+        face_pt + u_in * 1.0 - v_perp * 92.0 - Vector(0.0, 0.0, 105.0),
+        face_pt + u_in * 1.0 + v_perp * 92.0 - Vector(0.0, 0.0, 105.0),
+        face_pt - u_in * 75.0 + v_perp * 92.0 - Vector(0.0, 0.0, 105.0),
+        face_pt - u_in * 75.0 - v_perp * 92.0 - Vector(0.0, 0.0, 105.0),
+    });
+    const Polyline b_ring({
+        face_pt - u_in * 1.5 - v_perp * 96.0 - Vector(0.0, 0.0, 105.0),
+        face_pt + u_in * 95.0 - v_perp * 96.0 - Vector(0.0, 0.0, 105.0),
+        face_pt + u_in * 95.0 + v_perp * 96.0 - Vector(0.0, 0.0, 105.0),
+        face_pt - u_in * 1.5 + v_perp * 96.0 - Vector(0.0, 0.0, 105.0),
+        face_pt - u_in * 1.5 - v_perp * 96.0 - Vector(0.0, 0.0, 105.0),
+    });
+
+    const std::shared_ptr<JointBeamElement> saddle = make_binary_box_joint(
+        *carrier_log,
+        *butt_log,
+        Mesh::loft({c_ring}, {c_ring.translated(Vector(0.0, 0.0, 195.0))}, true),
+        Mesh::loft({b_ring}, {b_ring.translated(Vector(0.0, 0.0, 195.0))}, true),
+        {u_in * -1.0, {0.0, 0.0, 1.0}, {0.0, 0.0, -1.0}},
+        {u_in, {0.0, 0.0, -1.0}, {0.0, 0.0, 1.0}},
+        "dn_saddle_" + tag
+    );
+    scene.add(saddle, group);
+    scene.add_interaction(saddle, carrier_log, saddle->interaction(0));
+    scene.add_interaction(saddle, butt_log, saddle->interaction(1));
+
+    const Line axial_axis = Line::from_points(meet + u_in * 34.0, meet - u_in * 82.0);
+    const std::shared_ptr<JointPinElement> axial_pin =
+        std::make_shared<JointPinElement>(axial_axis, 6.5, 0.03);
+    axial_pin->name = "dn_pin_" + tag;
+    scene.add(axial_pin, group);
+
+    Line axial_bore = axial_axis;
+    axial_bore.extend_equally(22.0);
+    for (size_t m = 0; m < 2; m++) {
+        const std::shared_ptr<EdgeRawElement>& target = m == 0 ? carrier_log : butt_log;
+        const std::shared_ptr<JointElement> bore = JointElement::drill(axial_bore, 6.5);
+        bore->name = fmt::format("dn_bore_{}_{}", tag, m);
+        bore->is_visible = false;
+        scene.add(bore, group);
+        scene.add_interaction(bore, target, bore->interaction(0));
+    }
+
+    const Point nut_c = meet - u_in * 64.0;
+    const Line nut_axis =
+        Line::from_points(nut_c - Vector(0.0, 0.0, 32.0), nut_c + Vector(0.0, 0.0, 22.0));
+    const std::shared_ptr<JointPinElement> nut_plug =
+        std::make_shared<JointPinElement>(nut_axis, 9.5, 0.03);
+    nut_plug->name = "dn_plug_" + tag;
+    scene.add(nut_plug, group);
+
+    Line nut_bore = nut_axis;
+    nut_bore.extend_equally(22.0);
+    const std::shared_ptr<JointElement> nb = JointElement::drill(nut_bore, 9.5);
+    nb->name = "dn_nut_bore_" + tag;
+    nb->is_visible = false;
+    scene.add(nb, group);
+    scene.add_interaction(nb, butt_log, nb->interaction(0));
+}
+
 } // namespace
 
-/// Side-to-top reciprocal raw-wood systems (Thesis Fig. 5.45, 5.46, 5.47, 9.8): oriented half-dovetail pinwheel, dowel-nut T-joints, serrated fingers, and recessed roof panels.
+/// Side-to-top reciprocal raw-wood systems: woven 8-bar upward-half-dovetail nexorade (Thesis Fig. 5.45 D3, 5.46) and 6-panel Dowel-Nut reciprocal prototype (Fig. 5.47 B-C, 9.8 D).
 int main() {
 
     WoodSession scene("element_edge_raw_side_top_nexorade");
 
-    const std::array<std::string, 4> stocks = {"raw_log_0", "raw_log_1", "raw_log_2", "raw_log_3"};
+    const std::array<std::string, 2> long_stocks = {"raw_log_0", "raw_log_1"};
+    const std::array<std::string, 4> all_stocks = {"raw_log_0", "raw_log_1", "raw_log_2", "raw_log_3"};
 
-    // 1. Left: Four-bar side-to-top reciprocal pinwheel with upward-oriented half-dovetails (Thesis Fig. 5.45, 5.46)
-    const std::shared_ptr<TreeNode> fan_group = scene.group_named("half_dovetail_pinwheel");
-    const double z_fan = 110.0;
-    const double w = 215.0;
-    const double tail = 485.0;
+    // 1. Left: Multi-cell woven planar half-dovetail reciprocal grillage (Thesis Fig. 5.45 C & D3, Fig. 5.46)
+    const std::shared_ptr<TreeNode> fan_group = scene.group_named("half_dovetail_nexorade");
+    const double z_fan = 95.0;
+    const double w = 195.0;
+    const double arm = 570.0;
+    const double w_out = 435.0;
 
     const std::shared_ptr<EdgeRawElement> fan_3 = EdgeRawElement::from_stock(
-        Line::from_points({tail + 20.0, -w, z_fan}, {-w - 40.0, -w, z_fan}),
+        Line::from_points({arm + 20.0, -w, z_fan}, {-w - 38.0, -w, z_fan}),
         50.0,
-        stocks[3],
+        long_stocks[1],
         20.0,
         true,
-        "pinwheel_fan_3"
+        "nex_fan_3"
     );
     fan_3->cuts = {
-        Plane::from_point_normal({tail, -w, z_fan}, {-1.0, 0.0, 0.0}),
+        Plane::from_point_normal({arm, -w, z_fan}, {-1.0, 0.0, 0.0}),
         Plane::from_point_normal({-w - 28.0, -w, z_fan}, {1.0, 0.0, 0.0}),
     };
 
     const std::shared_ptr<EdgeRawElement> fan_2 = EdgeRawElement::from_stock(
-        Line::from_points({w, tail + 20.0, z_fan}, {w, -w - 40.0, z_fan}),
+        Line::from_points({w, arm + 20.0, z_fan}, {w, -w - 38.0, z_fan}),
         50.0,
-        stocks[2],
+        long_stocks[0],
         75.0,
         true,
-        "pinwheel_fan_2"
+        "nex_fan_2"
     );
     fan_2->cuts = {
-        Plane::from_point_normal({w, tail, z_fan}, {0.0, -1.0, 0.0}),
+        Plane::from_point_normal({w, arm, z_fan}, {0.0, -1.0, 0.0}),
         Plane::from_point_normal({w, -w - 28.0, z_fan}, {0.0, 1.0, 0.0}),
     };
 
     const std::shared_ptr<EdgeRawElement> fan_1 = EdgeRawElement::from_stock(
-        Line::from_points({-tail - 20.0, w, z_fan}, {w + 40.0, w, z_fan}),
+        Line::from_points({-arm - 20.0, w, z_fan}, {w + 38.0, w, z_fan}),
         50.0,
-        stocks[1],
-        130.0,
+        long_stocks[1],
+        135.0,
         true,
-        "pinwheel_fan_1"
+        "nex_fan_1"
     );
     fan_1->cuts = {
-        Plane::from_point_normal({-tail, w, z_fan}, {1.0, 0.0, 0.0}),
+        Plane::from_point_normal({-arm, w, z_fan}, {1.0, 0.0, 0.0}),
         Plane::from_point_normal({w + 28.0, w, z_fan}, {-1.0, 0.0, 0.0}),
     };
 
     const std::shared_ptr<EdgeRawElement> fan_0 = EdgeRawElement::from_stock(
-        Line::from_points({-w, -tail - 20.0, z_fan}, {-w, w + 40.0, z_fan}),
+        Line::from_points({-w, -arm - 20.0, z_fan}, {-w, w + 38.0, z_fan}),
         50.0,
-        stocks[0],
-        190.0,
+        long_stocks[0],
+        195.0,
         true,
-        "pinwheel_fan_0"
+        "nex_fan_0"
     );
     fan_0->cuts = {
-        Plane::from_point_normal({-w, -tail, z_fan}, {0.0, 1.0, 0.0}),
+        Plane::from_point_normal({-w, -arm, z_fan}, {0.0, 1.0, 0.0}),
         Plane::from_point_normal({-w, w + 28.0, z_fan}, {0.0, -1.0, 0.0}),
     };
 
     for (const std::shared_ptr<EdgeRawElement>& m : {fan_3, fan_2, fan_1, fan_0})
         scene.add(m, fan_group);
 
-    // Sequential vertical (-Z) assembly: fan_3 (base) -> fan_2 -> fan_1 -> closing fan_0!
     add_upward_half_dovetail_corner(
-        scene, fan_2, fan_3, Point(w, -w, z_fan), Vector(0.0, -1.0, 0.0), true, "pinwheel_dt_2_3", fan_group
+        scene, fan_2, fan_3, Point(w, -w, z_fan), Vector(0.0, -1.0, 0.0), true, "nex_dt_2_3", fan_group
     );
     add_upward_half_dovetail_corner(
-        scene, fan_1, fan_2, Point(w, w, z_fan), Vector(1.0, 0.0, 0.0), true, "pinwheel_dt_1_2", fan_group
+        scene, fan_1, fan_2, Point(w, w, z_fan), Vector(1.0, 0.0, 0.0), true, "nex_dt_1_2", fan_group
     );
     add_upward_half_dovetail_corner(
-        scene, fan_0, fan_1, Point(-w, w, z_fan), Vector(0.0, 1.0, 0.0), true, "pinwheel_dt_0_1", fan_group
+        scene, fan_0, fan_1, Point(-w, w, z_fan), Vector(0.0, 1.0, 0.0), true, "nex_dt_0_1", fan_group
     );
     add_upward_half_dovetail_corner(
-        scene, fan_3, fan_0, Point(-w, -w, z_fan), Vector(-1.0, 0.0, 0.0), false, "pinwheel_dt_3_0", fan_group
+        scene, fan_3, fan_0, Point(-w, -w, z_fan), Vector(-1.0, 0.0, 0.0), false, "nex_dt_3_0", fan_group
     );
 
-    const std::array<Point, 4> corners = {{
-        Point(-w, -w, z_fan),
-        Point(-w, w, z_fan),
-        Point(w, w, z_fan),
-        Point(w, -w, z_fan),
+    // Four outer reciprocal wing logs engaging a second upward half-dovetail pocket on each extended arm (Fig. 5.45 D3)
+    struct WingSpec {
+        Point p_free;
+        Point p_corner;
+        Vector u_in;
+        std::shared_ptr<EdgeRawElement> carrier;
+        std::string stock;
+        std::string name;
+    };
+    const std::array<WingSpec, 4> wings = {{
+        {Point(w_out, 360.0, z_fan), Point(w_out, -w, z_fan), Vector(0.0, -1.0, 0.0), fan_3, "raw_log_2", "nex_wing_3"},
+        {Point(-360.0, w_out, z_fan), Point(w, w_out, z_fan), Vector(1.0, 0.0, 0.0), fan_2, "raw_log_3", "nex_wing_2"},
+        {Point(-w_out, -360.0, z_fan), Point(-w_out, w, z_fan), Vector(0.0, 1.0, 0.0), fan_1, "raw_log_2", "nex_wing_1"},
+        {Point(360.0, -w_out, z_fan), Point(-w, -w_out, z_fan), Vector(-1.0, 0.0, 0.0), fan_0, "raw_log_3", "nex_wing_0"},
     }};
-    const std::array<std::pair<std::shared_ptr<EdgeRawElement>, std::shared_ptr<EdgeRawElement>>, 4>
-        corner_members = {{{fan_3, fan_0}, {fan_0, fan_1}, {fan_1, fan_2}, {fan_2, fan_3}}};
-    for (size_t c = 0; c < 4; c++) {
-        const Line pin_axis = Line::from_points(
-            corners[c] + Vector(0.0, 0.0, -52.0), corners[c] + Vector(0.0, 0.0, 52.0)
-        );
-        const std::shared_ptr<JointPinElement> pin =
-            std::make_shared<JointPinElement>(pin_axis, 8.0, 0.04);
-        pin->name = fmt::format("pinwheel_pin_{}", c);
-        scene.add(pin, fan_group);
-
-        Line bore_axis = pin_axis;
-        bore_axis.extend_equally(30.0);
-        for (size_t m = 0; m < 2; m++) {
-            const std::shared_ptr<EdgeRawElement>& member =
-                m == 0 ? corner_members[c].first : corner_members[c].second;
-            const std::shared_ptr<JointElement> bore = JointElement::drill(bore_axis, 8.0);
-            bore->name = fmt::format("pinwheel_bore_{}_{}", c, m);
-            bore->is_visible = false;
-            bore->target_insertions = {{{0.0, 0.0, -1.0}}};
-            scene.add(bore, fan_group);
-            scene.add_interaction(bore, member, bore->interaction(0));
-        }
-    }
-
-    // 2. Right: Panelled raw-wood frame with Dowel-Nut T-joints (Fig. 5.47) and Serrated Finger pockets (Fig. 9.8)
-    const std::shared_ptr<TreeNode> bay_group = scene.group_named("dowel_nut_panel_bay");
-    const Vector shift(1520.0, -880.0, 0.0);
-    const double z_bay = 110.0;
-    const double z_rebate = 144.0;
-    const double x_left = -450.0;
-    const double x_right = 450.0;
-    const double x_cheek = 402.0;
-
-    const std::shared_ptr<EdgeRawElement> girder_left = EdgeRawElement::from_stock(
-        Line::from_points(Point(x_left, -540.0, z_bay) + shift, Point(x_left, 540.0, z_bay) + shift),
-        56.0,
-        "raw_log_0",
-        15.0,
-        true,
-        "bay_girder_left"
-    );
-    girder_left->cuts = {
-        Plane::from_point_normal(Point(x_left, -520.0, z_bay) + shift, {0.0, 1.0, 0.0}),
-        Plane::from_point_normal(Point(x_left, 520.0, z_bay) + shift, {0.0, -1.0, 0.0}),
-    };
-    scene.add(girder_left, bay_group);
-
-    subtract_box(
-        scene,
-        girder_left,
-        box_mesh(Point(x_left + 58.0, 0.0, z_rebate + 48.0) + shift, 58.0, 520.0, 48.0),
-        Vector(1.0, 0.0, 0.0),
-        "girder_left_rebate",
-        bay_group
-    );
-
-    const std::array<double, 3> y_joists = {-350.0, 0.0, 350.0};
-    std::vector<std::shared_ptr<EdgeRawElement>> joists;
-    for (size_t j = 0; j < y_joists.size(); j++) {
-        const double yj = y_joists[j];
-        const std::shared_ptr<EdgeRawElement> joist = EdgeRawElement::from_stock(
-            Line::from_points(
-                Point(-x_cheek - 15.0, yj, z_bay) + shift, Point(x_cheek + 40.0, yj, z_bay) + shift
-            ),
-            52.0,
-            stocks[(j + 2) % 4],
-            45.0 * static_cast<double>(j),
+    for (size_t k = 0; k < wings.size(); k++) {
+        const WingSpec& ws = wings[k];
+        const std::shared_ptr<EdgeRawElement> wing = EdgeRawElement::from_stock(
+            Line::from_points(ws.p_free - ws.u_in * 20.0, ws.p_corner + ws.u_in * 38.0),
+            50.0,
+            ws.stock,
+            40.0 + 60.0 * static_cast<double>(k),
             true,
-            fmt::format("bay_joist_{}", j)
+            ws.name
         );
-        joist->cuts = {
-            Plane::from_point_normal(Point(-x_cheek + 1.0, yj, z_bay) + shift, {1.0, 0.0, 0.0}),
-            Plane::from_point_normal(Point(x_cheek + 22.0, yj, z_bay) + shift, {-1.0, 0.0, 0.0}),
-            Plane::from_point_normal(
-                Point(0.0, yj, z_rebate + (j == 1 ? 0.0 : 28.0)) + shift, {0.0, 0.0, -1.0}
-            ),
+        wing->cuts = {
+            Plane::from_point_normal(ws.p_free, ws.u_in),
+            Plane::from_point_normal(ws.p_corner + ws.u_in * 28.0, ws.u_in * -1.0),
         };
-        scene.add(joist, bay_group);
-        joists.push_back(joist);
-
-        if (j != 1) {
-            const double inner_sign = j == 0 ? 1.0 : -1.0;
-            subtract_box(
-                scene,
-                joist,
-                box_mesh(Point(0.0, yj + inner_sign * 52.0, z_rebate + 48.0) + shift, 425.0, 58.0, 48.0),
-                Vector(-1.0, 0.0, 0.0),
-                fmt::format("joist_panel_rebate_{}", j),
-                bay_group
-            );
-        }
-
-        const std::shared_ptr<JointBeamElement> dn_joint = make_binary_box_joint(
-            *girder_left,
-            *joist,
-            box_mesh(Point(-x_cheek + 26.0, yj, z_bay) + shift, 26.0, 95.0, 95.0),
-            box_mesh(Point(-x_cheek + 10.0, yj, z_bay - 68.0) + shift, 12.0, 95.0, 30.0),
-            Vector(1.0, 0.0, 0.0),
-            Vector(-1.0, 0.0, 0.0),
-            fmt::format("dowel_nut_joint_{}", j)
+        scene.add(wing, fan_group);
+        add_upward_half_dovetail_corner(
+            scene, wing, ws.carrier, ws.p_corner, ws.u_in, true, fmt::format("nex_wing_dt_{}", k), fan_group
         );
-        scene.add(dn_joint, bay_group);
-        scene.add_interaction(dn_joint, girder_left, dn_joint->interaction(0));
-        scene.add_interaction(dn_joint, joist, dn_joint->interaction(1));
-
-        const Line axial_dowel = Line::from_points(
-            Point(x_left - 44.0, yj, z_bay) + shift, Point(-x_cheek + 92.0, yj, z_bay) + shift
-        );
-        const std::shared_ptr<JointPinElement> h_pin =
-            std::make_shared<JointPinElement>(axial_dowel, 7.5, 0.04);
-        h_pin->name = fmt::format("dowel_nut_axial_pin_{}", j);
-        scene.add(h_pin, bay_group);
-
-        Line h_bore = axial_dowel;
-        h_bore.extend_equally(25.0);
-        for (size_t m = 0; m < 2; m++) {
-            const std::shared_ptr<EdgeRawElement>& target = m == 0 ? girder_left : joist;
-            const std::shared_ptr<JointElement> bore = JointElement::drill(h_bore, 7.5);
-            bore->name = fmt::format("dowel_nut_axial_bore_{}_{}", j, m);
-            bore->is_visible = false;
-            bore->target_insertions = {{{m == 0 ? 1.0 : -1.0, 0.0, 0.0}}};
-            scene.add(bore, bay_group);
-            scene.add_interaction(bore, target, bore->interaction(0));
-        }
-
-        const Line nut_axis = Line::from_points(
-            Point(-x_cheek + 62.0, yj, z_bay - 36.0) + shift,
-            Point(-x_cheek + 62.0, yj, z_rebate + 6.0) + shift
-        );
-        const std::shared_ptr<JointPinElement> nut_pin =
-            std::make_shared<JointPinElement>(nut_axis, 12.0, 0.03);
-        nut_pin->name = fmt::format("dowel_nut_cross_plug_{}", j);
-        scene.add(nut_pin, bay_group);
-
-        Line nut_bore = nut_axis;
-        nut_bore.extend_equally(30.0);
-        const std::shared_ptr<JointElement> jb = JointElement::drill(nut_bore, 12.0);
-        jb->name = fmt::format("dowel_nut_cross_bore_{}", j);
-        jb->is_visible = false;
-        jb->target_insertions = {{{-1.0, 0.0, 0.0}}};
-        scene.add(jb, bay_group);
-        scene.add_interaction(jb, joist, jb->interaction(0));
     }
 
-    const std::shared_ptr<EdgeRawElement> girder_right = EdgeRawElement::from_stock(
-        Line::from_points(Point(x_right, -540.0, z_bay) + shift, Point(x_right, 540.0, z_bay) + shift),
-        56.0,
-        "raw_log_1",
-        95.0,
-        true,
-        "bay_girder_right"
-    );
-    girder_right->cuts = {
-        Plane::from_point_normal(Point(x_right, -520.0, z_bay) + shift, {0.0, 1.0, 0.0}),
-        Plane::from_point_normal(Point(x_right, 520.0, z_bay) + shift, {0.0, -1.0, 0.0}),
+    // 2. Right: Exact 6-panel staggered reciprocal raw-wood prototype with Dowel-Nut T-joints and recessed panels (Thesis Fig. 5.47 B-C & Fig. 9.8 D)
+    const std::shared_ptr<TreeNode> proto_group = scene.group_named("six_panel_dowel_nut_prototype");
+    const Vector shift(1480.0, 1480.0, 0.0);
+    const double zp = 95.0;
+    const double z_rebate = 122.0;
+
+    auto make_proto_log = [&](const Point& a,
+                              const Point& b,
+                              const std::string& stock,
+                              double roll,
+                              const std::string& name) {
+        const Vector dir = (b - a).normalized();
+        const std::shared_ptr<EdgeRawElement> log = EdgeRawElement::from_stock(
+            Line::from_points(a + shift - dir * 22.0, b + shift + dir * 22.0),
+            48.0,
+            stock,
+            roll,
+            true,
+            name
+        );
+        log->cuts = {
+            Plane::from_point_normal(a + shift, dir),
+            Plane::from_point_normal(b + shift, dir * -1.0),
+            Plane::from_point_normal(a + shift + Vector(0.0, 0.0, 49.0), {0.0, 0.0, -1.0}),
+        };
+        scene.add(log, proto_group);
+        return log;
     };
-    scene.add(girder_right, bay_group);
 
-    subtract_box(
-        scene,
-        girder_right,
-        box_mesh(Point(x_right - 58.0, 0.0, z_rebate + 48.0) + shift, 58.0, 520.0, 48.0),
-        Vector(-1.0, 0.0, 0.0),
-        "girder_right_rebate",
-        bay_group
-    );
+    const auto v_tl = make_proto_log({-700.0, -100.0, zp}, {-700.0, 480.0, zp}, long_stocks[0], 15.0, "proto_v_tl");
+    const auto v_tr = make_proto_log({700.0, -100.0, zp}, {700.0, 480.0, zp}, long_stocks[1], 105.0, "proto_v_tr");
+    const auto v_cl = make_proto_log({-170.0, -150.0, zp}, {-170.0, 560.0, zp}, long_stocks[1], 55.0, "proto_v_cl");
+    const auto v_cr = make_proto_log({170.0, -150.0, zp}, {170.0, 560.0, zp}, long_stocks[0], 145.0, "proto_v_cr");
+    const auto v_ml = make_proto_log({-260.0, -540.0, zp}, {-260.0, -50.0, zp}, all_stocks[2], 35.0, "proto_v_ml");
+    const auto v_mr = make_proto_log({260.0, -540.0, zp}, {260.0, -50.0, zp}, all_stocks[3], 125.0, "proto_v_mr");
+    const auto v_bl = make_proto_log({-580.0, -540.0, zp}, {-580.0, -50.0, zp}, all_stocks[3], 75.0, "proto_v_bl");
+    const auto v_br = make_proto_log({580.0, -540.0, zp}, {580.0, -50.0, zp}, all_stocks[2], 165.0, "proto_v_br");
 
-    for (size_t j = 0; j < joists.size(); j++) {
-        const double yj = y_joists[j];
-        // Carve 3 clean horizontal finger tenons at yj - 22, yj, yj + 22 (each 10 mm wide, z in [z_bay - 24, z_rebate])
-        subtract_box(
-            scene,
-            joists[j],
-            box_mesh(Point(x_cheek + 14.0, yj - 11.0, z_bay) + shift, 15.0, 6.0, 95.0),
-            Vector(1.0, 0.0, 0.0),
-            fmt::format("joist_fslot_a_{}", j),
-            bay_group
-        );
-        subtract_box(
-            scene,
-            joists[j],
-            box_mesh(Point(x_cheek + 14.0, yj + 11.0, z_bay) + shift, 15.0, 6.0, 95.0),
-            Vector(1.0, 0.0, 0.0),
-            fmt::format("joist_fslot_b_{}", j),
-            bay_group
-        );
-        subtract_box(
-            scene,
-            joists[j],
-            box_mesh(Point(x_cheek + 14.0, yj - 65.0, z_bay) + shift, 15.0, 38.0, 95.0),
-            Vector(1.0, 0.0, 0.0),
-            fmt::format("joist_fcheek_a_{}", j),
-            bay_group
-        );
-        subtract_box(
-            scene,
-            joists[j],
-            box_mesh(Point(x_cheek + 14.0, yj + 65.0, z_bay) + shift, 15.0, 38.0, 95.0),
-            Vector(1.0, 0.0, 0.0),
-            fmt::format("joist_fcheek_b_{}", j),
-            bay_group
-        );
+    const auto h_tc = make_proto_log({-250.0, 560.0, zp}, {250.0, 560.0, zp}, all_stocks[2], 25.0, "proto_h_tc");
+    const auto h_tl = make_proto_log({-700.0, 430.0, zp}, {-170.0, 430.0, zp}, all_stocks[3], 85.0, "proto_h_tl");
+    const auto h_tr = make_proto_log({170.0, 430.0, zp}, {700.0, 430.0, zp}, all_stocks[2], 155.0, "proto_h_tr");
+    const auto h_ml = make_proto_log({-750.0, -50.0, zp}, {-170.0, -50.0, zp}, long_stocks[0], 45.0, "proto_h_ml");
+    const auto h_mr = make_proto_log({170.0, -50.0, zp}, {750.0, -50.0, zp}, long_stocks[0], 215.0, "proto_h_mr");
+    const auto h_mc = make_proto_log({-260.0, -150.0, zp}, {260.0, -150.0, zp}, all_stocks[3], 65.0, "proto_h_mc");
+    const auto h_bc = make_proto_log({-260.0, -430.0, zp}, {260.0, -430.0, zp}, all_stocks[2], 115.0, "proto_h_bc");
+    const auto h_bl = make_proto_log({-640.0, -540.0, zp}, {-200.0, -540.0, zp}, all_stocks[3], 175.0, "proto_h_bl");
+    const auto h_br = make_proto_log({200.0, -540.0, zp}, {640.0, -540.0, zp}, all_stocks[2], 215.0, "proto_h_br");
 
-        for (int f_idx = -1; f_idx <= 1; f_idx++) {
+    add_dowel_nut_tee(scene, h_mc, v_cl, Point(-170.0, -150.0, zp) + shift, {0.0, -1.0, 0.0}, "vcl_hmc", proto_group);
+    add_dowel_nut_tee(scene, h_mc, v_cr, Point(170.0, -150.0, zp) + shift, {0.0, -1.0, 0.0}, "vcr_hmc", proto_group);
+    add_dowel_nut_tee(scene, h_tc, v_cl, Point(-170.0, 560.0, zp) + shift, {0.0, 1.0, 0.0}, "htc_vcl", proto_group);
+    add_dowel_nut_tee(scene, h_tc, v_cr, Point(170.0, 560.0, zp) + shift, {0.0, 1.0, 0.0}, "htc_vcr", proto_group);
+
+    add_dowel_nut_tee(scene, v_cl, h_ml, Point(-170.0, -50.0, zp) + shift, {1.0, 0.0, 0.0}, "hml_vcl", proto_group);
+    add_dowel_nut_tee(scene, v_cr, h_mr, Point(170.0, -50.0, zp) + shift, {-1.0, 0.0, 0.0}, "hmr_vcr", proto_group);
+    add_dowel_nut_tee(scene, v_cl, h_tl, Point(-170.0, 430.0, zp) + shift, {1.0, 0.0, 0.0}, "htl_vcl", proto_group);
+    add_dowel_nut_tee(scene, v_cr, h_tr, Point(170.0, 430.0, zp) + shift, {-1.0, 0.0, 0.0}, "htr_vcr", proto_group);
+
+    add_dowel_nut_tee(scene, h_ml, v_tl, Point(-700.0, -50.0, zp) + shift, {0.0, -1.0, 0.0}, "vtl_hml", proto_group);
+    add_dowel_nut_tee(scene, h_mr, v_tr, Point(700.0, -50.0, zp) + shift, {0.0, -1.0, 0.0}, "vtr_hmr", proto_group);
+    add_dowel_nut_tee(scene, v_tl, h_tl, Point(-700.0, 430.0, zp) + shift, {-1.0, 0.0, 0.0}, "htl_vtl", proto_group);
+    add_dowel_nut_tee(scene, v_tr, h_tr, Point(700.0, 430.0, zp) + shift, {1.0, 0.0, 0.0}, "htr_vtr", proto_group);
+
+    add_dowel_nut_tee(scene, h_ml, v_ml, Point(-260.0, -50.0, zp) + shift, {0.0, 1.0, 0.0}, "vml_hml", proto_group);
+    add_dowel_nut_tee(scene, h_mr, v_mr, Point(260.0, -50.0, zp) + shift, {0.0, 1.0, 0.0}, "vmr_hmr", proto_group);
+    add_dowel_nut_tee(scene, v_ml, h_mc, Point(-260.0, -150.0, zp) + shift, {-1.0, 0.0, 0.0}, "hmc_vml", proto_group);
+    add_dowel_nut_tee(scene, v_mr, h_mc, Point(260.0, -150.0, zp) + shift, {1.0, 0.0, 0.0}, "hmc_vmr", proto_group);
+    add_dowel_nut_tee(scene, v_ml, h_bc, Point(-260.0, -430.0, zp) + shift, {-1.0, 0.0, 0.0}, "hbc_vml", proto_group);
+    add_dowel_nut_tee(scene, v_mr, h_bc, Point(260.0, -430.0, zp) + shift, {1.0, 0.0, 0.0}, "hbc_vmr", proto_group);
+
+    add_dowel_nut_tee(scene, h_ml, v_bl, Point(-580.0, -50.0, zp) + shift, {0.0, 1.0, 0.0}, "vbl_hml", proto_group);
+    add_dowel_nut_tee(scene, h_mr, v_br, Point(580.0, -50.0, zp) + shift, {0.0, 1.0, 0.0}, "vbr_hmr", proto_group);
+    add_dowel_nut_tee(scene, h_bl, v_ml, Point(-260.0, -540.0, zp) + shift, {0.0, -1.0, 0.0}, "hbl_vml", proto_group);
+    add_dowel_nut_tee(scene, h_bl, v_bl, Point(-580.0, -540.0, zp) + shift, {0.0, -1.0, 0.0}, "hbl_vbl", proto_group);
+    add_dowel_nut_tee(scene, h_br, v_mr, Point(260.0, -540.0, zp) + shift, {0.0, -1.0, 0.0}, "hbr_vmr", proto_group);
+    add_dowel_nut_tee(scene, h_br, v_br, Point(580.0, -540.0, zp) + shift, {0.0, -1.0, 0.0}, "hbr_vbr", proto_group);
+
+    // Six recessed planar timber cladding panels seated into non-overlapping surfaced rebates (staggered z by 0.25*b avoids coplanar boolean seams!)
+    struct PanelBay {
+        double x0;
+        double y0;
+        double x1;
+        double y1;
+        std::shared_ptr<EdgeRawElement> host;
+        std::vector<std::shared_ptr<EdgeRawElement>> border;
+        std::string name;
+    };
+    const std::array<PanelBay, 6> bays = {{
+        {-660.0, -10.0, -210.0, 390.0, h_tl, {v_tl, v_cl, h_tl, h_ml}, "recessed_panel_top_left"},
+        {-130.0, -110.0, 130.0, 520.0, h_tc, {v_cl, v_cr, h_tc, h_mc}, "recessed_panel_top_center"},
+        {210.0, -10.0, 660.0, 390.0, h_tr, {v_cr, v_tr, h_tr, h_mr}, "recessed_panel_top_right"},
+        {-540.0, -500.0, -300.0, -90.0, h_bl, {v_bl, v_ml, h_ml, h_bl}, "recessed_panel_bot_left"},
+        {-220.0, -390.0, 220.0, -190.0, h_bc, {v_ml, v_mr, h_mc, h_bc}, "recessed_panel_bot_center"},
+        {300.0, -500.0, 540.0, -90.0, h_br, {v_mr, v_br, h_mr, h_br}, "recessed_panel_bot_right"},
+    }};
+
+    for (size_t b = 0; b < bays.size(); b++) {
+        const PanelBay& pb = bays[b];
+        const double z_rb = z_rebate + 0.35 * static_cast<double>(b);
+        const double rx0 = pb.x0 - 15.0;
+        const double ry0 = pb.y0 - 15.0;
+        const double rx1 = pb.x1 + 15.0;
+        const double ry1 = pb.y1 + 15.0;
+        const Point rc = Point(0.5 * (rx0 + rx1), 0.5 * (ry0 + ry1), z_rb + 25.0) + shift;
+        const Mesh rebate_cutter = box_mesh(rc, 0.5 * (rx1 - rx0), 0.5 * (ry1 - ry0), 25.0);
+        for (size_t m = 0; m < pb.border.size(); m++) {
             subtract_box(
                 scene,
-                girder_right,
-                box_mesh(
-                    Point(x_cheek + 11.0, yj + f_idx * 22.0, z_bay + 10.0) + shift,
-                    12.5,
-                    6.8,
-                    42.0
-                ),
-                Vector(-1.0, 0.0, 0.0),
-                fmt::format("girder_fpocket_{}_{}", j, f_idx + 1),
-                bay_group
+                pb.border[m],
+                rebate_cutter,
+                Vector(0.0, 0.0, 1.0),
+                fmt::format("bay_rebate_{}_{}", b, m),
+                proto_group
             );
         }
 
-        const std::shared_ptr<JointBeamElement> serrated = make_binary_box_joint(
-            *joists[j],
-            *girder_right,
-            box_mesh(Point(x_cheek + 14.0, yj, z_bay - 69.0) + shift, 15.0, 95.0, 45.0),
-            box_mesh(Point(x_cheek - 32.0, yj, z_bay) + shift, 33.0, 95.0, 95.0),
-            Vector(1.0, 0.0, 0.0),
-            Vector(-1.0, 0.0, 0.0),
-            fmt::format("serrated_finger_joint_{}", j)
-        );
-        scene.add(serrated, bay_group);
-        scene.add_interaction(serrated, joists[j], serrated->interaction(0));
-        scene.add_interaction(serrated, girder_right, serrated->interaction(1));
-
-        const Line f_pin_axis = Line::from_points(
-            Point(x_cheek + 11.0, yj, z_bay - 32.0) + shift,
-            Point(x_cheek + 11.0, yj, z_rebate + 18.0) + shift
-        );
-        const std::shared_ptr<JointPinElement> f_pin =
-            std::make_shared<JointPinElement>(f_pin_axis, 6.5, 0.04);
-        f_pin->name = fmt::format("serrated_pin_{}", j);
-        scene.add(f_pin, bay_group);
-
-        Line f_bore = f_pin_axis;
-        f_bore.extend_equally(28.0);
-        for (size_t m = 0; m < 2; m++) {
-            const std::shared_ptr<EdgeRawElement>& target = m == 0 ? joists[j] : girder_right;
-            const std::shared_ptr<JointElement> bore = JointElement::drill(f_bore, 6.5);
-            bore->name = fmt::format("serrated_bore_{}_{}", j, m);
-            bore->is_visible = false;
-            bore->target_insertions = {{{m == 0 ? 1.0 : -1.0, 0.0, 0.0}}};
-            scene.add(bore, bay_group);
-            scene.add_interaction(bore, target, bore->interaction(0));
-        }
-    }
-
-    // Two recessed planar timber cladding panels seated flush into the surfaced rebates (1.5 mm perimeter clearance)
-    for (size_t p = 0; p < 2; p++) {
-        const double yc = p == 0 ? -175.0 : 175.0;
-        const double px = p == 0 ? -180.0 : 180.0;
-        const double py = p == 0 ? -18.0 : 18.0;
-        const Polyline panel_loop = Polyline::rectangle(
-            Point(-409.0, yc - 168.0, z_rebate + 1.2) + shift, Vector::x_axis(), Vector::y_axis(), 818.0, 336.0
+        const Polyline ploop = Polyline::rectangle(
+            Point(rx0 + 2.5, ry0 + 2.5, z_rb + 1.5) + shift,
+            Vector::x_axis(),
+            Vector::y_axis(),
+            (rx1 - rx0) - 5.0,
+            (ry1 - ry0) - 5.0
         );
         const std::shared_ptr<FacePlanarElement> panel = std::make_shared<FacePlanarElement>(
-            panel_loop,
-            panel_loop.translated(Vector(0.0, 0.0, 26.8)),
-            fmt::format("recessed_panel_{}", p)
+            ploop, ploop.translated(Vector(0.0, 0.0, 20.0)), pb.name
         );
-        scene.add(panel, bay_group);
+        scene.add(panel, proto_group);
 
+        const Point hc = pb.host->chord().point_at(0.5);
         const std::shared_ptr<JointBeamElement> p_seat = make_binary_box_joint(
-            *joists[1],
+            *pb.host,
             *panel,
-            box_mesh(Point(px, py, z_rebate + 2.0) + shift, 14.0, 10.0, 4.0),
-            box_mesh(Point(-px, py, z_rebate + 0.5) + shift, 14.0, 10.0, 3.5),
-            Vector(0.0, 0.0, 1.0),
-            Vector(0.0, 0.0, -1.0),
-            fmt::format("panel_seat_{}", p)
+            box_mesh(Point(hc[0], hc[1], z_rb + 12.0), 8.0, 8.0, 8.0),
+            box_mesh(Point(hc[0], hc[1], z_rb - 12.0), 8.0, 8.0, 8.0),
+            {{0.0, 0.0, 1.0}},
+            {{0.0, 0.0, -1.0}},
+            fmt::format("panel_drop_{}", b)
         );
-        scene.add(p_seat, bay_group);
-        scene.add_interaction(p_seat, joists[1], p_seat->interaction(0));
+        scene.add(p_seat, proto_group);
+        scene.add_interaction(p_seat, pb.host, p_seat->interaction(0));
         scene.add_interaction(p_seat, panel, p_seat->interaction(1));
-
-        const Line p_axis = Line::from_points(
-            Point(px, py, z_bay + 10.0) + shift, Point(px, py, z_rebate + 28.0) + shift
-        );
-        const std::shared_ptr<JointPinElement> ppin =
-            std::make_shared<JointPinElement>(p_axis, 6.5, 0.03);
-        ppin->name = fmt::format("panel_pin_{}", p);
-        scene.add(ppin, bay_group);
-
-        Line pbore = p_axis;
-        pbore.extend_equally(20.0);
-        for (size_t m = 0; m < 2; m++) {
-            const std::shared_ptr<Element> target =
-                m == 0 ? std::static_pointer_cast<Element>(joists[1])
-                       : std::static_pointer_cast<Element>(panel);
-            const std::shared_ptr<JointElement> bore = JointElement::drill(pbore, 6.5);
-            bore->name = fmt::format("panel_bore_{}_{}", p, m);
-            bore->is_visible = false;
-            bore->target_insertions = {{{0.0, 0.0, -1.0}}};
-            scene.add(bore, bay_group);
-            scene.add_interaction(bore, target, bore->interaction(0));
-        }
     }
 
     std::cout << scene << std::endl;
@@ -604,7 +540,7 @@ int main() {
 
 /*
 |||||||| DESCRIPTION ||||||||
-Side-to-top reciprocal raw-wood systems (Thesis Fig. 5.45, 5.46, 5.47 and 9.8): a four-log cyclic reciprocal pinwheel with upward-oriented stopped half-dovetail joints and a collision-free closing corner (left), beside a panelled raw-wood roof bay combining Dowel-Nut T-joints (axial dowel anchored by an intersecting vertical dowel-nut), 3-tooth serrated finger pockets, and recessed planar timber cladding panels seated into surfaced log rebates (right).
+Side-to-top reciprocal raw-wood framing and recessed roof panelling (Thesis Fig. 5.45 D3, 5.46, 5.47 A-C and 9.8 A-D): an eight-log woven planar half-dovetail reciprocal nexorade with upward-oriented stopped dovetail sockets (left), beside the six-panel staggered reciprocal raw-wood prototype joined by Dowel-Nut T-connections (saddle + axial dowel + intersecting vertical cross-plug) and recessed planar timber cladding panels seated into surfaced log rebates (right).
 
 |||||||| DIRECTORY ||||||||
 cd wood_research/wood

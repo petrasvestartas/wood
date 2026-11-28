@@ -38,7 +38,7 @@ int main() {
     for (int attached : {0, 1}) {
         const std::string tag = attached ? "raw" : "proxy";
         const std::shared_ptr<TreeNode> group = scene.group_named(tag);
-        const Vector shift(attached ? 2360.0 : 1180.0, attached ? -1362.0 : -681.0, 0.0);
+        const Vector shift(attached ? 1560.0 : 780.0, attached ? 1560.0 : 780.0, 0.0);
 
         const std::shared_ptr<EdgeRawElement> girder = EdgeRawElement::round(
             Line::from_points(Point(-240.0, 0.0, 680.0) + shift, Point(740.0, 0.0, 680.0) + shift),
