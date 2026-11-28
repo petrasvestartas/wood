@@ -4,7 +4,7 @@
 # reads these lines to prove every picture on a page is made here.
 #
 #   bash tools/render_template_pictures.sh            every family
-#   bash tools/render_template_pictures.sh module     one family: shells, folding, cylindrical_folding, developable_folding, chevron, cross, reciprocal, module, timber_floor, grid, vault, plaited, vidy, truss or bow
+#   bash tools/render_template_pictures.sh module     one family: shells, folding, cylindrical_folding, developable_folding, chevron, cross, reciprocal, module, timber_floor, grid, frame, vault, tiling, plaited, vidy, delorme, truss or bow
 #
 # PYTHON names the interpreter that runs the renderer (python3 by default, python on Windows). SHOT_PORT_BASE moves the Chrome ports off 9333.
 set -euo pipefail
@@ -234,21 +234,25 @@ if [ "$FAMILY" = all ] || [ "$FAMILY" = vault ]; then
     "${RENDER[@]}" --scene "$VAULT11_SCENE" --view bottom --name bevelled_hex_dome_bottom templates_vault_11_shifted_facets bevelled_hex_dome
     "${RENDER[@]}" --scene "$VAULT11_SCENE" --view bottom --name shifted_groin_bottom templates_vault_11_shifted_facets shifted_groin
     "${RENDER[@]}" --scene "$VAULT11_SCENE" --view bottom --name shifted_chebyshev_bottom templates_vault_11_shifted_facets shifted_chebyshev
-    VAULT12_SCENE="$(mktemp -d)/vault12.pb"
-    "${RENDER[@]}" --scene "$VAULT12_SCENE" templates_vault_12_brick_tiling funicular_running funicular_tiles funicular_herringbone funicular_geodesic tripod_staggered tripod_running tripod_herringbone tripod_geodesic
-    "${RENDER[@]}" --scene "$VAULT12_SCENE" --view bottom --name funicular_running_bottom templates_vault_12_brick_tiling funicular_running
-    "${RENDER[@]}" --scene "$VAULT12_SCENE" --view bottom --name funicular_tiles_bottom templates_vault_12_brick_tiling funicular_tiles
-    "${RENDER[@]}" --scene "$VAULT12_SCENE" --view bottom --name funicular_herringbone_bottom templates_vault_12_brick_tiling funicular_herringbone
-    "${RENDER[@]}" --scene "$VAULT12_SCENE" --view bottom --name funicular_geodesic_bottom templates_vault_12_brick_tiling funicular_geodesic
-    "${RENDER[@]}" --scene "$VAULT12_SCENE" --view bottom --name tripod_staggered_bottom templates_vault_12_brick_tiling tripod_staggered
-    "${RENDER[@]}" --scene "$VAULT12_SCENE" --view bottom --name tripod_running_bottom templates_vault_12_brick_tiling tripod_running
-    "${RENDER[@]}" --scene "$VAULT12_SCENE" --view bottom --name tripod_herringbone_bottom templates_vault_12_brick_tiling tripod_herringbone
-    "${RENDER[@]}" --scene "$VAULT12_SCENE" --view bottom --name tripod_geodesic_bottom templates_vault_12_brick_tiling tripod_geodesic
     VAULT13_SCENE="$(mktemp -d)/vault13.pb"
     "${RENDER[@]}" --scene "$VAULT13_SCENE" templates_vault_13_calgary_dual_shell calgary_blocks calgary_chamfered calgary_bevelled
     "${RENDER[@]}" --scene "$VAULT13_SCENE" --view bottom --name calgary_blocks_bottom templates_vault_13_calgary_dual_shell calgary_blocks
     "${RENDER[@]}" --scene "$VAULT13_SCENE" --view bottom --name calgary_chamfered_bottom templates_vault_13_calgary_dual_shell calgary_chamfered
     "${RENDER[@]}" --scene "$VAULT13_SCENE" --view bottom --name calgary_bevelled_bottom templates_vault_13_calgary_dual_shell calgary_bevelled
+fi
+
+if [ "$FAMILY" = all ] || [ "$FAMILY" = tiling ]; then
+    TILING1_SCENE="$(mktemp -d)/tiling1.pb"
+    "${RENDER[@]}" --scene "$TILING1_SCENE" templates_tiling_1_brick_tiling funicular_running funicular_tiles funicular_herringbone funicular_geodesic
+    "${RENDER[@]}" --scene "$TILING1_SCENE" --turn 28 templates_tiling_1_brick_tiling tripod_staggered tripod_running tripod_herringbone tripod_geodesic
+    "${RENDER[@]}" --scene "$TILING1_SCENE" --view top --name funicular_running_bottom templates_tiling_1_brick_tiling funicular_running
+    "${RENDER[@]}" --scene "$TILING1_SCENE" --view top --name funicular_tiles_bottom templates_tiling_1_brick_tiling funicular_tiles
+    "${RENDER[@]}" --scene "$TILING1_SCENE" --view top --name funicular_herringbone_bottom templates_tiling_1_brick_tiling funicular_herringbone
+    "${RENDER[@]}" --scene "$TILING1_SCENE" --view top --name funicular_geodesic_bottom templates_tiling_1_brick_tiling funicular_geodesic
+    "${RENDER[@]}" --scene "$TILING1_SCENE" --view top --name tripod_staggered_bottom templates_tiling_1_brick_tiling tripod_staggered
+    "${RENDER[@]}" --scene "$TILING1_SCENE" --view top --name tripod_running_bottom templates_tiling_1_brick_tiling tripod_running
+    "${RENDER[@]}" --scene "$TILING1_SCENE" --view top --name tripod_herringbone_bottom templates_tiling_1_brick_tiling tripod_herringbone
+    "${RENDER[@]}" --scene "$TILING1_SCENE" --view top --name tripod_geodesic_bottom templates_tiling_1_brick_tiling tripod_geodesic
 fi
 
 if [ "$FAMILY" = all ] || [ "$FAMILY" = plaited ]; then

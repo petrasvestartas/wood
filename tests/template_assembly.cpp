@@ -14,8 +14,9 @@
 #include "src/templates/grid/grid.h"
 #include "src/templates/module/cassette_shell.h"
 #include "src/templates/plaited/plaited.h"
+#include "src/templates/tiling/tiling.h"
+#include "src/templates/vault/calgary_vault.h"
 #include "src/templates/vault/surface_vault.h"
-#include "src/templates/vault/tile_pattern.h"
 #include "src/templates/vidy/vidy.h"
 
 using namespace laika_cpp;
@@ -359,22 +360,22 @@ int main() {
             grid_faces.push_back({v00, v00 + 1, v00 + 12, v00 + 11});
         }
     }
-    const Mesh reg_grid = wood_vault::shapeup_regularize(Mesh::from_vertices_and_faces(grid_pts, grid_faces), 100.0, 60, 1.0, 0.0, 0.0);
+    const Mesh reg_grid = wood_tiling::shapeup_regularize(Mesh::from_vertices_and_faces(grid_pts, grid_faces), 100.0, 60, 1.0, 0.0, 0.0);
     double grid_edge_err = 0.0;
     double grid_max_edge_err = 0.0;
     double grid_ang_err = 0.0;
     double grid_max_ang_err = 0.0;
     size_t grid_sing = 0;
-    wood_vault::evaluate_quad_distortion(reg_grid, 100.0, grid_edge_err, grid_max_edge_err, grid_ang_err, grid_max_ang_err, grid_sing);
+    wood_tiling::evaluate_quad_distortion(reg_grid, 100.0, grid_edge_err, grid_max_edge_err, grid_ang_err, grid_max_ang_err, grid_sing);
     check(grid_edge_err < 1e-6 && grid_ang_err < 1e-4 && grid_sing == 0, "shapeup: disturbed 10x10 quad grid converges to exact 100 mm squares");
-    const wood_vault::BrickMatchingResult match_stag = wood_vault::match_brick_tiles(reg_grid, wood_vault::TileVaultGuide::STAGGERED);
-    const wood_vault::BrickMatchingResult match_run = wood_vault::match_brick_tiles(reg_grid, wood_vault::TileVaultGuide::RUNNING_BOND);
+    const wood_tiling::BrickMatchingResult match_stag = wood_tiling::match_brick_tiles(reg_grid, wood_tiling::TilingGuide::STAGGERED);
+    const wood_tiling::BrickMatchingResult match_run = wood_tiling::match_brick_tiles(reg_grid, wood_tiling::TilingGuide::RUNNING_BOND);
     check(std::abs(match_stag.objective - 42.45) < 1e-6 && match_stag.matched_pairs.size() == 50 && match_stag.unmatched_interior == 0, fmt::format("bip matching: exact staggered MILP optimum on 10x10 grid (obj={:.4f}, pairs={})", match_stag.objective, match_stag.matched_pairs.size()));
     check(std::abs(match_run.objective - 61.65) < 1e-6 && match_run.matched_pairs.size() == 50 && match_run.running_pairs >= 60 && match_run.unmatched_interior == 0, fmt::format("bip matching: exact running-bond MILP optimum on 10x10 grid (obj={:.4f}, run={})", match_run.objective, match_run.running_pairs));
 
-    wood_vault::TileVaultGuide tile_guide = wood_vault::TileVaultGuide::funicular_running_blocks();
+    wood_tiling::TilingGuide tile_guide = wood_tiling::TilingGuide::funicular_running_blocks();
     tile_guide.tile_width = 300.0;
-    const wood_vault::TileVault tile_session(tile_guide, "funicular_running_test");
+    const wood_tiling::TilingShell tile_session(tile_guide, "funicular_running_test");
     check(
         tile_session.metrics().quad_faces > 70 &&
             tile_session.metrics().mean_edge_error < 0.15 &&
@@ -390,16 +391,16 @@ int main() {
             tile_session.metrics().mean_angle_error_deg
         )
     );
-    check(tile_session.metrics().parallel_pairs <= 2 && tile_session.metrics().running_pairs > 20 && tile_session.metrics().side_planarity < 1e-6, "tile vault: running-bond courses and planarized brick sides");
-    check(!tile_session.get_contacts().empty(), "tile vault: coplanar brick contacts");
+    check(tile_session.metrics().parallel_pairs <= 2 && tile_session.metrics().running_pairs > 20 && tile_session.metrics().side_planarity < 1e-6, "tiling shell: running-bond courses and planarized brick sides");
+    check(!tile_session.get_contacts().empty(), "tiling shell: coplanar brick contacts");
     check_template(tile_session, tile_session.elements().size());
 
     // Chalmers polar geodesic-coordinate brick topology on free-form oculus shell
-    wood_vault::TileVaultGuide geod_tile_guide = wood_vault::TileVaultGuide::funicular_geodesic_blocks();
+    wood_tiling::TilingGuide geod_tile_guide = wood_tiling::TilingGuide::funicular_geodesic_blocks();
     geod_tile_guide.tile_width = 280.0;
-    const wood_vault::TileVault geod_tile_session(geod_tile_guide, "funicular_geodesic_test");
-    check(geod_tile_session.metrics().full_bricks >= 35 && geod_tile_session.metrics().side_planarity < 1e-6, "geodesic tile vault: polar geodesic courses and planarized brick sides");
-    check(!geod_tile_session.get_contacts().empty(), "geodesic tile vault: coplanar bed and head contacts");
+    const wood_tiling::TilingShell geod_tile_session(geod_tile_guide, "funicular_geodesic_test");
+    check(geod_tile_session.metrics().full_bricks >= 35 && geod_tile_session.metrics().side_planarity < 1e-6, "geodesic tiling shell: polar geodesic courses and planarized brick sides");
+    check(!geod_tile_session.get_contacts().empty(), "geodesic tiling shell: coplanar bed and head contacts");
     check_template(geod_tile_session, geod_tile_session.elements().size());
 
     // Calgary 2025 boundary-inclusive trivalent dual & variable-thickness chamfered blocks

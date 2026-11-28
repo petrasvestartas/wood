@@ -1,5 +1,5 @@
 #include "wood_session.h"
-#include "src/templates/vault/tile_pattern.h"
+#include "src/templates/vault/calgary_vault.h"
 
 using namespace laika_cpp;
 using namespace wood_session;

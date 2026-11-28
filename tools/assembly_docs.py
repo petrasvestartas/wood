@@ -168,8 +168,13 @@ PAGES = {
             ("templates_vault_9_gothic_ribbed_vault", "Gothic ribbed vaults"),
             ("templates_vault_10_surface_subdivisions", "Surface subdivisions"),
             ("templates_vault_11_shifted_facets", "Shifted facets"),
-            ("templates_vault_12_brick_tiling", "Free-form brick tiling"),
             ("templates_vault_13_calgary_dual_shell", "Calgary dual shell"),
+        ],
+    ),
+    "tiling": (
+        "Course by course over the substrate shell from the springings to the crown along each tile's outward normal or planarized bed joint.",
+        [
+            ("templates_tiling_1_brick_tiling", "Free-form brick tiling"),
         ],
     ),
     "plaited": (

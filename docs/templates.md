@@ -57,6 +57,10 @@
     <img src="card_vault.gif" alt="Vault">
     <span class="wood-card-title">Vault</span>
   </a>
+  <a class="wood-card" href="templates_tiling.html">
+    <img src="card_tiling.gif" alt="Tiling">
+    <span class="wood-card-title">Tiling</span>
+  </a>
   <a class="wood-card" href="templates_plaited.html">
     <img src="card_plaited.gif" alt="Plaited">
     <span class="wood-card-title">Plaited</span>
@@ -86,6 +90,7 @@
 - @subpage templates_timber_floor
 - @subpage templates_truss
 - @subpage templates_vault
+- @subpage templates_tiling
 - @subpage templates_plaited
 - @subpage templates_vidy
 - @subpage templates_delorme

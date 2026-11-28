@@ -1,10 +1,10 @@
 #pragma once
-#include "src/templates/vault/vault.h"
+#include "src/templates/tiling/tiling_guide.h"
 
 using namespace laika_cpp;
 using namespace wood_session;
 
-namespace wood_vault {
+namespace wood_tiling {
 
 // ═══════════════════════════════════════════════════════════════════════════
 // Tile Remeshing, Regularization & Matching Metrics
@@ -64,7 +64,7 @@ Mesh quadriflow_remesh(
     const Mesh& shell_mesh,
     double target_edge,
     double orientation_degrees = 0.0,
-    bool align_boundary = true
+    bool align_boundary = false
 );
 
 /// Local-global ShapeUp regularization pushing polygon faces toward squares of side target_edge (Bouaziz et al. 2012 / igl::shapeup).
@@ -80,7 +80,7 @@ Mesh shapeup_regularize(
 /// Solves the Binary Integer Program on the quad dual graph for staggered, running-bond, or herringbone brick matching (Du et al. 2023).
 BrickMatchingResult match_brick_tiles(
     const Mesh& quad_mesh,
-    int pattern = TileVaultGuide::RUNNING_BOND,
+    int pattern = TilingGuide::RUNNING_BOND,
     double penalty_weight = 0.35,
     double reward_weight = 0.30,
     double border_weight = 0.60
@@ -98,26 +98,26 @@ Mesh geodesic_brick_pattern(
 );
 
 /// Builds the 3D tile or planar-sided block elements for guide and records quality metrics when non-null.
-std::vector<std::shared_ptr<Element>> tile_vault(
-    const TileVaultGuide& guide,
+std::vector<std::shared_ptr<Element>> tile_shell(
+    const TilingGuide& guide,
     TilePatternMetrics* metrics = nullptr,
     Mesh* out_quad_mesh = nullptr,
     Mesh* out_brick_mesh = nullptr
 );
 
 // ═══════════════════════════════════════════════════════════════════════════
-// TileVault Session
+// TilingShell Session
 // ═══════════════════════════════════════════════════════════════════════════
 
-/// Free-form brick or tile shell session combining QuadriFlow remeshing, ShapeUp regularization, and BIP tile matching.
-class TileVault : public WoodSession {
+/// Free-form brick or tile shell session combining Directional field-guided remeshing, ShapeUp regularization, BIP tile matching, and geodesic courses.
+class TilingShell : public WoodSession {
 public:
-    const TileVaultGuide guide; // Shell geometry, tile dimensions, bond pattern, and materialisation mode.
+    const TilingGuide guide; // Shell geometry, tile dimensions, bond pattern, and materialisation mode.
 
     /// Remeshes the shell, regularizes squares, solves BIP brick matching, extrudes tiles/blocks, and computes contacts.
-    explicit TileVault(
-        const TileVaultGuide& guide = TileVaultGuide::funicular_running_blocks(),
-        const std::string& name = "vault_tile_pattern"
+    explicit TilingShell(
+        const TilingGuide& guide = TilingGuide::funicular_running_blocks(),
+        const std::string& name = "tiling_brick_shell"
     );
 
     /// Returns the ShapeUp-regularized near-square quad mesh.
@@ -133,57 +133,6 @@ private:
     Mesh _quad_mesh; // Near-square field-aligned quad mesh.
     Mesh _brick_mesh; // Merged brick polygon mesh.
     TilePatternMetrics _metrics; // Quality and optimization diagnostics.
-};
-
-// ═══════════════════════════════════════════════════════════════════════════
-// Calgary 2025 Trivalent Dual & Variable-Thickness Shell Materialisation
-// ═══════════════════════════════════════════════════════════════════════════
-
-/// Quality, thickness, and planarity diagnostics of a Calgary 2025 trivalent dual shell.
-struct CalgaryDualMetrics {
-    size_t dual_faces = 0; // Number of trivalent dual block polygons.
-    size_t support_blocks = 0; // Number of blocks resting on the four pier support borders.
-    size_t chamfer_cuts = 0; // Number of interior trivalent corner chamfer cuts applied.
-    double min_thickness = 0.0; // Minimum interpolated vertex thickness in mm.
-    double max_thickness = 0.0; // Maximum interpolated vertex thickness in mm.
-    double side_planarity = 0.0; // Worst shared side-interface non-planarity in mm.
-    double top_cap_planarity = 0.0; // Worst extrados cap non-planarity in mm.
-};
-
-/// Remeshes guide.shell preserving borders, builds its NURBS-smoothed trivalent dual, and interpolates vertex thicknesses.
-Mesh calgary_dual_mesh(
-    const CalgaryVaultGuide& guide,
-    std::vector<double>* out_vertex_thickness = nullptr,
-    std::set<std::pair<size_t, size_t>>* out_support_edges = nullptr
-);
-
-/// Builds variable-thickness planar-sided flat-top stereotomic blocks (with optional chamfers/bevels) for guide.
-std::vector<std::shared_ptr<Element>> calgary_vault(
-    const CalgaryVaultGuide& guide,
-    CalgaryDualMetrics* metrics = nullptr,
-    Mesh* out_dual_mesh = nullptr
-);
-
-/// Calgary 2025 asymmetric four-pier trivalent dual shell session with variable thickness and planarized contacts.
-class CalgaryVault : public WoodSession {
-public:
-    const CalgaryVaultGuide guide; // Shell geometry, variable thickness parameters, and chamfer/bevel settings.
-
-    /// Remeshes the thrust shell, builds the smoothed trivalent dual, extrudes variable-thickness blocks, and computes contacts.
-    explicit CalgaryVault(
-        const CalgaryVaultGuide& guide = CalgaryVaultGuide::variable_thickness_blocks(),
-        const std::string& name = "vault_calgary_dual"
-    );
-
-    /// Returns the NURBS-smoothed boundary-inclusive trivalent dual mesh.
-    const Mesh& dual_mesh() const;
-
-    /// Returns block count, thickness range, chamfer count, and planarity diagnostics.
-    const CalgaryDualMetrics& metrics() const;
-
-private:
-    Mesh _dual_mesh; // Boundary-inclusive trivalent dual polygon mesh.
-    CalgaryDualMetrics _metrics; // Thickness and planarity diagnostics.
 };
 
 }

@@ -92,7 +92,8 @@ set(WOOD_SOURCES
     src/templates/vault/planarity.cpp
     src/templates/vault/surface_division.cpp
     src/templates/vault/surface_vault.cpp
-    src/templates/vault/tile_pattern.cpp
+    src/templates/vault/calgary_vault.cpp
+    src/templates/tiling/tiling.cpp
     src/templates/vault/arch.cpp
     src/templates/vault/barrel.cpp
     src/templates/vault/dome.cpp
@@ -618,8 +619,9 @@ ADD_EXE(templates_vault_7_cloister_vault examples/templates_vault_7_cloister_vau
 ADD_EXE(templates_vault_9_gothic_ribbed_vault examples/templates_vault_9_gothic_ribbed_vault.cpp)
 ADD_EXE(templates_vault_10_surface_subdivisions examples/templates_vault_10_surface_subdivisions.cpp)
 ADD_EXE(templates_vault_11_shifted_facets examples/templates_vault_11_shifted_facets.cpp)
-ADD_EXE(templates_vault_12_brick_tiling   examples/templates_vault_12_brick_tiling.cpp)
 ADD_EXE(templates_vault_13_calgary_dual_shell examples/templates_vault_13_calgary_dual_shell.cpp)
+
+ADD_EXE(templates_tiling_1_brick_tiling   examples/templates_tiling_1_brick_tiling.cpp)
 
 ADD_EXE(templates_plaited_1_flat_floor   examples/templates_plaited_1_flat_floor.cpp)
 ADD_EXE(templates_plaited_2_arch         examples/templates_plaited_2_arch.cpp)
