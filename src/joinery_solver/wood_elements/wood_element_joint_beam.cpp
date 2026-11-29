@@ -3024,6 +3024,102 @@ std::shared_ptr<JointBeamElement> JointBeamElement::headed_pins(
     return joint;
 }
 
+/// A member's wall on a seam: its outward normal, the way down it from the seam and how far it reaches that way.
+struct SeamWall {
+    Vector normal;
+    Vector down;
+    double height = 0.0;
+};
+
+/// Every face of member whose plane holds the seam and whose outline runs along it: its walls and its caps on the seam.
+static std::vector<SeamWall> seam_faces(const Element& member, const Line& seam) {
+
+    const Mesh& mesh = member.model_geometry_mesh();
+    const Point centre = mesh.centroid();
+    const Vector along = seam.to_vector().normalized();
+    const double tolerance = 1e-3 * std::max(1.0, seam.length());
+    std::vector<SeamWall> found;
+
+    for (const size_t face : mesh.faces()) {
+        const std::optional<std::vector<Point>> points = mesh.face_points(face);
+        const std::optional<Vector> normal = mesh.face_normal(face);
+        if (!points || points->size() < 3 || !normal)
+            continue;
+
+        // the seam in the face's plane and along one of its edges
+        Vector outward = normal->normalized();
+        const Point origin = (*points)[0];
+        if (std::abs((seam.start() - origin).dot(outward)) > tolerance || std::abs((seam.end() - origin).dot(outward)) > tolerance)
+            continue;
+        bool on_edge = false;
+        for (size_t k = 0; k < points->size() && !on_edge; k++) {
+            const Line edge = Line::from_points((*points)[k], (*points)[(k + 1) % points->size()]);
+            on_edge = std::abs(std::abs(edge.to_vector().normalized().dot(along)) - 1.0) < 1e-6 &&
+                      edge.closest_point(seam.point_at(0.5)).second.distance(seam.point_at(0.5)) < tolerance;
+        }
+        if (!on_edge)
+            continue;
+
+        // outward from the member, down from the seam into the face, as deep as the face reaches
+        if ((Point::centroid(*points) - centre).dot(outward) < 0.0)
+            outward = outward * -1.0;
+        Vector down = outward.cross(along).normalized();
+        if ((Point::centroid(*points) - seam.start()).dot(down) < 0.0)
+            down = down * -1.0;
+        double height = 0.0;
+        for (const Point& point : *points)
+            height = std::max(height, (point - seam.start()).dot(down));
+        found.push_back(SeamWall{outward, down, height});
+    }
+
+    return found;
+}
+
+std::shared_ptr<JointBeamElement> JointBeamElement::seam_pins(
+    const Element& a, const Element& b, const Line& seam, double spacing, double radius, double length, int sides
+) {
+
+    // the two walls on the seam: of the faces of a and b on it, the two that stand back to back
+    std::optional<SeamWall> wall_a;
+    std::optional<SeamWall> wall_b;
+    double facing = 0.0;
+    for (const SeamWall& face_a : seam_faces(a, seam))
+        for (const SeamWall& face_b : seam_faces(b, seam))
+            if (face_a.normal.dot(face_b.normal) < facing) {
+                facing = face_a.normal.dot(face_b.normal);
+                wall_a = face_a;
+                wall_b = face_b;
+            }
+    if (!wall_a || !wall_b || seam.length() <= 2.0 * radius)
+        return nullptr;
+
+    // the stations: the seam divided every spacing, the count from the seam's length alone, never fewer than one pin
+    const size_t divisions = std::max<size_t>(2, static_cast<size_t>(std::llround(seam.length() / spacing)));
+    const double depth = 0.5 * std::min(wall_a->height, wall_b->height);
+    const Vector across = (wall_a->normal - wall_b->normal).normalized();
+
+    const std::shared_ptr<JointBeamElement> joint = std::make_shared<JointBeamElement>();
+    joint->name = "seam_pins";
+    joint->is_visible = true;
+    joint->pre_drill = true;
+    joint->targets = {a.guid(), b.guid()};
+    joint->insertions = {across * -1.0, across};
+
+    // a pin per station: halfway down the shallower wall, the same point on both walls, across both
+    for (size_t i = 1; i < divisions; i++) {
+        const Point station = seam.point_at(static_cast<double>(i) / static_cast<double>(divisions));
+        const Point on_a = station + wall_a->down * depth;
+        const Point on_b = station + wall_b->down * depth;
+        const Point centre = Point::mid_point(on_a, on_b);
+        joint->drill_lines.push_back(Line::from_points(centre - across * (0.5 * length), centre + across * (0.5 * length)));
+    }
+
+    joint->line_radius = radius;
+    joint->chord_tolerance = sides_tolerance(radius, sides);
+
+    return joint;
+}
+
 /// A straight member's two section axes, unit, and half its section along each.
 static std::pair<std::array<Vector, 2>, std::array<double, 2>> section_axes(const EdgeStraightElement& member) {
 

@@ -302,6 +302,11 @@ public:
 
     /// The plate interaction(i) acts on, by guid: side i % 2 of connection i / 2.
     const std::string& interaction_target(size_t target) const;
+
+    /// The ways the plate of target i goes in, set by orient from both plates: the male along its own plane (top-side,
+    /// out-of-plane, in-plane and rotated, then the plate normals for the last two), along the crossing line, or along the
+    /// normal of stacked plates; the female the opposite way. None when orient had no plates.
+    std::vector<Vector> insertion_directions(size_t target) const override;
     static void build_geometry(
         std::vector<InteractionFeaturePlate>& connections,
         std::vector<std::shared_ptr<FacePlanarElement>>& elements,

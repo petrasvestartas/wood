@@ -4,7 +4,7 @@
 # reads these lines to prove every picture on a page is made here.
 #
 #   bash tools/render_template_pictures.sh            every family
-#   bash tools/render_template_pictures.sh module     one family: shells, folding, cylindrical_folding, developable_folding, chevron, cross, reciprocal, module, timber_floor, grid, frame, vault, tiling, plaited, vidy, delorme, truss or bow
+#   bash tools/render_template_pictures.sh module     one family: shells, loft_panels, folding, cylindrical_folding, developable_folding, chevron, cross, reciprocal, module, timber_floor, grid, frame, vault, tiling, plaited, vidy, delorme, truss or bow
 #
 # PYTHON names the interpreter that runs the renderer (python3 by default, python on Windows). SHOT_PORT_BASE moves the Chrome ports off 9333.
 set -euo pipefail
@@ -36,6 +36,11 @@ example_exe() {
 
 if [ "$FAMILY" = all ] || [ "$FAMILY" = shells ]; then
     "${RENDER[@]}" templates_shells_1_translation_shell curves sections mesh plates
+fi
+
+if [ "$FAMILY" = all ] || [ "$FAMILY" = loft_panels ]; then
+    "${RENDER[@]}" --aspect 1.5 templates_loft_panels_1_icosahedron panels
+    "${RENDER[@]}" --aspect 1.5 --opacity 0.6 --name pins templates_loft_panels_1_icosahedron all
 fi
 
 if [ "$FAMILY" = all ] || [ "$FAMILY" = folding ]; then

@@ -5,6 +5,10 @@
     <img src="card_shells.gif" alt="Shells">
     <span class="wood-card-title">Shells</span>
   </a>
+  <a class="wood-card" href="templates_loft_panels.html">
+    <img src="card_loft_panels.gif" alt="Loft Panels">
+    <span class="wood-card-title">Loft Panels</span>
+  </a>
   <a class="wood-card" href="templates_folding.html">
     <img src="card_folding.gif" alt="Folding Flat">
     <span class="wood-card-title">Folding Flat</span>
@@ -77,6 +81,7 @@
 
 <div style="display:none">
 - @subpage templates_shells
+- @subpage templates_loft_panels
 - @subpage templates_folding
 - @subpage templates_cylindrical_folding
 - @subpage templates_developable_folding

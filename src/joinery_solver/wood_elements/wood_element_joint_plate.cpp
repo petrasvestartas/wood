@@ -1092,6 +1092,57 @@ static int plate_contact_family(
     return family;
 }
 
+/// The ways in of a male and a female plate, by family: a plate's own plane across the edge toward its partner, the
+/// crossing line, or the normal of stacked plates; each plate's first way the one its partner's opposes.
+static std::array<std::vector<Vector>, 2> plate_insertions(
+    int family, const Line& edge, const FacePlanarElement& male, const FacePlanarElement& female
+) {
+
+    const Point centre_male = Point::mid_point(male.polylines[0].center(), male.polylines[1].center());
+    const Point centre_female = Point::mid_point(female.polylines[0].center(), female.polylines[1].center());
+    const Vector normal_male = compute_newell(male.polylines[0].get_points()).normalized();
+    const Vector normal_female = compute_newell(female.polylines[0].get_points()).normalized();
+    const Vector toward = centre_female - centre_male;
+    const Vector along = family == 30 ? normal_male.cross(normal_female).normalized() : edge.to_vector().normalized();
+
+    // a direction signed to point from one plate to the other
+    const auto signed_toward = [](const Vector& direction, const Vector& to) {
+        return direction.dot(to) < 0.0 ? direction * -1.0 : direction;
+    };
+    const Vector in_male = signed_toward(normal_male.cross(along).normalized(), toward);
+    const Vector in_female = signed_toward(normal_female.cross(along).normalized(), toward * -1.0);
+
+    if (family == 20)
+        return {std::vector<Vector>{in_male}, std::vector<Vector>{in_male * -1.0}};
+    if (family == 12)
+        return {std::vector<Vector>{in_male, in_female * -1.0}, std::vector<Vector>{in_female, in_male * -1.0}};
+    if (family == 11 || family == 13)
+        return {
+            std::vector<Vector>{in_male, normal_male, normal_male * -1.0},
+            std::vector<Vector>{in_female, normal_female, normal_female * -1.0}
+        };
+    if (family == 30) {
+        const Vector crossing = signed_toward(along, toward);
+        return {std::vector<Vector>{crossing, crossing * -1.0}, std::vector<Vector>{crossing * -1.0, crossing}};
+    }
+    if (family == 40) {
+        const Vector stacked = signed_toward(normal_male, toward);
+        return {std::vector<Vector>{stacked}, std::vector<Vector>{stacked * -1.0}};
+    }
+    return {};
+}
+
+std::vector<Vector> JointPlateElement::insertion_directions(size_t target) const {
+
+    if (target >= targets.size())
+        return {};
+    for (size_t k = 0; k < interaction_count() && k < target_insertions.size(); k++)
+        if (interaction_target(k) == targets[target])
+            return target_insertions[k];
+
+    return {};
+}
+
 void JointPlateElement::orient(
     const std::shared_ptr<InteractionContactFace>& contact, const Settings& settings
 ) {
@@ -1133,7 +1184,14 @@ void JointPlateElement::orient(
         connection.element_a = elements[0]->guid();
         connection.element_b = elements[0]->guid();
     }
+    const Line edge = connection.joint_lines[0];
     construct(std::move(connection), settings, elements);
+
+    // ways in: the male's and the female's, as interaction(0) and interaction(1)
+    if (elements.size() == 2) {
+        const std::array<std::vector<Vector>, 2> ways = plate_insertions(family, edge, *elements[reverse ? 1 : 0], *elements[reverse ? 0 : 1]);
+        target_insertions = {ways[0], ways[1]};
+    }
 }
 
 void JointPlateElement::orient(
@@ -1166,7 +1224,14 @@ void JointPlateElement::orient(
         connection.element_a = elements[0]->guid();
         connection.element_b = elements[1]->guid();
     }
+    const Line edge = connection.joint_lines[0];
     construct(std::move(connection), settings, elements);
+
+    // ways in: both plates along the crossing line, toward each other
+    if (elements.size() == 2) {
+        const std::array<std::vector<Vector>, 2> ways = plate_insertions(30, edge, *elements[0], *elements[1]);
+        target_insertions = {ways[0], ways[1]};
+    }
 }
 
 std::shared_ptr<InteractionFeaturePlate>
@@ -1705,6 +1770,9 @@ std::shared_ptr<JointPlateElement> JointPlateElement::side_side_inplane_hilti(
         joint->key = joint->key.number_of_faces() == 0
                          ? piece
                          : solid_boolean(joint->key, piece, SolidOperation::add);
+    // ways in: each slab along its own slope across the seam, as an in-plane pair
+    const std::array<std::vector<Vector>, 2> ways = plate_insertions(11, Line::from_points(centre, centre + along), a, b);
+    joint->target_insertions = {ways[0], ways[1]};
     joint->invalidate_geometry();
 
     return joint;
