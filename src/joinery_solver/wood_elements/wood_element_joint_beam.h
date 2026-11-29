@@ -307,8 +307,9 @@ public:
     );
 
     /// Pins along the seam of two panels that share the edge seam: one every spacing along it, its count read off the seam alone,
-    /// each halfway down the shallower of the two walls on it and across both, bored into both; null when a or b has no wall on
-    /// the seam. Made once per seam, so the holes of the two panels can never drift apart.
+    /// each halfway down the shallower of the two walls on it, through that point on both walls, length / 2 into each panel and
+    /// across any gap between the walls, bored into both; null when a or b has no wall on the seam. Made once per seam, so the
+    /// holes of the two panels can never drift apart.
     static std::shared_ptr<JointBeamElement> seam_pins(
         const Element& a,
         const Element& b,
