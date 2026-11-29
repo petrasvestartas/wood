@@ -104,8 +104,8 @@ for step in steps + locked:
                 group[name] = joined
 
 # a locked member (its joint fits too tight for the sweep, a milled corner or a leaning tenon in a square mortise) still comes
-# out for the drawing: away from its partners' centre, down when the two centres meet; a group with no member staying keeps
-# its first locked one in place
+# out for the drawing: along the way its joint names, else away from its partners' centre, down when the two centres meet; a
+# group with no member staying keeps its first locked one in place
 def centre(step):
     return [0.5 * (step["low"][k] + step["high"][k]) for k in range(3)]
 
@@ -114,6 +114,10 @@ for member in locked:
     if member["element"] not in kept:
         kept |= group[member["element"]]
         steps.append(dict(member, insertion=[0.0, 0.0, 0.0], legs=[], joints=[]))
+        continue
+    # the way its joint names (a plate along its own plane), else away from its partners' centre
+    if any(abs(value) > 1e-9 for value in member.get("insertion", [])):
+        steps.append(dict(member, legs=[], joints=[], named=True))
         continue
     others = [centre(step) for step in steps + locked if step["element"] in member["partners"]]
     away = [centre(member)[k] - sum(other[k] for other in others) / len(others) for k in range(3)] if others else [0.0, 0.0, 0.0]
@@ -125,6 +129,57 @@ staying = [step["element"] for step in steps if step not in moving]
 waiting = []
 for name in staying:
     waiting.append((name, outline(elements[name], Xform())))
+
+# the way in checked against what is already in place: a straight way that passes through a member already home (a guess for a
+# locked member, or a stack) comes from the other side, or along the first axis that is clear, when one is; parts (pins, keys)
+# are no obstacle, a peg always sits in its hole. Without manifold3d the ways are drawn as they are.
+try:
+    import manifold3d
+    import numpy
+except ImportError:
+    manifold3d = None
+
+def solid(name):
+    geometry = elements[name].geometry
+    if type(geometry).__name__ == "Mesh":
+        return None  # a joint's drawing, not wood
+    mesh = geometry.mesh()
+    vertices, faces = mesh.to_vertices_and_faces()
+    triangles = [[face[0], face[k], face[k + 1]] for face in faces for k in range(1, len(face) - 1)]
+    body = manifold3d.Manifold(manifold3d.Mesh(vert_properties=numpy.array([[p[0], p[1], p[2]] for p in vertices], dtype=numpy.float32), tri_verts=numpy.array(triangles, dtype=numpy.uint32)))
+    return body if body.status() == manifold3d.Error.NoError and body.volume() > 0.0 else None
+
+def sweep_overlap(body, way, distance, home):
+    own = body.volume()
+    worst = 0.0
+    for k in range(24):
+        left = (1.0 - (k + 0.5) / 24.0 * 0.96) * distance
+        moved = body.translate([-value * left for value in way])
+        for other in home:
+            shared = (moved ^ other).volume()
+            worst = max(worst, shared / own)
+    return worst
+
+home = [body for body in (solid(name) for name in staying) if body is not None] if manifold3d else []
+for j, step in enumerate(moving, start=1):
+    if not manifold3d or step["legs"] or step.get("named"):
+        continue
+    body = solid(step["element"])
+    if body is None:
+        continue
+    way = step["insertion"]
+    reach = 2.0 * max(step["high"][k] - step["low"][k] for k in range(3))
+    tried = [way, [-value for value in way]] + [[1.0 if i == k else 0.0 for i in range(3)] for k in range(3)] + [[-1.0 if i == k else 0.0 for i in range(3)] for k in range(3)]
+    scores = []
+    for candidate in tried:
+        score = sweep_overlap(body, candidate, reach, home)
+        scores.append(score)
+        if score <= 1e-3:
+            break
+    best = min(range(len(scores)), key=lambda index: scores[index])
+    if best != 0 and scores[best] < scores[0]:
+        step["insertion"] = tried[best]
+    home.append(body)
 
 order = []
 for j, step in enumerate(moving, start=1):
@@ -233,7 +288,8 @@ def main(arguments: list) -> None:
             continue
         if not assembly.exists():
             subprocess.run([str(library.PYTHON), "-c", STACK, str(scene), str(assembly)], check=True)
-        members = [step["element"] for step in json.loads(assembly.read_text())["steps"]]
+        written = json.loads(assembly.read_text())
+        members = [step["element"] for step in written["steps"] + written.get("locked_members", [])]
         if len(set(members)) < len(members):
             print(f"skipped {example}: elements share a name", flush=True)
             continue
