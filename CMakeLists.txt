@@ -606,7 +606,7 @@ ADD_EXE(element_joint_beam_headed_pins       examples/elements/element_joint_bea
 ADD_EXE(element_joint_pin                          examples/elements/element_joint_pin.cpp)
 ADD_EXE(element_edge_straight_sections                      examples/elements/element_edge_straight_sections.cpp)
 ADD_EXE(templates_floor_1_floorguide     examples/templates_floor_1_floorguide.cpp)
-ADD_EXE(templates_loft_panels_1_icosahedron examples/templates_loft_panels_1_icosahedron.cpp)
+ADD_EXE(templates_loft_panels_1_datasets examples/templates_loft_panels_1_datasets.cpp)
 ADD_EXE(templates_floor_2_column_model   examples/templates_floor_2_column_model.cpp)
 ADD_EXE(templates_floor_3_contacts       examples/templates_floor_3_contacts.cpp)
 ADD_EXE(templates_floor_7_contacts_cantilevers examples/templates_floor_7_contacts_cantilevers.cpp)

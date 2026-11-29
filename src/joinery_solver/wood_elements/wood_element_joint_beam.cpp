@@ -3029,7 +3029,27 @@ struct SeamWall {
     Vector normal;
     Vector down;
     double height = 0.0;
+    std::vector<Point> outline;
 };
+
+/// How far a wall reaches down from a point on its seam: where the line down from it leaves the wall's outline.
+static double depth_at(const SeamWall& wall, const Point& station) {
+
+    const Vector side = wall.normal.cross(wall.down).normalized();
+    double reach = 0.0;
+    for (size_t k = 0; k < wall.outline.size(); k++) {
+        const Vector a = wall.outline[k] - station;
+        const Vector b = wall.outline[(k + 1) % wall.outline.size()] - station;
+        const double sa = a.dot(side);
+        const double sb = b.dot(side);
+        if ((sa > 1e-9) == (sb > 1e-9))
+            continue;
+        const double t = sa / (sa - sb);
+        reach = std::max(reach, a.dot(wall.down) + (b.dot(wall.down) - a.dot(wall.down)) * t);
+    }
+
+    return reach;
+}
 
 /// Every face of member whose plane holds the seam and whose outline runs along it: its walls and its caps on the seam.
 static std::vector<SeamWall> seam_faces(const Element& member, const Line& seam) {
@@ -3069,7 +3089,7 @@ static std::vector<SeamWall> seam_faces(const Element& member, const Line& seam)
         double height = 0.0;
         for (const Point& point : *points)
             height = std::max(height, (point - seam.start()).dot(down));
-        found.push_back(SeamWall{outward, down, height});
+        found.push_back(SeamWall{outward, down, height, *points});
     }
 
     return found;
@@ -3095,7 +3115,6 @@ std::shared_ptr<JointBeamElement> JointBeamElement::seam_pins(
 
     // the stations: the seam divided every spacing, the count from the seam's length alone, never fewer than one pin
     const size_t divisions = std::max<size_t>(2, static_cast<size_t>(std::llround(seam.length() / spacing)));
-    const double depth = 0.5 * std::min(wall_a->height, wall_b->height);
     const Vector across = (wall_a->normal - wall_b->normal).normalized();
 
     const std::shared_ptr<JointBeamElement> joint = std::make_shared<JointBeamElement>();
@@ -3105,13 +3124,19 @@ std::shared_ptr<JointBeamElement> JointBeamElement::seam_pins(
     joint->targets = {a.guid(), b.guid()};
     joint->insertions = {across * -1.0, across};
 
-    // a pin per station: halfway down the shallower wall, the same point on both walls, across both
+    // a pin per station: halfway down the shallower wall there, through the hole that station gives on each wall, half its
+    // length into each panel past both holes: across the gap where the walls open apart, past the overlap where they cross
     for (size_t i = 1; i < divisions; i++) {
         const Point station = seam.point_at(static_cast<double>(i) / static_cast<double>(divisions));
-        const Point on_a = station + wall_a->down * depth;
-        const Point on_b = station + wall_b->down * depth;
-        const Point centre = Point::mid_point(on_a, on_b);
-        joint->drill_lines.push_back(Line::from_points(centre - across * (0.5 * length), centre + across * (0.5 * length)));
+        const double here = 0.5 * std::min(depth_at(*wall_a, station), depth_at(*wall_b, station));
+        const Point on_a = station + wall_a->down * here;
+        const Point on_b = station + wall_b->down * here;
+        const Vector gap = on_b - on_a;
+        const double apart = gap.dot(across);
+        const Vector way = apart > 1.0 ? gap.normalized() : across;
+        const Point start = apart > 1.0 ? on_a : (apart < -1.0 ? on_b : Point::mid_point(on_a, on_b));
+        const Point end = apart > 1.0 ? on_b : (apart < -1.0 ? on_a : Point::mid_point(on_a, on_b));
+        joint->drill_lines.push_back(Line::from_points(start - way * (0.5 * length), end + way * (0.5 * length)));
     }
 
     joint->line_radius = radius;
