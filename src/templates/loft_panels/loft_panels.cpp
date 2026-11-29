@@ -20,7 +20,8 @@ void LoftPanels::add_panels() {
 
     const std::shared_ptr<TreeNode> group = add_group("panels");
     for (size_t i = 0; i < guide.loft.panels.size(); i++)
-        add(std::make_shared<NodeBlockElement>(guide.loft.panels[i].mesh, fmt::format("panel_{}", i)), group);
+        if (std::find(guide.strays.begin(), guide.strays.end(), i) == guide.strays.end())
+            add(std::make_shared<NodeBlockElement>(guide.loft.panels[i].mesh, fmt::format("panel_{}", i)), group);
 }
 
 std::vector<Seam> LoftPanels::add_contacts() {
@@ -34,6 +35,8 @@ std::vector<Seam> LoftPanels::add_contacts() {
         const Point end = *panel.mesh.vertex_point(panel.orig_top_to_local.at(wall.top_v1));
         const std::shared_ptr<NodeBlockElement> a = get_element_by_name<NodeBlockElement>(fmt::format("panel_{}", pair.pi));
         const std::shared_ptr<NodeBlockElement> b = get_element_by_name<NodeBlockElement>(fmt::format("panel_{}", pair.pj));
+        if (!a || !b)
+            continue;
         seams.push_back({a, b, Line::from_points(start, end)});
 
         const std::shared_ptr<InteractionContactFace> face = compute_face_contact(a, b);
