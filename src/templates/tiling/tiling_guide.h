@@ -19,14 +19,16 @@ struct TilingGuide {
 
     static constexpr int STANDARD_TILES = 0; // Constant-size rectangular tiles 2h x h x t with trimmed boundary half-tiles.
     static constexpr int MERGED_BLOCKS = 1; // Merged brick polygons extruded into watertight planar-sided blocks.
+    static constexpr int SURFACE_TILES = 2; // The form-found shell as a surface without thickness and every brick polygon a thin tile on it (Du et al. 2023 Section 3.5).
 
     Mesh shell; // Input free-form shell surface triangle/polygon mesh in mm.
     int pattern = RUNNING_BOND; // Brick bond / topology mode (STAGGERED, RUNNING_BOND, HERRINGBONE, GEODESIC_COURSES).
-    int materialisation = STANDARD_TILES; // Geometric output mode (STANDARD_TILES or MERGED_BLOCKS).
+    int materialisation = STANDARD_TILES; // Geometric output mode (STANDARD_TILES, MERGED_BLOCKS or SURFACE_TILES).
     double tile_width = 140.0; // Target quad edge or geodesic bed-joint height h in mm (full brick length is 2 * tile_width).
     double thickness = 28.0; // Oriented brick or block thickness in mm.
     double shell_thickness = 24.0; // Closed manifold substrate shell thickness in mm when include_shell is true.
     double mortar_gap = 6.0; // Clearance mortar gap around constant-size standard bricks in mm.
+    double fit_tolerance = 4.0; // SURFACE_TILES: mm a standard tile's corner may land from its quad pair's corner; beyond, the tile is cut to the pair.
     double orientation_degrees = 0.0; // Rotation offset of the 4-RoSy field in degrees (e.g. 0 or 45).
     int shapeup_iterations = 60; // ShapeUp local-global squareness regularization iterations (0 disables ShapeUp).
     double shapeup_closeness = 0.04; // Soft closeness weight retaining the quad mesh near the extended shell.
@@ -40,6 +42,9 @@ struct TilingGuide {
     bool planar_sides = true; // Planarizes shared side-joint quads in MERGED_BLOCKS mode.
     bool trim_base = false; // Clips springing elements along z = base_z when true.
     double base_z = 0.0; // Horizontal springing datum plane z in mm.
+
+    /// The 3.0 m oculus vault form-found with compas_tna (tools/tna): four corner supports and the oculus coming down to one, subdivided.
+    static Mesh tna_vault_surface();
 
     /// Loads the 3.0 m x 3.0 m x 1.22 m four-corner funicular vault shell (materialisation_cm.3dm).
     static Mesh materialisation_vault_shell();

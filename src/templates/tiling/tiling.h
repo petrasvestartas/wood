@@ -31,6 +31,10 @@ struct TilePatternMetrics {
     double max_surface_drift = 0.0; // Maximum distance from regularized vertices to input shell in mm.
     double side_planarity = 0.0; // Worst side-face non-planarity in mm.
     double cap_planarity = 0.0; // Worst top/bottom cap non-planarity in mm.
+    size_t standard_tiles = 0; // SURFACE_TILES: identical 2h x h (or h x h half) tiles laid on their quad pairs.
+    size_t cut_tiles = 0; // SURFACE_TILES: tiles cut along the shell's edges or fitted at singularities of the quad mesh.
+    double mean_tile_misfit = 0.0; // SURFACE_TILES: mean distance in mm from a standard tile's corners to its quad pair's corners.
+    double max_tile_misfit = 0.0; // SURFACE_TILES: largest such distance in mm.
 };
 
 /// Result of Binary Integer Program brick matching on the dual graph of a quad mesh.
