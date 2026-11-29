@@ -103,6 +103,8 @@ set(WOOD_SOURCES
     src/templates/vault/gothic_ribbed_vault.cpp
     src/templates/floor/floor_guide.cpp
     src/templates/floor/floor.cpp
+    src/templates/loft_panels/loft_panels_guide.cpp
+    src/templates/loft_panels/loft_panels.cpp
     src/templates/truss/truss_guide.cpp
     src/templates/truss/truss.cpp
     src/templates/truss/carpentry_truss.cpp
@@ -333,6 +335,7 @@ endif()
 ADD_EXE(brep_drill                       tests/brep_drill.cpp)
 ADD_EXE(joint_hilti                      tests/joint_hilti.cpp)
 ADD_EXE(joint_pins                       tests/joint_pins.cpp)
+ADD_EXE(loft_panels_elements             tests/loft_panels_elements.cpp)
 ADD_EXE(joint_beams                      tests/joint_beams.cpp)
 ADD_EXE(joint_border                     tests/joint_border.cpp)
 ADD_EXE(joint_butt                       tests/joint_butt.cpp)
@@ -603,6 +606,7 @@ ADD_EXE(element_joint_beam_headed_pins       examples/elements/element_joint_bea
 ADD_EXE(element_joint_pin                          examples/elements/element_joint_pin.cpp)
 ADD_EXE(element_edge_straight_sections                      examples/elements/element_edge_straight_sections.cpp)
 ADD_EXE(templates_floor_1_floorguide     examples/templates_floor_1_floorguide.cpp)
+ADD_EXE(templates_loft_panels_1_icosahedron examples/templates_loft_panels_1_icosahedron.cpp)
 ADD_EXE(templates_floor_2_column_model   examples/templates_floor_2_column_model.cpp)
 ADD_EXE(templates_floor_3_contacts       examples/templates_floor_3_contacts.cpp)
 ADD_EXE(templates_floor_7_contacts_cantilevers examples/templates_floor_7_contacts_cantilevers.cpp)

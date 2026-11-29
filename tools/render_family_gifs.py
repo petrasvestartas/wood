@@ -104,8 +104,8 @@ for step in steps + locked:
                 group[name] = joined
 
 # a locked member (its joint fits too tight for the sweep, a milled corner or a leaning tenon in a square mortise) still comes
-# out for the drawing: away from its partners' centre, down when the two centres meet; a group with no member staying keeps
-# its first locked one in place
+# out for the drawing: along the way its joint names, else away from its partners' centre, down when the two centres meet; a
+# group with no member staying keeps its first locked one in place
 def centre(step):
     return [0.5 * (step["low"][k] + step["high"][k]) for k in range(3)]
 
@@ -114,6 +114,10 @@ for member in locked:
     if member["element"] not in kept:
         kept |= group[member["element"]]
         steps.append(dict(member, insertion=[0.0, 0.0, 0.0], legs=[], joints=[]))
+        continue
+    # the way its joint names (a plate along its own plane), else away from its partners' centre
+    if any(abs(value) > 1e-9 for value in member.get("insertion", [])):
+        steps.append(dict(member, legs=[], joints=[], named=True))
         continue
     others = [centre(step) for step in steps + locked if step["element"] in member["partners"]]
     away = [centre(member)[k] - sum(other[k] for other in others) / len(others) for k in range(3)] if others else [0.0, 0.0, 0.0]
@@ -158,7 +162,7 @@ def sweep_overlap(body, way, distance, home):
 
 home = [body for body in (solid(name) for name in staying) if body is not None] if manifold3d else []
 for j, step in enumerate(moving, start=1):
-    if not manifold3d or step["legs"]:
+    if not manifold3d or step["legs"] or step.get("named"):
         continue
     body = solid(step["element"])
     if body is None:
@@ -284,7 +288,8 @@ def main(arguments: list) -> None:
             continue
         if not assembly.exists():
             subprocess.run([str(library.PYTHON), "-c", STACK, str(scene), str(assembly)], check=True)
-        members = [step["element"] for step in json.loads(assembly.read_text())["steps"]]
+        written = json.loads(assembly.read_text())
+        members = [step["element"] for step in written["steps"] + written.get("locked_members", [])]
         if len(set(members)) < len(members):
             print(f"skipped {example}: elements share a name", flush=True)
             continue
