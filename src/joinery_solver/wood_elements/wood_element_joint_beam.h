@@ -306,6 +306,19 @@ public:
         int sides = 16
     );
 
+    /// Pins along the seam of two panels that share the edge seam: one every spacing along it, its count read off the seam alone,
+    /// each halfway down the shallower of the two walls on it and across both, bored into both; null when a or b has no wall on
+    /// the seam. Made once per seam, so the holes of the two panels can never drift apart.
+    static std::shared_ptr<JointBeamElement> seam_pins(
+        const Element& a,
+        const Element& b,
+        const Line& seam,
+        double spacing = 100.0,
+        double radius = 5.0,
+        double length = 60.0,
+        int sides = 16
+    );
+
     /// A joint of the library, data/joints/*.yaml, by its design name (notched_oblique_thrust, blind_mortise_tenon, ...):
     /// a the member it ends, b the member it ends on; parameters override the record's, shares of the members' sizes; more
     /// members, the record's c, d, ..., are its targets after b, each cut from a box around it named by its letter.

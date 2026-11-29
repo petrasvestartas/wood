@@ -370,14 +370,21 @@ void AssemblySequence::json_dump(const std::string& filename) const {
         for (const std::shared_ptr<Element>& member : members)
             if (member->name == name) {
                 std::vector<std::string> others;
-                for (const std::pair<std::shared_ptr<JointElement>, size_t>& joint : joints.at(member->guid()))
+                Vector named(0.0, 0.0, 0.0);
+                for (const std::pair<std::shared_ptr<JointElement>, size_t>& joint : joints.at(member->guid())) {
                     for (const std::string& partner : partners(*joint.first, joint.second))
                         for (const std::shared_ptr<Element>& other : members)
                             if (other->guid() == partner && other != member)
                                 others.push_back(other->name);
+                    const std::vector<Vector> ways = joint.first->insertion_directions(joint.second);
+                    if (named.magnitude() < 1e-9 && !ways.empty())
+                        named = ways[0];
+                }
                 const AABB box = AABB::from_mesh(member->model_geometry_mesh());
+                // the way its first joint names, so a drawing takes it out along the joint even when the sweep found it locked
                 json["locked_members"].push_back({
                     {"element", name},
+                    {"insertion", {named[0], named[1], named[2]}},
                     {"partners", others},
                     {"low", {box.cx - box.hx, box.cy - box.hy, box.cz - box.hz}},
                     {"high", {box.cx + box.hx, box.cy + box.hy, box.cz + box.hz}},
