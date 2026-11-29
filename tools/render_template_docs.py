@@ -120,7 +120,8 @@ def main(arguments: list) -> None:
     viewer's wheel that many ticks over that share of the canvas for a close-up, `--name detail` to save the one group as <example>_detail.webp, `--attributes` to draw the
     elements' attributes too, their features (joint lines and volumes) and interactions (the face contacts the viewer fills red), which are left out by default;
     `--scene file.pb` to keep the example's scene in that file and shoot from it when it is there, so a slow example runs once for all its pictures;
-    `--aspect 1.5` to crop to that width / height, so the pictures of a card grid fill equal tiles.
+    `--aspect 1.5` to crop to that width / height, so the pictures of a card grid fill equal tiles; `--crop 0.5,0.4,0.8,0.7` to keep that
+    window of the picture, its left, top, right and bottom as shares of it, for a close-up at the screenshot's own resolution.
     Every picture is a screenshot of the viewer, cropped, never scaled or recoloured, and saved lossless; a close-up is the viewer's own zoom.
     """
     view = option(arguments, "--view", "iso")
@@ -131,6 +132,7 @@ def main(arguments: list) -> None:
     rename = option(arguments, "--name", "")
     kept = option(arguments, "--scene", "")
     aspect = float(option(arguments, "--aspect", "0"))
+    window = [float(share) for share in option(arguments, "--crop", "0,0,1,1").split(",")]
     shown = "attributes" if "--attributes" in arguments else "elements"
     arguments = [argument for argument in arguments if argument != "--attributes"]
     name, groups = arguments[0], arguments[1:] or ["all"]
@@ -149,6 +151,8 @@ def main(arguments: list) -> None:
             )
             picture = IMAGES / f"{name}_{rename or group.split('+')[-1]}.webp"
             image = render(branch, view, opacity, size, wheel, shown == "attributes", False, aspect)
+            width, height = image.size
+            image = image.crop((round(window[0] * width), round(window[1] * height), round(window[2] * width), round(window[3] * height)))
 
             image.save(picture, lossless=True)
             print(picture.relative_to(WOOD))
