@@ -1,5 +1,6 @@
 """The GIFs of the template cards, docs/images/joint_library/card_<family>.gif: each family's assembly GIF at the size of a card, its
-loop turned so that it starts with the finished structure, framed on it: the pieces come in from outside the picture.
+loop turned so that it starts with the finished structure, framed on it: the pieces come in from outside the picture; a family
+without an assembly GIF shows its template picture still.
 
     python3 tools/card_gifs.py"""
 
@@ -15,19 +16,21 @@ CARDS = {
     "developable_folding": "developable_folding_11_corrugated_dome", "chevron": "chevron_1_chevron_chevron", "cross": "cross_2_assembly",
     "module": "module_3_cassette_house", "reciprocal": "reciprocal_2_move", "grid": "grid_5_multistorey_five_bay", "frame": "frame_2_tiered_frames_tiered_clerestory_hall",
     "floor": "floor_7_contacts_cantilevers", "timber_floor": "timber_floor_1_structures_box", "truss": "truss_1_pratt", "vault": "vault_9_gothic_ribbed_vault_quadripartite_wells",
-    "tiling": "tiling_1_brick_tiling_funicular_running", "plaited": "plaited_4_hotwire_blocks_sphera_open", "vidy": "vidy_4_section_joints", "delorme": "delorme_1_arch_detail",
+    "tiling": "tiling_1_oculus_vault_all", "plaited": "plaited_4_hotwire_blocks_sphera_open", "vidy": "vidy_4_section_joints", "delorme": "delorme_1_arch_detail",
 }
 
 
 def main() -> None:
     """Writes every card's GIF."""
     for family, name in CARDS.items():
-        source = Image.open(next(IMAGES.glob(f"*/assembly_templates_{name}.gif")))
+        # the assembly GIF, or for a family without one its still picture
+        found = sorted(IMAGES.glob(f"*/assembly_templates_{name}.gif")) or sorted(IMAGES.glob(f"templates/templates_{name}.webp"))
+        source = Image.open(found[0])
         frames, durations = [], []
         for k in range(source.n_frames):
             source.seek(k)
             frames.append(source.convert("RGB"))
-            durations.append(source.info["duration"])
+            durations.append(source.info.get("duration", 1000))
 
         # framed on the finished structure with room round it, 3:2
         clear = Image.new("RGB", frames[0].size, frames[0].getpixel((2, 2)))

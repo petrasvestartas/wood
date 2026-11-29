@@ -625,8 +625,7 @@ ADD_EXE(templates_vault_10_surface_subdivisions examples/templates_vault_10_surf
 ADD_EXE(templates_vault_11_shifted_facets examples/templates_vault_11_shifted_facets.cpp)
 ADD_EXE(templates_vault_13_calgary_dual_shell examples/templates_vault_13_calgary_dual_shell.cpp)
 
-ADD_EXE(templates_tiling_1_brick_tiling   examples/templates_tiling_1_brick_tiling.cpp)
-ADD_EXE(templates_tiling_2_surface_tiles  examples/templates_tiling_2_surface_tiles.cpp)
+ADD_EXE(templates_tiling_1_oculus_vault  examples/templates_tiling_1_oculus_vault.cpp)
 
 ADD_EXE(templates_plaited_1_flat_floor   examples/templates_plaited_1_flat_floor.cpp)
 ADD_EXE(templates_plaited_2_arch         examples/templates_plaited_2_arch.cpp)
