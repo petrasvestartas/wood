@@ -6,137 +6,91 @@ using namespace wood_session;
 
 namespace wood_tiling {
 
-// ═══════════════════════════════════════════════════════════════════════════
-// Tile Remeshing, Regularization & Matching Metrics
-// ═══════════════════════════════════════════════════════════════════════════
-
-/// Distortion, matching, and planarity diagnostics of a field-guided free-form brick/tile pattern.
-struct TilePatternMetrics {
-    size_t quad_faces = 0; // Number of near-square base faces after QuadriFlow remeshing.
-    size_t singularities = 0; // Number of irregular interior vertices (valence != 4).
-    size_t full_bricks = 0; // Number of matched two-quad full bricks.
-    size_t half_tiles = 0; // Number of unmatched single-quad half-tiles.
-    size_t unmatched_interior = 0; // Number of unmatched non-boundary faces.
-    size_t parallel_pairs = 0; // Count of side-by-side parallel brick joints (stack bond).
-    size_t running_pairs = 0; // Count of 1-quad shifted running-bond brick pairs.
-    size_t herringbone_pairs = 0; // Count of 90-degree stepped perpendicular herringbone pairs.
-    double bip_objective = 0.0; // Binary Integer Program objective score achieved.
-    double raw_edge_error = 0.0; // Mean relative edge length error |l - h| / h before ShapeUp.
-    double mean_edge_error = 0.0; // Mean relative edge length error |l - h| / h after ShapeUp.
-    double max_edge_error = 0.0; // Maximum relative edge length error |l - h| / h after ShapeUp.
-    double raw_angle_error_deg = 0.0; // Mean quad corner deviation from 90 degrees before ShapeUp.
-    double mean_angle_error_deg = 0.0; // Mean quad corner deviation from 90 degrees after ShapeUp.
-    double max_angle_error_deg = 0.0; // Maximum quad corner deviation from 90 degrees after ShapeUp.
-    double mean_surface_drift = 0.0; // Mean distance from regularized vertices to input shell in mm.
-    double max_surface_drift = 0.0; // Maximum distance from regularized vertices to input shell in mm.
-    double side_planarity = 0.0; // Worst side-face non-planarity in mm.
-    double cap_planarity = 0.0; // Worst top/bottom cap non-planarity in mm.
-    size_t standard_tiles = 0; // SURFACE_TILES: identical 2h x h (or h x h half) tiles laid on their quad pairs.
-    size_t cut_tiles = 0; // SURFACE_TILES: tiles cut along the shell's edges or fitted at singularities of the quad mesh.
-    double mean_tile_misfit = 0.0; // SURFACE_TILES: mean distance in mm from a standard tile's corners to its quad pair's corners.
-    double max_tile_misfit = 0.0; // SURFACE_TILES: largest such distance in mm.
-};
-
-/// Result of Binary Integer Program brick matching on the dual graph of a quad mesh.
-struct BrickMatchingResult {
-    std::vector<std::pair<size_t, size_t>> matched_pairs; // Matched adjacent face pairs (fa, fb).
-    std::vector<size_t> unmatched_faces; // Faces left as single half-tiles (concentrated at borders).
-    double objective = 0.0; // Achieved BIP objective value.
-    size_t unmatched_interior = 0; // Count of unmatched interior (non-border) faces.
-    size_t parallel_pairs = 0; // Count of active parallel 2x2 stack-bond pairs.
-    size_t running_pairs = 0; // Count of active 1-step shifted running-bond pairs.
-    size_t herringbone_pairs = 0; // Count of active 90-degree L-stepped herringbone pairs.
-};
-
-// ═══════════════════════════════════════════════════════════════════════════
-// Pure-C++ Field-Guided QuadriFlow, ShapeUp & BIP Tile Matching
-// ═══════════════════════════════════════════════════════════════════════════
-
-/// Evaluates edge-length and 90-degree corner-angle distortion metrics on a quad mesh against target_edge.
-void evaluate_quad_distortion(
-    const Mesh& quad_mesh,
-    double target_edge,
-    double& mean_edge_error,
-    double& max_edge_error,
-    double& mean_angle_error_deg,
-    double& max_angle_error_deg,
-    size_t& singularity_count
-);
-
-/// Field-guided isotropic quad remeshing (4-RoSy principal-curvature hierarchy + extrinsic position field + max-flow integer jumps).
-Mesh quadriflow_remesh(
-    const Mesh& shell_mesh,
-    double target_edge,
-    double orientation_degrees = 0.0,
-    bool align_boundary = false
-);
-
-/// Local-global ShapeUp regularization pushing polygon faces toward squares of side target_edge (Bouaziz et al. 2012 / igl::shapeup).
-Mesh shapeup_regularize(
-    const Mesh& quad_mesh,
-    double target_edge,
-    int iterations = 50,
-    double shape_weight = 1.0,
-    double close_weight = 0.06,
-    double smooth_weight = 0.02
-);
-
-/// Solves the Binary Integer Program on the quad dual graph for staggered, running-bond, or herringbone brick matching (Du et al. 2023).
-BrickMatchingResult match_brick_tiles(
-    const Mesh& quad_mesh,
-    int pattern = TilingGuide::RUNNING_BOND,
-    double penalty_weight = 0.35,
-    double reward_weight = 0.30,
-    double border_weight = 0.60
-);
-
-/// Dissolves matched dual edges of quad_mesh into 6-vertex conformal brick faces while retaining unmatched half-tiles.
-Mesh merge_matched_brick_mesh(const Mesh& quad_mesh, const BrickMatchingResult& matching);
-
-/// Generates constant-bed-height geodesic coordinate courses with orthogonal running-bond bricks (Adiels, Ander & Williams, IASS 2017).
-Mesh geodesic_brick_pattern(
-    const Mesh& shell_mesh,
-    double bed_height,
-    double brick_length,
-    bool polar_from_holes = true
-);
-
-/// Builds the 3D tile or planar-sided block elements for guide and records quality metrics when non-null.
-std::vector<std::shared_ptr<Element>> tile_shell(
-    const TilingGuide& guide,
-    TilePatternMetrics* metrics = nullptr,
-    Mesh* out_quad_mesh = nullptr,
-    Mesh* out_brick_mesh = nullptr
-);
-
-// ═══════════════════════════════════════════════════════════════════════════
-// TilingShell Session
-// ═══════════════════════════════════════════════════════════════════════════
-
-/// Free-form brick or tile shell session combining Directional field-guided remeshing, ShapeUp regularization, BIP tile matching, and geodesic courses.
-class TilingShell : public WoodSession {
+/// A patch of the vault as a grid of points on it, rows and columns, and the same grid flattened to the plane; a point of the
+/// plane maps onto the vault through the cell holding it.
+class PatchMap {
 public:
-    const TilingGuide guide; // Shell geometry, tile dimensions, bond pattern, and materialisation mode.
+    std::vector<std::vector<Point>> grid; // [column][row] on the vault.
+    std::vector<std::vector<std::array<double, 2>>> flat; // [column][row] in the plane.
 
-    /// Remeshes the shell, regularizes squares, solves BIP brick matching, extrudes tiles/blocks, and computes contacts.
-    explicit TilingShell(
-        const TilingGuide& guide = TilingGuide::funicular_running_blocks(),
-        const std::string& name = "tiling_brick_shell"
-    );
+    /// The map of grid, flattened keeping its edge and diagonal lengths.
+    explicit PatchMap(const std::vector<std::vector<Point>>& grid);
 
-    /// Returns the ShapeUp-regularized near-square quad mesh.
-    const Mesh& quad_mesh() const;
+    /// The outline of the flattened patch, counter-clockwise, moved in so it runs inset mm inside the patch's sides on the vault.
+    std::vector<std::array<double, 2>> outline(double inset) const;
 
-    /// Returns the merged 6-vertex brick polygon mesh.
-    const Mesh& brick_mesh() const;
-
-    /// Returns full remeshing, ShapeUp, BIP matching, and planarity metrics.
-    const TilePatternMetrics& metrics() const;
+    /// The point of the vault at a point of the plane, through the flattened cell holding it.
+    Point map(const std::array<double, 2>& point) const;
 
 private:
-    Mesh _quad_mesh; // Near-square field-aligned quad mesh.
-    Mesh _brick_mesh; // Merged brick polygon mesh.
-    TilePatternMetrics _metrics; // Quality and optimization diagnostics.
+    double cell = 100.0;
+    std::array<double, 2> low = {0.0, 0.0};
+    std::array<int, 2> cells = {1, 1};
+    std::vector<std::vector<std::array<size_t, 2>>> buckets;
 };
 
-}
+/// How a tiled vault came out: the standard tiles, those cut along a seam or an edge, those fitted to their cell, the worst fit.
+struct TilingMetrics {
+    size_t band_tiles = 0;
+    size_t field_tiles = 0;
+    size_t standard_tiles = 0;
+    size_t cut_tiles = 0;
+    size_t fitted_tiles = 0;
+    double worst_misfit = 0.0; // mm, the farthest a standard tile's corner, brought onto the vault, lands from its cell's corner.
+};
+
+/// A vault tiled in patches (Du, Van Mele and Block, IASS 2023: identical tiles, cut only where they must be): its surface
+/// without thickness, running-bond courses around the oculus, and herringbone over field patches between the radials out to
+/// the open edge, every patch flattened, laid without a gap and mapped back onto the vault.
+class TilingVault : public WoodSession {
+public:
+    const TilingGuide guide; // The network, the surface and the tile.
+
+    /// The tiled vault of guide as the session named name.
+    explicit TilingVault(const TilingGuide& guide, const std::string& name = "tiling_vault");
+
+    /// Not copied, as a session is not.
+    TilingVault(const TilingVault&) = delete;
+
+    /// Not assigned, as it is not copied.
+    TilingVault& operator=(const TilingVault&) = delete;
+
+    /// The tiles' counts and fit.
+    const TilingMetrics& metrics() const;
+
+private:
+    double up = 1.0; // The sign that turns the surface's face normals up.
+    TilingMetrics _metrics;
+
+    /// The closest point of the vault's surface to point and the surface normal there, turned up.
+    std::pair<Point, Vector> on_surface(const Point& point) const;
+
+    /// The curves of the oculus band, half a course apart from the oculus edge out: point i of every curve offset from point i of
+    /// the one before.
+    std::vector<std::vector<Point>> compute_band() const;
+
+    /// Adds the running-bond courses of the band, every course between two of its curves, in the group band.
+    void add_band(const std::vector<std::vector<Point>>& band);
+
+    /// The grid of the field patch over count radials from radial first, from the band's outer curve to the open edge.
+    std::vector<std::vector<Point>> compute_patch(const std::vector<std::vector<Point>>& band, int first, int count) const;
+
+    /// Adds the herringbone of a patch, in the group patch_<c>.
+    void add_patch(const PatchMap& patch, int c);
+
+
+    /// Adds the tile of a cell of a map: rectangle its tile in the plane (along its first side, counter-clockwise), cut the
+    /// part of it left by a seam or an edge, empty when whole. A whole tile is the standard tile where its corners land within
+    /// fit_tolerance of the mapped rectangle's and no corner farther than its thickness off the vault, else the mapped rectangle; a cut tile is the mapped cut. A mitre trims the tile
+    /// to the side its normal points to, half a joint off it. Whether the tile was added: one the mitre leaves nothing of is not.
+    bool add_tile(
+        const std::function<Point(const std::array<double, 2>&)>& map,
+        const std::array<std::array<double, 2>, 4>& rectangle,
+        const std::vector<std::array<double, 2>>& cut,
+        const std::string& name,
+        const std::shared_ptr<TreeNode>& group,
+        const std::optional<Plane>& mitre = std::nullopt
+    );
+};
+
+} // namespace wood_tiling

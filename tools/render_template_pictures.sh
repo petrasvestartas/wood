@@ -248,16 +248,12 @@ fi
 
 if [ "$FAMILY" = all ] || [ "$FAMILY" = tiling ]; then
     TILING1_SCENE="$(mktemp -d)/tiling1.pb"
-    "${RENDER[@]}" --scene "$TILING1_SCENE" templates_tiling_1_brick_tiling funicular_running funicular_tiles funicular_herringbone funicular_geodesic
-    "${RENDER[@]}" --scene "$TILING1_SCENE" --turn 28 templates_tiling_1_brick_tiling tripod_staggered tripod_running tripod_herringbone tripod_geodesic
-    "${RENDER[@]}" --scene "$TILING1_SCENE" --view top --name funicular_running_bottom templates_tiling_1_brick_tiling funicular_running
-    "${RENDER[@]}" --scene "$TILING1_SCENE" --view top --name funicular_tiles_bottom templates_tiling_1_brick_tiling funicular_tiles
-    "${RENDER[@]}" --scene "$TILING1_SCENE" --view top --name funicular_herringbone_bottom templates_tiling_1_brick_tiling funicular_herringbone
-    "${RENDER[@]}" --scene "$TILING1_SCENE" --view top --name funicular_geodesic_bottom templates_tiling_1_brick_tiling funicular_geodesic
-    "${RENDER[@]}" --scene "$TILING1_SCENE" --view top --name tripod_staggered_bottom templates_tiling_1_brick_tiling tripod_staggered
-    "${RENDER[@]}" --scene "$TILING1_SCENE" --view top --name tripod_running_bottom templates_tiling_1_brick_tiling tripod_running
-    "${RENDER[@]}" --scene "$TILING1_SCENE" --view top --name tripod_herringbone_bottom templates_tiling_1_brick_tiling tripod_herringbone
-    "${RENDER[@]}" --scene "$TILING1_SCENE" --view top --name tripod_geodesic_bottom templates_tiling_1_brick_tiling tripod_geodesic
+    "${RENDER[@]}" --scene "$TILING1_SCENE" templates_tiling_1_oculus_vault all surface band
+    "${RENDER[@]}" --scene "$TILING1_SCENE" --name patches templates_tiling_1_oculus_vault patch_0+patch_1+patch_2+patch_3+patch_4+patch_5+patch_6+patch_7
+    "${RENDER[@]}" --scene "$TILING1_SCENE" --view top --name plan templates_tiling_1_oculus_vault all
+    "${RENDER[@]}" --scene "$TILING1_SCENE" --size 7200x4800 --crop 0.3,0.12,0.54,0.42 --name closeup templates_tiling_1_oculus_vault all
+    "${RENDER[@]}" --scene "$TILING1_SCENE" --size 7200x4800 --view top --crop 0.56,0.48,0.77,0.69 --name drop_down templates_tiling_1_oculus_vault all
+    "${RENDER[@]}" --scene "$TILING1_SCENE" --size 7200x4800 --view top --crop 0,0.79,0.21,1 --name corner templates_tiling_1_oculus_vault all
 fi
 
 if [ "$FAMILY" = all ] || [ "$FAMILY" = plaited ]; then

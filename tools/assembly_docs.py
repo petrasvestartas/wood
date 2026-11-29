@@ -171,12 +171,6 @@ PAGES = {
             ("templates_vault_13_calgary_dual_shell", "Calgary dual shell"),
         ],
     ),
-    "tiling": (
-        "Course by course over the substrate shell from the springings to the crown along each tile's outward normal or planarized bed joint.",
-        [
-            ("templates_tiling_1_brick_tiling", "Free-form brick tiling"),
-        ],
-    ),
     "plaited": (
         "The blocks interlock, so every one goes in along a direction of its own, leaning with its bevels, and some with a turn; the "
         "reciprocal arch its frame and its bars, then every joint's two pins, leaning in through the bar's cheek.",
