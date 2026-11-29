@@ -3624,6 +3624,10 @@ void generate_geodesic_course_brick_specs(
 // TilingGuide Shell Loaders & Presets
 // ═══════════════════════════════════════════════════════════════════════════
 
+Mesh TilingGuide::tna_vault_surface() {
+    return Mesh::file_json_load((config::session_data_dir() / "templates" / "tiling_vault_surface.json").string());
+}
+
 Mesh TilingGuide::materialisation_vault_shell() {
 
     const std::filesystem::path path =
@@ -8267,6 +8271,283 @@ std::vector<std::shared_ptr<Element>> tile_shell(
     }
 
     std::vector<std::shared_ptr<Element>> elements;
+
+    if (guide.materialisation == TilingGuide::SURFACE_TILES) {
+        // the shell welded and turned up, and as its own surface without thickness
+        std::vector<Point> sv;
+        std::vector<std::array<size_t, 3>> st;
+        extract_welded_triangles(guide.shell, sv, st, 1e-2);
+        double upward = 0.0;
+        for (const std::array<size_t, 3>& t : st)
+            upward += (sv[t[1]] - sv[t[0]]).cross(sv[t[2]] - sv[t[0]])[2];
+        if (upward < 0.0)
+            for (std::array<size_t, 3>& t : st)
+                std::swap(t[1], t[2]);
+        std::vector<std::vector<size_t>> shell_faces;
+        for (const std::array<size_t, 3>& t : st)
+            shell_faces.push_back({t[0], t[1], t[2]});
+        elements.push_back(std::make_shared<NodeBlockElement>(Mesh::from_vertices_and_faces(sv, shell_faces), "shell_surface"));
+        std::vector<Vector> sn;
+        std::vector<double> sa;
+        compute_normals_and_areas(sv, st, sn, sa);
+        SurfaceProjector projector;
+        projector.build(sv, sn, st);
+
+        // the singularities of the quad mesh: interior vertices with other than four edges
+        const std::pair<std::vector<Point>, std::vector<std::vector<size_t>>> qvf = reg_quads.to_vertices_and_faces();
+        std::map<std::pair<size_t, size_t>, int> quad_edges;
+        for (const std::vector<size_t>& f : qvf.second)
+            for (size_t k = 0; k < f.size(); k++)
+                quad_edges[ordered_pair(f[k], f[(k + 1) % f.size()])]++;
+        std::vector<int> valence(qvf.first.size(), 0);
+        std::vector<bool> on_border(qvf.first.size(), false);
+        for (const std::pair<const std::pair<size_t, size_t>, int>& edge : quad_edges) {
+            valence[edge.first.first]++;
+            valence[edge.first.second]++;
+            if (edge.second == 1)
+                on_border[edge.first.first] = on_border[edge.first.second] = true;
+        }
+        std::set<std::array<long long, 3>> singular;
+        const auto key = [](const Point& point) {
+            return std::array<long long, 3>{std::llround(point[0] * 100.0), std::llround(point[1] * 100.0), std::llround(point[2] * 100.0)};
+        };
+        for (size_t vi = 0; vi < qvf.first.size(); vi++)
+            if (!on_border[vi] && valence[vi] != 4)
+                singular.insert(key(qvf.first[vi]));
+
+        // a solid tile from its outline on or along the shell, lifted thickness along normal
+        const auto tile_solid = [&](const std::vector<Point>& outline, const Vector& normal) {
+            std::vector<Point> points = outline;
+            for (const Point& point : outline)
+                points.push_back(point + normal * guide.thickness);
+            const size_t count = outline.size();
+            std::vector<std::vector<size_t>> faces;
+            std::vector<size_t> under;
+            std::vector<size_t> over;
+            for (size_t k = 0; k < count; k++) {
+                under.push_back(count - 1 - k);
+                over.push_back(count + k);
+                faces.push_back({k, (k + 1) % count, count + (k + 1) % count, count + k});
+            }
+            faces.push_back(under);
+            faces.push_back(over);
+            return Mesh::from_vertices_and_faces(points, faces);
+        };
+
+        // an outline inset by half a joint in the plane of normal
+        const double half_joint = 0.5 * guide.mortar_gap;
+        const auto inset = [&](const std::vector<Point>& ring, const Vector& normal) {
+            const size_t count = ring.size();
+            std::vector<Point> inner;
+            for (size_t k = 0; k < count; k++) {
+                Vector in_previous = normal.cross(ring[k] - ring[(k + count - 1) % count]);
+                Vector in_next = normal.cross(ring[(k + 1) % count] - ring[k]);
+                if (in_previous.magnitude() < 1e-9 || in_next.magnitude() < 1e-9) {
+                    inner.push_back(ring[k]);
+                    continue;
+                }
+                in_previous = in_previous.normalized();
+                in_next = in_next.normalized();
+                const double bend = 1.0 + in_previous.dot(in_next);
+                inner.push_back(bend > 0.2 ? ring[k] + (in_previous + in_next) * (half_joint / bend) : ring[k]);
+            }
+            return inner;
+        };
+
+        // the shell's boundary edges, each with the corner of its triangle on the shell's side
+        std::map<std::pair<size_t, size_t>, std::vector<size_t>> edge_corners;
+        for (const std::array<size_t, 3>& t : st)
+            for (size_t k = 0; k < 3; k++)
+                edge_corners[ordered_pair(t[k], t[(k + 1) % 3])].push_back(t[(k + 2) % 3]);
+        std::vector<std::array<Point, 3>> border;
+        for (const std::pair<const std::pair<size_t, size_t>, std::vector<size_t>>& edge : edge_corners)
+            if (edge.second.size() == 1)
+                border.push_back({sv[edge.first.first], sv[edge.first.second], sv[edge.second[0]]});
+
+        // a planar outline cut by the boundary edges that run across it, each keeping the shell's side; empty when nothing is left
+        const auto cut_by_border = [&](const std::vector<Point>& outline, const Point& origin, const Vector& up, bool& cut) {
+            const Vector x = (outline[1] - outline[0]).normalized();
+            const Vector y = up.cross(x);
+            const auto flat = [&](const Point& point) { return std::array<double, 2>{(point - origin).dot(x), (point - origin).dot(y)}; };
+            std::vector<std::array<double, 2>> polygon;
+            double reach = 0.0;
+            for (const Point& point : outline) {
+                polygon.push_back(flat(point));
+                reach = std::max(reach, point.distance(origin));
+            }
+            for (const std::array<Point, 3>& edge : border) {
+                if (edge[0].distance(origin) > reach + 2.0 * edge[0].distance(edge[1]) && edge[1].distance(origin) > reach + 2.0 * edge[0].distance(edge[1]))
+                    continue;
+                const std::array<double, 2> a = flat(edge[0]);
+                const std::array<double, 2> b = flat(edge[1]);
+                const std::array<double, 2> c = flat(edge[2]);
+                const auto side = [&](const std::array<double, 2>& q) { return (b[0] - a[0]) * (q[1] - a[1]) - (b[1] - a[1]) * (q[0] - a[0]); };
+                const double keep = side(c) >= 0.0 ? 1.0 : -1.0;
+                // only an edge that runs across the outline: some corner outside, and the edge's span over the outline
+                bool outside = false;
+                for (const std::array<double, 2>& q : polygon)
+                    outside = outside || keep * side(q) < -1e-6;
+                if (!outside)
+                    continue;
+                const double ex = b[0] - a[0];
+                const double ey = b[1] - a[1];
+                const double el = ex * ex + ey * ey;
+                bool spans = false;
+                for (const std::array<double, 2>& q : polygon) {
+                    const double t = ((q[0] - a[0]) * ex + (q[1] - a[1]) * ey) / el;
+                    spans = spans || (t > -0.25 && t < 1.25);
+                }
+                if (!spans)
+                    continue;
+                std::vector<std::array<double, 2>> clipped;
+                for (size_t k = 0; k < polygon.size(); k++) {
+                    const std::array<double, 2>& p0 = polygon[k];
+                    const std::array<double, 2>& p1 = polygon[(k + 1) % polygon.size()];
+                    const double s0 = keep * side(p0);
+                    const double s1 = keep * side(p1);
+                    if (s0 >= 0.0)
+                        clipped.push_back(p0);
+                    if ((s0 >= 0.0) != (s1 >= 0.0)) {
+                        const double t = s0 / (s0 - s1);
+                        clipped.push_back({p0[0] + (p1[0] - p0[0]) * t, p0[1] + (p1[1] - p0[1]) * t});
+                    }
+                }
+                polygon = clipped;
+                cut = true;
+                if (polygon.size() < 3)
+                    return std::vector<Point>();
+            }
+            std::vector<Point> result;
+            for (const std::array<double, 2>& q : polygon)
+                result.push_back(origin + x * q[0] + y * q[1]);
+            return result;
+        };
+        const auto area_of = [](const std::vector<Point>& ring) {
+            Vector twice(0.0, 0.0, 0.0);
+            for (size_t k = 1; k + 1 < ring.size(); k++)
+                twice = twice + (ring[k] - ring[0]).cross(ring[k + 1] - ring[0]);
+            return 0.5 * twice.magnitude();
+        };
+
+        const std::pair<std::vector<Point>, std::vector<std::vector<size_t>>> bvf = brick_mesh.to_vertices_and_faces();
+        const double h = guide.tile_width;
+        double misfit_sum = 0.0;
+        size_t misfit_count = 0;
+        for (size_t fi = 0; fi < bvf.second.size(); fi++) {
+            const std::vector<size_t>& face = bvf.second[fi];
+            if (face.size() < 3)
+                continue;
+
+            // the quad pair on the shell, and whether it touches a singularity of the quad mesh
+            std::vector<Point> corners;
+            Point centre(0.0, 0.0, 0.0);
+            bool at_singularity = false;
+            for (const size_t vi : face) {
+                corners.push_back(projector.project(bvf.first[vi]).first);
+                centre = centre + (bvf.first[vi] - Point(0.0, 0.0, 0.0)) * (1.0 / static_cast<double>(face.size()));
+                at_singularity = at_singularity || singular.count(key(bvf.first[vi])) > 0;
+            }
+
+            // its centre on the shell; a pair whose centre lies past the shell's edge is left out
+            const std::pair<Point, Vector> on_centre = projector.project(centre);
+            const Vector offset = centre - on_centre.first;
+            if ((offset - on_centre.second * offset.dot(on_centre.second)).magnitude() > 1.0)
+                continue;
+            const Point origin = on_centre.first;
+            const Vector up = on_centre.second.normalized();
+
+            // the pair as squared, moved with its centre onto the shell: the tile is fitted to the squares, laid on the shell
+            corners.clear();
+            for (const size_t vi : face) {
+                const Point shifted = bvf.first[vi] + (origin - centre);
+                corners.push_back(shifted - up * (shifted - origin).dot(up));
+            }
+
+            // the footprint: a standard 2h x h (h x h on a single quad) along the pair's long side in the tangent plane, or
+            // the pair's own outline at a singularity
+            std::vector<Point> footprint;
+            const bool pair = face.size() > 4;
+            if (at_singularity) {
+                for (const Point& corner : corners)
+                    footprint.push_back(corner - up * (corner - origin).dot(up));
+                if (compute_newell(footprint).dot(up) < 0.0)
+                    std::reverse(footprint.begin(), footprint.end());
+                footprint = inset(footprint, up);
+            } else {
+                // the long direction: the principal axis of the pair's corners in the tangent plane; a single quad's from
+                // its two pairs of opposite sides
+                Vector along = corners[1] - corners[0];
+                along = (along - up * along.dot(up)).normalized();
+                const Vector side = up.cross(along);
+                if (pair) {
+                    Point mean(0.0, 0.0, 0.0);
+                    for (const Point& corner : corners)
+                        mean = mean + (corner - Point(0.0, 0.0, 0.0)) * (1.0 / static_cast<double>(corners.size()));
+                    double xx = 0.0, xy = 0.0, yy = 0.0;
+                    for (const Point& corner : corners) {
+                        const double x = (corner - mean).dot(along);
+                        const double y = (corner - mean).dot(side);
+                        xx += x * x;
+                        xy += x * y;
+                        yy += y * y;
+                    }
+                    const double angle = 0.5 * std::atan2(2.0 * xy, xx - yy);
+                    along = (along * std::cos(angle) + side * std::sin(angle)).normalized();
+                } else {
+                    Vector first = corners[1] - corners[0] + (corners[2] - corners[3]);
+                    Vector second = corners[2] - corners[1] + (corners[3] - corners[0]);
+                    first = first - up * first.dot(up);
+                    second = second - up * second.dot(up);
+                    along = (first.normalized() + up.cross(second.normalized()) * -1.0).normalized();
+                }
+                const Vector across = up.cross(along);
+                const double length = (pair ? 2.0 * h : h);
+
+                // how far the standard tile's full corners land from its quad pair's corners
+                double worst = 0.0;
+                for (const std::array<double, 2>& corner : std::vector<std::array<double, 2>>{{-0.5, -0.5}, {0.5, -0.5}, {0.5, 0.5}, {-0.5, 0.5}}) {
+                    const Point tip = origin + along * (corner[0] * length) + across * (corner[1] * h);
+                    double nearest = 1e18;
+                    for (const Point& point : corners)
+                        nearest = std::min(nearest, tip.distance(point));
+                    misfit_sum += nearest;
+                    misfit_count++;
+                    worst = std::max(worst, nearest);
+                }
+                local_m.max_tile_misfit = std::max(local_m.max_tile_misfit, worst);
+
+                // the standard tile where it fits its pair, else the tile cut to the pair, so nothing is left open
+                if (worst <= guide.fit_tolerance) {
+                    for (const std::array<double, 2>& corner : std::vector<std::array<double, 2>>{{-0.5, -0.5}, {0.5, -0.5}, {0.5, 0.5}, {-0.5, 0.5}})
+                        footprint.push_back(origin + along * (corner[0] * (length - guide.mortar_gap)) + across * (corner[1] * (h - guide.mortar_gap)));
+                } else {
+                    at_singularity = true;
+                    for (const Point& corner : corners)
+                        footprint.push_back(corner - up * (corner - origin).dot(up));
+                    if (compute_newell(footprint).dot(up) < 0.0)
+                        std::reverse(footprint.begin(), footprint.end());
+                    footprint = inset(footprint, up);
+                }
+            }
+
+            // cut along the shell's edges where they run across it
+            bool cut = at_singularity;
+            const std::vector<Point> outline = cut_by_border(footprint, origin, up, cut);
+            if (outline.size() < 3 || area_of(outline) < 0.1 * h * h)
+                continue;
+            elements.push_back(std::make_shared<NodeBlockElement>(tile_solid(outline, up), (cut ? "cut_tile_" : "tile_") + std::to_string(fi)));
+            if (cut)
+                local_m.cut_tiles++;
+            else
+                local_m.standard_tiles++;
+        }
+        if (misfit_count > 0)
+            local_m.mean_tile_misfit = misfit_sum / static_cast<double>(misfit_count);
+
+        if (metrics)
+            *metrics = local_m;
+        return elements;
+    }
 
     if (guide.materialisation == TilingGuide::STANDARD_TILES) {
         // Closed watertight Manifold shell substrate + oriented same-size rectangular bricks trimmed flush at borders (Du et al. 2023 Fig. 7 & 8)
