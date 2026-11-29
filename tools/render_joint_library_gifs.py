@@ -228,7 +228,7 @@ def render(pb: str, target: list, opacity: str) -> Image.Image:
     env = dict(
         os.environ, VIEWER_SHEETS="0", VIEWER_OPACITY=opacity,
         VIEWER_W=os.environ.get("VIEWER_W", "3600"), VIEWER_H=os.environ.get("VIEWER_H", "2400"),
-        VIEWER_DPR="2", VIEWER_THICKNESS="1", VIEWER_VIEW="iso", VIEWER_PLANE_SIZE="0",
+        VIEWER_DPR=os.environ.get("VIEWER_DPR", "2"), VIEWER_THICKNESS="1", VIEWER_VIEW="iso", VIEWER_PLANE_SIZE="0",
         VIEWER_NO_GRID="1", VIEWER_AO="1", VIEWER_OUTLINES="1",
         VIEWER_TARGET=",".join(f"{value:.3f}" for value in target),
     )
@@ -289,6 +289,18 @@ def draw(scene: pathlib.Path, design: str, prefix: str, order: list, slides: int
         piece = image.crop(crop)
         canvas.paste(piece, ((width - piece.width) // 2, (height - piece.height) // 2))
         framed.append(canvas.resize(size, Image.LANCZOS))
+    # WOOD_FRAMES_DIR: every frame as <dir>/<name>/NNN.png at WOOD_FRAMES_SIZE with durations.json, nothing written to folder
+    if os.environ.get("WOOD_FRAMES_DIR"):
+        hi = tuple(int(v) for v in os.environ.get("WOOD_FRAMES_SIZE", f"{size[0]}x{size[1]}").split("x"))
+        out = pathlib.Path(os.environ["WOOD_FRAMES_DIR"]) / name
+        out.mkdir(parents=True, exist_ok=True)
+        for k, image in enumerate(images):
+            canvas = Image.new("RGB", (width, height), clear)
+            piece = image.crop(crop)
+            canvas.paste(piece, ((width - piece.width) // 2, (height - piece.height) // 2))
+            canvas.resize(hi, Image.LANCZOS).save(out / f"{k:03d}.png")
+        (out / "durations.json").write_text(json.dumps([f["duration"] for f in frames]))
+        return [out]
     picture = folder / f"{name}.png"
     framed[0].save(picture)
     if not animate:
