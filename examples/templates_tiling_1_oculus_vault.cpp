@@ -4,22 +4,22 @@
 using namespace laika_cpp;
 using namespace wood_session;
 
-/// The oculus vault form-found with compas_tna, tiled in patches with identical 280 x 140 x 15 tiles.
-int main(int argc, char** argv) {
+/// The oculus vault form-found with compas_tna, tiled after Du, Van Mele and Block (IASS 2023) with one rigid 280 x 140 x 15 tile.
+int main() {
 
-    wood_tiling::TilingGuide guide = wood_tiling::TilingGuide::oculus_vault();
-    if (argc > 1)
-        guide.patches_per_side = std::stoi(argv[1]);
-    wood_tiling::TilingVault vault(guide);
+    wood_tiling::TilingVault vault(wood_tiling::TilingGuide::oculus_vault());
     const wood_tiling::TilingMetrics& metrics = vault.metrics();
     std::cout << fmt::format(
-                     "band {} tiles, field {} tiles: {} standard, {} cut, {} fitted, worst standard misfit {:.1f} mm",
-                     metrics.band_tiles,
-                     metrics.field_tiles,
-                     metrics.standard_tiles,
-                     metrics.cut_tiles,
-                     metrics.fitted_tiles,
-                     metrics.worst_misfit
+                     "{} tiles, {} half tiles, {} cut on the open edge, {} cut at a seam, {} pieces left out; joints {:.1f} mm median, 95 % under {:.1f} mm, {} wider than 20 mm, deepest overlap cut {:.1f} mm",
+                     metrics.tiles,
+                     metrics.half_tiles,
+                     metrics.edge_cuts,
+                     metrics.seam_cuts,
+                     metrics.left_out,
+                     metrics.median_joint,
+                     metrics.joint_95,
+                     metrics.wide_joints,
+                     metrics.deepest_overlap
                  )
               << std::endl;
     vault.pb_dump(pb_path("live"));
@@ -29,7 +29,7 @@ int main(int argc, char** argv) {
 
 /*
 |||||||| DESCRIPTION ||||||||
-The oculus vault form-found with compas_tna (tools/tna/vault_tna.py: four corner supports and the oculus coming down to the ground), scaled to 6 m square, its surface shown without thickness and tiled in patches with one standard tile, 280 x 140 x 15 with 10 mm joints: three running-bond courses around the oculus, every course between two offsets of the oculus edge and mitred where the oculus comes down, and two herringbone field patches per side between the corner radials out to the open edges, each flattened, laid in an exact herringbone, cut half a joint off its seams and mapped back onto the vault. A whole tile is the rigid standard tile where its corners land within 5 mm of its mapped cell, else it is cut to the cell; a tile that would bend off its plane by more than its thickness is cut in two. An argument sets the patches per side.
+The oculus vault form-found with compas_tna (tools/tna/vault_tna.py: four corner supports and the oculus coming down to the ground), 6 m square, its surface without thickness, tiled after Du, Van Mele and Block (IASS 2023) with one standard tile, 280 x 140 x 15 with 10 mm joints. Step 1 and 2 come from tools/tiling/du_tiling.py: the vault remeshed field-aligned into near-square quads of half a tile and a joint, squared up on the vault, and the quads matched in pairs by a binary integer program that rewards the herringbone. Step 3 here: a rigid tile on every pair at the middle of its two quads' centres, along them, on the plane fitting their corners, a half tile on every quad left single; every tile slid on the vault and turned at most 10 degrees toward a 10 mm joint to every neighbour; then cut only on the open edge and a joint off a neighbour it still overlaps.
 
 |||||||| DIRECTORY ||||||||
 cd wood_research/wood
