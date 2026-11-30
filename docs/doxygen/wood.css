@@ -1119,13 +1119,19 @@ div.contents .wood-card img {
     text-transform: uppercase;
 }
 
-/* a template card's repository: the GitHub mark and the last CI run on main as a circle, under its name */
+/* a template card's repository: the GitHub mark and the last CI run on main as a circle, on the right of its name */
+.wood-card .wood-card-title:has(.wood-card-repo) {
+    padding-right: 76px;
+}
+
 .wood-card-repo {
+    position: absolute;
+    right: 20px;
+    top: 9px;
+    height: 24px;
     display: flex;
     align-items: center;
-    gap: 12px;
-    margin-top: auto;
-    padding: 0 20px 16px;
+    gap: 10px;
 }
 
 .wood-card-repo [role="link"] {
