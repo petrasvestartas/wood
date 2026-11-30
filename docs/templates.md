@@ -49,12 +49,12 @@ held by wood as a submodule under `templates/`: its code, examples and tests liv
     <span class="wood-card-title">Frame</span>
   </a>
   <a class="wood-card" href="templates_floor.html" data-repo="template_floor">
-    <img src="card_floor.gif" alt="Floor">
-    <span class="wood-card-title">Floor</span>
+    <img src="card_floor.gif" alt="Vaulted Floor">
+    <span class="wood-card-title">Vaulted Floor</span>
   </a>
   <a class="wood-card" href="templates_timber_floor.html" data-repo="template_floor">
-    <img src="card_timber_floor.gif" alt="Timber Floors">
-    <span class="wood-card-title">Timber Floors</span>
+    <img src="card_timber_floor.gif" alt="Flat Floors">
+    <span class="wood-card-title">Flat Floors</span>
   </a>
   <a class="wood-card" href="templates_truss.html" data-repo="template_truss">
     <img src="card_truss.gif" alt="Truss">

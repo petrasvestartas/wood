@@ -1,4 +1,4 @@
-# Floor {#templates_floor}
+# Vaulted Floor {#templates_floor}
 
 [TOC]
 
