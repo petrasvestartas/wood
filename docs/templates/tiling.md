@@ -2,10 +2,86 @@
 
 [TOC]
 
-A vault tiled with one standard tile after Du, Van Mele and Block (IASS 2023), `TilingVault(TilingGuide)` in
-`src/templates/tiling/`: every tile the same rigid 280 x 140 x 15 mm brick, laid in herringbone, cut only on the open edge and
-where two tiles still meet at a reset line of the pattern. The vault is an oculus vault form-found with compas_tna on four corner
-supports with the oculus brought down to the ground (`tools/tna`), 6 m square, its surface shown without thickness.
+Thin tiles laid flat on a vault, in `src/templates/tiling/`: a simple Guastavino vault, `GuastavinoVault(GuastavinoGuide)`, a
+shallow tile barrel in two layers on four brick piers with tie rods, the way one is built on a bench; and a free-form vault tiled
+with one standard tile after Du, Van Mele and Block (IASS 2023), `TilingVault(TilingGuide)`: every tile the same rigid
+280 x 140 x 15 mm brick, laid in herringbone, cut only on the open edge and where two tiles still meet at a reset line of the
+pattern, on an oculus vault form-found with compas_tna on four corner supports with the oculus brought down to the ground
+(`tools/tna`), 6 m square, its surface shown without thickness.
+
+<div class="wood-card-grid cols-4">
+  <a class="wood-card" href="#tiling_guastavino">
+    <img src="templates_tiling_2_guastavino_vault_all.webp" alt="Guastavino Vault">
+    <span class="wood-card-title">Guastavino Vault</span>
+  </a>
+  <a class="wood-card" href="#tiling_guastavino_layers">
+    <img src="templates_tiling_2_guastavino_vault_first_layer.webp" alt="First Layer">
+    <span class="wood-card-title">First Layer</span>
+  </a>
+  <a class="wood-card" href="#tiling_guastavino_supports">
+    <img src="templates_tiling_2_guastavino_vault_supports.webp" alt="Piers and Tie Rods">
+    <span class="wood-card-title">Piers and Tie Rods</span>
+  </a>
+  <a class="wood-card" href="#tiling_guastavino_plan">
+    <img src="templates_tiling_2_guastavino_vault_plan.webp" alt="Plan">
+    <span class="wood-card-title">Plan</span>
+  </a>
+</div>
+
+## Guastavino Vault {#tiling_guastavino}
+
+A tile barrel as it is built without centering: a circular barrel 900 mm between the springings with a 300 mm rise and 860 mm
+deep, of thin tiles 280 x 140 x 15 mm laid flat in two layers, 10 mm joints and a 10 mm bed of mortar between the layers. Every
+course is one tile wide and parallel to the springing; along the barrel the courses are in running bond, three whole tiles beside
+two whole tiles and two halves.
+
+<div class="wood-pair-grid">
+  <img src="templates_tiling_2_guastavino_vault_all.webp" alt="Guastavino vault">
+  <img src="templates_tiling_2_guastavino_vault_front.webp" alt="Guastavino vault from the front">
+</div>
+
+### Piers, Skewbacks and Tie Rods {#tiling_guastavino_supports}
+
+Four piers of 240 x 115 x 65 mm bricks, two a course and turned every course, carry the vault at its corners. On each pier a brick
+is cut to the springing, its face toward the vault square to the arch, so the courses bear on it. Two tie rods of 12 mm run across
+the span through the top course of the piers, each held by an anchor plate on both outer faces: they take the vault's thrust. A
+rod is a `JointPinElement` that bores the bricks and plates it passes (`add_interaction` with its drill). The intrados, drawn here,
+is the surface the first layer is laid on.
+
+![](templates/templates_tiling_2_guastavino_vault_supports.webp)
+
+### Two Layers {#tiling_guastavino_layers}
+
+The first layer is laid from both springings at once, a pair of courses at a time, and closed at the crown by a key cut to what is
+left: one course when a tile covers it, else two halves of it. The second layer is laid the other way, from a whole course on the
+crown out to the springings, where its last courses are cut, so its joints fall between the joints of the first and the two layers
+bond as one shell. Each tile is flat, tangent to its layer at its middle; the thinnest bed left between a tile and the one over it
+is 6.4 mm.
+
+![](templates/templates_tiling_2_guastavino_vault_first_layer.webp)
+
+### Plan {#tiling_guastavino_plan}
+
+![](templates/templates_tiling_2_guastavino_vault_plan.webp)
+
+| Parameter | Default | Description |
+|---|---:|---|
+| `span` x `rise` x `depth` | 900 x 300 x 860 mm | The intrados between the springings, and the barrel's length. |
+| `tile_length` x `tile_width` x `tile_thickness` | 280 x 140 x 15 mm | A tile; its length along the barrel, a course one tile wide. |
+| `joint`, `bed` | 10 mm, 10 mm | Between two tiles of a layer, and between two layers. |
+| `layers` | 2 | Each breaks the joints of the one under it. |
+| `min_cut` | 20 mm | A cut course narrower than this is left to the mortar. |
+| `brick_length` x `brick_width` x `brick_height` | 240 x 115 x 65 mm | The piers' bricks. |
+| `pier_courses`, `skewback_height` | 4, 25 mm | The piers' courses, and the skewback's inner face up to the springing. |
+| `rod_diameter`, `plate_size` x `plate_thickness` | 12 mm, 100 x 10 mm | The tie rods and their anchor plates. |
+
+The example: 17 courses, 34 whole tiles, 10 half tiles and 15 cut tiles; 32 bricks.
+
+\include{lineno} templates_tiling_2_guastavino_vault.cpp
+
+---
+
+## Tiling After Du, Van Mele and Block {#tiling_du}
 
 <div class="wood-card-grid cols-4">
   <a class="wood-card" href="#tiling_quadrangulation">
@@ -26,7 +102,7 @@ supports with the oculus brought down to the ground (`tools/tna`), 6 m square, i
   </a>
 </div>
 
-## Parameters {#tiling_parameters}
+### Parameters {#tiling_parameters}
 
 | Parameter | Default | Description |
 |---|---:|---|

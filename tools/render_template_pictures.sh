@@ -276,6 +276,13 @@ if [ "$FAMILY" = all ] || [ "$FAMILY" = tiling ]; then
     "${RENDER[@]}" --scene "$TILING1_SCENE" --size 7200x4800 --crop 0.3,0.25,0.6,0.55 --name closeup templates_tiling_1_oculus_vault surface+tiles
     "${RENDER[@]}" --scene "$TILING1_SCENE" --turn 135 --size 7200x4800 --crop 0.15,0.05,0.5,0.4 --name drop_down templates_tiling_1_oculus_vault surface+tiles
     "${RENDER[@]}" --scene "$TILING1_SCENE" --size 7200x4800 --crop 0.28,0.62,0.52,0.92 --name corner templates_tiling_1_oculus_vault surface+tiles
+    GUASTAVINO_SCENE="$(mktemp -d)/guastavino.pb"
+    GUASTAVINO=piers+skewbacks+tie_rods+layer_0+layer_1
+    "${RENDER[@]}" --scene "$GUASTAVINO_SCENE" --name all templates_tiling_2_guastavino_vault "$GUASTAVINO"
+    "${RENDER[@]}" --scene "$GUASTAVINO_SCENE" --view eye --name front templates_tiling_2_guastavino_vault "$GUASTAVINO"
+    "${RENDER[@]}" --scene "$GUASTAVINO_SCENE" --view top --name plan templates_tiling_2_guastavino_vault "$GUASTAVINO"
+    "${RENDER[@]}" --scene "$GUASTAVINO_SCENE" --name first_layer templates_tiling_2_guastavino_vault piers+skewbacks+tie_rods+layer_0
+    "${RENDER[@]}" --scene "$GUASTAVINO_SCENE" --name supports templates_tiling_2_guastavino_vault piers+skewbacks+tie_rods+intrados
 fi
 
 if [ "$FAMILY" = all ] || [ "$FAMILY" = plaited ]; then
