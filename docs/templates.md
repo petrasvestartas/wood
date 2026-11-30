@@ -1,5 +1,8 @@
 # Templates {#templates}
 
+Each family is a repository of its own, [template_&lt;name&gt;](https://github.com/petrasvestartas?tab=repositories&q=template_),
+held by wood as a submodule under `templates/`: its code, examples and tests live there, its page here.
+
 <div class="wood-card-grid cols-4">
   <a class="wood-card" href="templates_shells.html">
     <img src="card_shells.gif" alt="Shells">
