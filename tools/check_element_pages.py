@@ -78,6 +78,11 @@ def recipe_pictures() -> set:
     for pair in loop.group(1).split():
         name = pair.split(":")[1]
         made |= {f"templates_vault_9_gothic_ribbed_vault_{name}.webp", f"templates_vault_9_gothic_ribbed_vault_{name}_bottom.webp"}
+    # the loft panels: every test file drawn whole, and the seams close up, by render_element_pictures.py
+    script = (tools / "render_template_pictures.sh").read_text(encoding="utf-8")
+    for dataset in re.search(r"for dataset in ([^;]+); do", script).group(1).split():
+        made.add(f"templates_loft_panels_1_datasets_{dataset}.webp")
+    made |= {f"{name}.webp" for name in re.findall(r"render_element_pictures.py --close \S+ \S+ (\S+) ", script)}
     return made
 
 
