@@ -269,7 +269,7 @@ fi
 if [ "$FAMILY" = all ] || [ "$FAMILY" = tiling ]; then
     SAIL_SCENE="$(mktemp -d)/sail.pb"
     "${RENDER[@]}" --scene "$SAIL_SCENE" --name all templates_tiling_1_sail_vault lips+web_0+web_1
-    "${RENDER[@]}" --scene "$SAIL_SCENE" --view eye --name front templates_tiling_1_sail_vault lips+web_0+web_1
+    "${RENDER[@]}" --scene "$SAIL_SCENE" --view front --name front templates_tiling_1_sail_vault lips+web_0+web_1
     "${RENDER[@]}" --scene "$SAIL_SCENE" --view top --name plan templates_tiling_1_sail_vault lips+web_0
     "${RENDER[@]}" --scene "$SAIL_SCENE" --name first_layer templates_tiling_1_sail_vault lips+web_0
     "${RENDER[@]}" --scene "$SAIL_SCENE" --name lips templates_tiling_1_sail_vault surface+lips
@@ -277,7 +277,7 @@ if [ "$FAMILY" = all ] || [ "$FAMILY" = tiling ]; then
     GUASTAVINO_SCENE="$(mktemp -d)/guastavino.pb"
     GUASTAVINO=layer_0
     "${RENDER[@]}" --scene "$GUASTAVINO_SCENE" --name all templates_tiling_2_guastavino_vault "$GUASTAVINO"
-    "${RENDER[@]}" --scene "$GUASTAVINO_SCENE" --view eye --name front templates_tiling_2_guastavino_vault "$GUASTAVINO"
+    "${RENDER[@]}" --scene "$GUASTAVINO_SCENE" --view front --name front templates_tiling_2_guastavino_vault "$GUASTAVINO"
     "${RENDER[@]}" --scene "$GUASTAVINO_SCENE" --view top --name plan templates_tiling_2_guastavino_vault "$GUASTAVINO"
     "${RENDER[@]}" --scene "$GUASTAVINO_SCENE" templates_tiling_2_guastavino_vault intrados
 fi

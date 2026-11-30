@@ -159,6 +159,14 @@ Floor::Floor(const FloorGuide& guide, const std::string& name)
 - **Tests**: read elements back by name and check measured numbers in the message (`20 mm below the rib top`, with a
   tolerance), never through lists kept beside the session.
 
+## Docs pictures: one style
+
+- Every picture of the docs is taken by `tools/render_template_docs.py` (templates) or the element and joint renderers, in the
+  one style every page shares: an orthographic view (`iso`, `top`, `front`, `right`, `bottom`), shaded with black outlines, on the
+  light background with no grid, the elements grey. Never `--view eye` (a perspective), never a screenshot of the viewer with its
+  grid and axes, never a coloured surface: a guide surface drawn with the elements is grey like them.
+- A picture that does not look like the pictures beside it on its page is redone before it is pushed.
+
 ## Round means BRep
 
 - Every pin, bore, drill and round cut is shown as an exact BRep, never a mesh: a mesh makes them polygons. This

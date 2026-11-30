@@ -35,7 +35,7 @@ building of a sail vault. Tiles 280 x 140 x 15 mm, 10 mm joints and beds, every 
 
 <div class="wood-pair-grid">
   <img src="templates_tiling_1_sail_vault_all.webp" alt="Tile vault">
-  <img src="templates_tiling_1_sail_vault_front.webp" alt="Tile vault from the front">
+  <img src="templates_tiling_1_sail_vault_front.webp" alt="Tile vault, front elevation">
 </div>
 
 ### Surface {#tiling_sail_surface}
@@ -48,23 +48,24 @@ on every edge it is that edge's arch and every section through it is a catenary.
 
 ### Lips {#tiling_sail_lips}
 
-The edge arches are built first, on formwork, as thick bands of tiles: two courses along each arch, three layers over the long
-sides and five over the short ones, each layer breaking the joints of the one under it. Where two arches meet at a corner, their
-courses interlock layer by layer.
+The edge arches are built first, on formwork, as thick lips: every edge arch is extruded outward, level and square to its side,
+and tiles are laid along the arch on that extrusion, two courses wide, three layers over the long sides and five over the short
+ones, each layer breaking the joints of the one under it. The lips stand outside the vault, not on it; the web is laid against
+their inner edge.
 
 ![](templates/templates_tiling_1_sail_vault_lips.webp)
 
 ### Web {#tiling_sail_web}
 
-The web is laid from the lips inward without formwork, in two layers: rings of courses offset from the perimeter by a tile and a
-joint, measured along the vault's middle sections, each ring resting on the one before it, until the long sides meet and one
-course along the middle closes the vault. Every course is laid from its middle out, a tile or a joint on the middle by turns, so
-each ring breaks the joints of the one before it.
+The web is laid on the vault from the edge arches inward without formwork, in two layers: rings of courses offset from the
+perimeter by a tile and a joint, measured along the vault's middle sections, each ring resting on the one before it, until the long
+sides meet and one course along the middle closes the vault. Every course is laid from its middle out, a tile or a joint on the
+middle by turns, so each ring breaks the joints of the one before it.
 
-No tile is cut. At the diagonals the courses of two sides interlock: one runs through the corner to the far edge of the other's
-ring, the other stops a joint short of it, and the sides change every ring and every layer, as a brick corner is bonded, which
-draws the herringbone along the diagonals. A course ends in a whole tile or a half, its last joints spread over what is left; the
-widest, 48 mm, is in the short courses near the crown.
+Every tile is whole. At the diagonals the courses of two sides interlock: one runs through the corner to the far edge of the
+other's ring, the other stops a joint short of it, and the sides change every ring and every layer, as a brick corner is bonded,
+which draws the herringbone along the diagonals. A course's joints open by a joint at most to fill it; where its end still has no
+room for a whole tile, at a band's corner, it is left open.
 
 ![](templates/templates_tiling_1_sail_vault_plan.webp)
 
@@ -78,10 +79,10 @@ The first layer of the web on the lips; the second covers it, its courses shifte
 | `edge_rise`, `crown`, `catenary` | 420 mm, 630 mm, 1 | The edge arches' rise, the centre's, and the catenaries' shape. |
 | `tile_length` x `tile_width` x `tile_thickness` | 280 x 140 x 15 mm | A tile; a course is one tile wide. |
 | `joint`, `bed` | 10 mm, 10 mm | Between two tiles of a layer, and between two layers. |
-| `lip_courses`, `long_lip_layers`, `short_lip_layers` | 2, 3, 5 | The lips' width in courses and their layers over the long and short sides. |
+| `lip_courses`, `long_lip_layers`, `short_lip_layers` | 2, 3, 5 | The lips' width in courses on the arches' extrusions, and their layers over the long and short sides. |
 | `web_layers` | 2 | The web's layers. |
 
-The example: 11 rings, 376 lip tiles and 470 web tiles, 108 of them halves.
+The example: 11 rings, 372 lip tiles and 572 web tiles, all whole; the widest joint 20 mm.
 
 \include{lineno} templates_tiling_1_sail_vault.cpp
 
@@ -91,12 +92,13 @@ The example: 11 rings, 376 lip tiles and 470 web tiles, 108 of them halves.
 
 A tile barrel as it is built without centering: a circular barrel 900 mm between the springings with a 300 mm rise and 860 mm
 deep, of thin tiles 280 x 140 x 15 mm laid flat in one layer with 10 mm joints, springing from the ground. Every course is one tile wide and parallel to the
-springing, laid from both springings at once toward the crown and closed there by a key cut to what is left; along the barrel the
-courses are in running bond, three whole tiles beside two whole tiles and two halves.
+springing, laid from both springings at once toward the crown and closed there by a key cut to what is left; along the barrel every
+course alternates its bond with the next, three whole tiles beside two whole tiles and two halves, so no joint lines up with the
+next course's.
 
 <div class="wood-pair-grid">
   <img src="templates_tiling_2_guastavino_vault_all.webp" alt="Guastavino barrel">
-  <img src="templates_tiling_2_guastavino_vault_front.webp" alt="Guastavino barrel from the front">
+  <img src="templates_tiling_2_guastavino_vault_front.webp" alt="Guastavino barrel, front elevation">
 </div>
 
 ### Intrados {#tiling_guastavino_intrados}
