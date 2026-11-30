@@ -115,7 +115,7 @@ Parametric ribbed timber vaults, stereotomic masonry vaults, subdivided NURBS / 
 
 ## Vault Surfaces {#vault_surfaces}
 
-Six vaults over the same 6 x 6 m bay as their plain surfaces, every arc an exact rational quadratic NURBS: the barrel a semicircle swept from wall to wall, the groin vault two semicircular barrels crossing with each web ruled from its wall to the diagonal groins, the cross vault the same with equilateral pointed arcs, the cloister vault four webs rising from the walls to meet on the diagonals, the dome four revolved quarters of a hemisphere, and the fan vault four conoids revolved about the corners around a flat spandrel.
+Six vaults over the same 6 x 6 m bay as their plain surfaces, every arc an exact rational quadratic NURBS: the barrel a semicircle swept from wall to wall, the groin vault two semicircular barrels crossing in eight half webs, each ruled from its wall to the diagonal groins and split at the crown, the cross vault the same with equilateral pointed arcs, the cloister vault four webs rising from the walls to meet on the diagonals, the dome four leaves of a hemisphere revolved about a horizontal axis so the crown is smooth, and the fan vault four conoids revolved about the corners around a flat spandrel.
 
 <div class="wood-card-grid cols-3">
   <a class="wood-card" href="#vault_surfaces">
