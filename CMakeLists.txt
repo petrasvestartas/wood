@@ -83,89 +83,12 @@ set(WOOD_SOURCES
     src/joinery_solver/wood_algorithms/wood_brep_drill.cpp
     src/joinery_solver/wood_algorithms/wood_profile_boolean.cpp
     src/joinery_solver/wood_elements/wood_profile.cpp
-    src/templates/grid/grid_guide.cpp
-    src/templates/grid/grid_designs.cpp
-    src/templates/grid/grid.cpp
-    src/templates/frame/frame_guide.cpp
-    src/templates/frame/frame.cpp
-    src/templates/vault/vault.cpp
-    src/templates/vault/planarity.cpp
-    src/templates/vault/surface_division.cpp
-    src/templates/vault/surface_vault.cpp
-    src/templates/vault/calgary_vault.cpp
-    src/templates/tiling/tiling.cpp
-    src/templates/vault/arch.cpp
-    src/templates/vault/barrel.cpp
-    src/templates/vault/dome.cpp
-    src/templates/vault/wall.cpp
-    src/templates/vault/cross_vault.cpp
-    src/templates/vault/cloister_vault.cpp
-    src/templates/vault/gothic_ribbed_vault.cpp
-    src/templates/floor/floor_guide.cpp
-    src/templates/floor/floor.cpp
-    src/templates/loft_panels/loft_panels_guide.cpp
-    src/templates/loft_panels/loft_panels.cpp
-    src/templates/truss/truss_guide.cpp
-    src/templates/truss/truss.cpp
-    src/templates/truss/carpentry_truss.cpp
-    src/templates/module/framed_panel.cpp
-    src/templates/module/module_contact.cpp
-    src/templates/module/wall.cpp
-    src/templates/module/spatial_module.cpp
-    src/templates/module/module_building.cpp
-    src/templates/timber_floor/timber_floor.cpp
-    src/templates/timber_floor/earth_floor.cpp
-    src/templates/timber_floor/floor_sizing.cpp
-    src/templates/module/room_module.cpp
-    src/templates/module/cassette_shell.cpp
-    src/templates/plaited/plaited_guide.cpp
-    src/templates/plaited/plaited.cpp
-    src/templates/vidy/origami_shell.cpp
-    src/templates/vidy/vidy_guide.cpp
-    src/templates/vidy/vidy.cpp
-    src/templates/delorme/delorme_guide.cpp
-    src/templates/delorme/delorme.cpp
-    src/templates/cylindrical_folding/reflection_fold.cpp
-    src/templates/cylindrical_folding/cylinder_vault.cpp
-    src/templates/cylindrical_folding/curved_folded_beam.cpp
-    src/templates/cylindrical_folding/corner_fan.cpp
-    src/templates/cylindrical_folding/cylinder_carving.cpp
-    src/templates/folding/fold_mesh.cpp
-    src/templates/folding/fold_strips.cpp
-    src/templates/folding/reflex_fold.cpp
-    src/templates/folding/diamond_mesh.cpp
-    src/templates/folding/prismatic_fold.cpp
-    src/templates/folding/counter_fold.cpp
-    src/templates/folding/conical_fold.cpp
-    src/templates/folding/folded_frame.cpp
-    src/templates/folding/single_fold.cpp
-    src/templates/folding/diagonal_fold.cpp
-    src/templates/folding/fold_composition.cpp
-    src/templates/folding/truncated_pyramid.cpp
-    src/templates/folding/triangle_fold.cpp
+    src/templates/module_contact.cpp
     src/templates/template_chamfer.cpp
     src/templates/cavity_border.cpp
-    src/templates/chevron/chevron.cpp
-    src/templates/chevron/chevron_shifted.cpp
-    src/templates/chevron/chevron_assembly.cpp
-    src/templates/shells/translation_shell.cpp
-    src/templates/cross/vda_mesh.cpp
     src/templates/development.cpp
-    src/templates/folding/fold_unfolding.cpp
-    src/templates/developable_folding/developable_folding_guide.cpp
-    src/templates/developable_folding/curved_fold.cpp
-    src/templates/developable_folding/curved_crease_unfolding.cpp
-    src/templates/developable_folding/crease_quadrants.cpp
-    src/templates/developable_folding/curved_crease_tube.cpp
-    src/templates/developable_folding/space_curve_ridge.cpp
-    src/templates/developable_folding/space_curve_fold.cpp
-    src/templates/developable_folding/curved_miura.cpp
-    src/templates/vidy/vidy_joint_kernel.cpp
-    src/templates/reciprocal/reciprocal_boundary.cpp
-    src/templates/reciprocal/reciprocal_surface.cpp
-    src/templates/reciprocal/reciprocal_guide.cpp
-    src/templates/reciprocal/reciprocal_rotation.cpp
-    src/templates/reciprocal/reciprocal_move.cpp
+    src/templates/fold_unfolding.cpp
+    src/templates/vidy_joint_kernel.cpp
     src/joinery_solver/wood_interaction/wood_interaction_contact/wood_interaction_contact_face.cpp
     src/joinery_solver/wood_interaction/wood_interaction_contact/wood_interaction_contact_axis.cpp
     src/joinery_solver/wood_interaction/wood_interaction_contact/wood_interaction_contact_cross.cpp
@@ -304,6 +227,14 @@ function(ADD_EXE NAME SRC)
     LINK_PROTOBUF(${NAME})
 endfunction()
 
+# wood's folder, for a template's program that reads wood's tests or data (WOOD_SOURCE_DIR)
+set(WOOD_SOURCE_DIR "${CMAKE_CURRENT_SOURCE_DIR}" CACHE INTERNAL "wood's source folder")
+
+# A template built on its own adds wood as a subdirectory: it needs wood_core and ADD_EXE, none of wood's programs.
+if(NOT PROJECT_IS_TOP_LEVEL)
+    return()
+endif()
+
 ADD_EXE(two_plates                        examples/two_plates.cpp)
 ADD_EXE(1_session_contacts               examples/1_session_contacts.cpp)
 ADD_EXE(2_contacts                       examples/2_contacts.cpp)
@@ -327,21 +258,13 @@ ADD_EXE(main_dataset_runner              examples/main_dataset_runner.cpp src/jo
 ADD_EXE(main_session_round_trip          examples/main_session_round_trip.cpp)
 ADD_EXE(joint_elements                   tests/joint_elements.cpp)
 ADD_EXE(interaction_ownership            tests/interaction_ownership.cpp)
-ADD_EXE(floor_elements                   tests/floor_elements.cpp)
-if(MSVC)
-    # two Floor objects on the stack overflow the Windows default of 1 MB
-    target_link_options(floor_elements PRIVATE /STACK:33554432)
-endif()
 ADD_EXE(brep_drill                       tests/brep_drill.cpp)
 ADD_EXE(joint_hilti                      tests/joint_hilti.cpp)
 ADD_EXE(joint_pins                       tests/joint_pins.cpp)
-ADD_EXE(loft_panels_elements             tests/loft_panels_elements.cpp)
 ADD_EXE(joint_beams                      tests/joint_beams.cpp)
 ADD_EXE(joint_border                     tests/joint_border.cpp)
 ADD_EXE(joint_butt                       tests/joint_butt.cpp)
 ADD_EXE(joint_assembly                   tests/joint_assembly.cpp)
-ADD_EXE(grid_massing                     tests/grid_massing.cpp)
-ADD_EXE(frame_massing                    tests/frame_massing.cpp)
 ADD_EXE(plate_assignment                 tests/plate_assignment.cpp)
 ADD_EXE(rust_elements                    tests/rust_elements.cpp)
 target_compile_definitions(rust_elements PRIVATE WOOD_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
@@ -355,16 +278,12 @@ target_compile_definitions(joint_tiles PRIVATE WOOD_SOURCE_DIR="${CMAKE_CURRENT_
 ADD_EXE(reference_datasets               tests/reference_datasets.cpp)
 ADD_EXE(element_tags                     tests/element_tags.cpp)
 target_compile_definitions(element_tags PRIVATE WOOD_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
-ADD_EXE(plaited_elements                 tests/plaited_elements.cpp)
-ADD_EXE(vidy_elements                    tests/vidy_elements.cpp)
-ADD_EXE(delorme_elements                 tests/delorme_elements.cpp)
-ADD_EXE(template_assembly                tests/template_assembly.cpp)
+ADD_EXE(module_sequence                  tests/module_sequence.cpp)
 
 enable_testing()
 set(WOOD_TEST_TARGETS
     joint_elements
     interaction_ownership
-    floor_elements
     brep_drill
     joint_hilti
     joint_pins
@@ -372,15 +291,10 @@ set(WOOD_TEST_TARGETS
     joint_border
     joint_butt
     joint_assembly
-    grid_massing
-    frame_massing
     plate_assignment
     rust_elements
     element_tags
-    plaited_elements
-    vidy_elements
-    delorme_elements
-    template_assembly
+    module_sequence
     joint_library
     reference_datasets
     main_session_round_trip
@@ -399,94 +313,25 @@ add_custom_target(run_tests
     COMMENT "Running wood test suite"
 )
 target_compile_definitions(reference_datasets PRIVATE WOOD_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
-ADD_EXE(templates_shells_1_translation_shell      examples/templates_shells_1_translation_shell.cpp)
-ADD_EXE(templates_shells_2_custom_curves            examples/templates_shells_2_custom_curves.cpp)
-ADD_EXE(templates_folding_1_reflex_fold            examples/templates_folding_1_reflex_fold.cpp)
-ADD_EXE(templates_chevron_1_chevron                examples/templates_chevron_1_chevron.cpp)
-ADD_EXE(templates_chevron_2_shifted                examples/templates_chevron_2_shifted.cpp)
-ADD_EXE(templates_chevron_3_max2_arch              examples/templates_chevron_3_max2_arch.cpp)
-ADD_EXE(templates_chevron_4_chevron_assembly examples/templates_chevron_4_chevron_assembly.cpp)
-ADD_EXE(templates_chevron_5_shifted_assembly examples/templates_chevron_5_shifted_assembly.cpp)
-ADD_EXE(templates_chevron_6_max2_assembly examples/templates_chevron_6_max2_assembly.cpp)
-ADD_EXE(templates_reciprocal_1_rotation    examples/templates_reciprocal_1_rotation.cpp)
-ADD_EXE(templates_reciprocal_2_move        examples/templates_reciprocal_2_move.cpp)
-ADD_EXE(templates_folding_2_diamond_mesh           examples/templates_folding_2_diamond_mesh.cpp)
-ADD_EXE(templates_folding_3_prismatic_fold         examples/templates_folding_3_prismatic_fold.cpp)
-ADD_EXE(templates_folding_4_folded_barrel          examples/templates_folding_4_folded_barrel.cpp)
-ADD_EXE(templates_folding_5_counter_fold           examples/templates_folding_5_counter_fold.cpp)
-ADD_EXE(templates_folding_6_elevated_fold          examples/templates_folding_6_elevated_fold.cpp)
-ADD_EXE(templates_folding_7_conical_fold           examples/templates_folding_7_conical_fold.cpp)
-ADD_EXE(templates_folding_8_two_hinged_frame       examples/templates_folding_8_two_hinged_frame.cpp)
-ADD_EXE(templates_folding_10_three_hinged_arch     examples/templates_folding_10_three_hinged_arch.cpp)
-ADD_EXE(templates_folding_12_square_fold           examples/templates_folding_12_square_fold.cpp)
-ADD_EXE(templates_folding_14_pyramid               examples/templates_folding_14_pyramid.cpp)
-ADD_EXE(templates_folding_15_truncated_pyramid     examples/templates_folding_15_truncated_pyramid.cpp)
-ADD_EXE(templates_folding_16_cross_fold            examples/templates_folding_16_cross_fold.cpp)
-ADD_EXE(templates_folding_19_fold_composition      examples/templates_folding_19_fold_composition.cpp)
-ADD_EXE(templates_folding_20_triangle_square       examples/templates_folding_20_triangle_square.cpp)
-ADD_EXE(templates_folding_34_a_frame               examples/templates_folding_34_a_frame.cpp)
-ADD_EXE(templates_folding_36_folded_truncated_pyramid examples/templates_folding_36_folded_truncated_pyramid.cpp)
-ADD_EXE(templates_cylindrical_folding_1_reflection                     examples/templates_cylindrical_folding_1_reflection.cpp)
-ADD_EXE(templates_cylindrical_folding_2_curved_folded_plate            examples/templates_cylindrical_folding_2_curved_folded_plate.cpp)
-ADD_EXE(templates_cylindrical_folding_3_mendrisio_pavilion             examples/templates_cylindrical_folding_3_mendrisio_pavilion.cpp)
-ADD_EXE(templates_cylindrical_folding_5_two_hinged_arch                examples/templates_cylindrical_folding_5_two_hinged_arch.cpp)
-ADD_EXE(templates_cylindrical_folding_7_a_frame                        examples/templates_cylindrical_folding_7_a_frame.cpp)
-ADD_EXE(templates_cylindrical_folding_8_groin_vault                    examples/templates_cylindrical_folding_8_groin_vault.cpp)
-ADD_EXE(templates_cylindrical_folding_9_pavilion_vault                 examples/templates_cylindrical_folding_9_pavilion_vault.cpp)
-ADD_EXE(templates_cylindrical_folding_12_octagon_vault                 examples/templates_cylindrical_folding_12_octagon_vault.cpp)
-ADD_EXE(templates_cylindrical_folding_13_curved_folded_beam            examples/templates_cylindrical_folding_13_curved_folded_beam.cpp)
-ADD_EXE(templates_cylindrical_folding_14_corner_fan                    examples/templates_cylindrical_folding_14_corner_fan.cpp)
-ADD_EXE(templates_cylindrical_folding_16_cylinder_carving              examples/templates_cylindrical_folding_16_cylinder_carving.cpp)
-ADD_EXE(templates_cylindrical_folding_17_cylinder_carving_rings        examples/templates_cylindrical_folding_17_cylinder_carving_rings.cpp)
-ADD_EXE(templates_developable_folding_1_curved_fold                    examples/templates_developable_folding_1_curved_fold.cpp)
-ADD_EXE(templates_developable_folding_2_curved_crease_unfolding        examples/templates_developable_folding_2_curved_crease_unfolding.cpp)
-ADD_EXE(templates_developable_folding_3_unfolding_sequence             examples/templates_developable_folding_3_unfolding_sequence.cpp)
-ADD_EXE(templates_developable_folding_4_crease_quadrants               examples/templates_developable_folding_4_crease_quadrants.cpp)
-ADD_EXE(templates_developable_folding_5_synclastic_unfolding           examples/templates_developable_folding_5_synclastic_unfolding.cpp)
-ADD_EXE(templates_developable_folding_6_cellular_tube_vault            examples/templates_developable_folding_6_cellular_tube_vault.cpp)
-ADD_EXE(templates_developable_folding_9_alternating_unfolding          examples/templates_developable_folding_9_alternating_unfolding.cpp)
-ADD_EXE(templates_developable_folding_11_corrugated_dome               examples/templates_developable_folding_11_corrugated_dome.cpp)
-ADD_EXE(templates_developable_folding_12_corrugated_funnel             examples/templates_developable_folding_12_corrugated_funnel.cpp)
-ADD_EXE(templates_developable_folding_13_space_curve_fold             examples/templates_developable_folding_13_space_curve_fold.cpp)
-ADD_EXE(templates_developable_folding_14_curved_miura                 examples/templates_developable_folding_14_curved_miura.cpp)
-ADD_EXE(templates_developable_folding_15_smooth_space_curve_fold      examples/templates_developable_folding_15_smooth_space_curve_fold.cpp)
-ADD_EXE(templates_cross_1_vda_mesh               examples/templates_cross_1_vda_mesh.cpp)
-ADD_EXE(templates_cross_2_assembly               examples/templates_cross_2_assembly.cpp)
-ADD_EXE(templates_cross_3_cardboard_shell        examples/templates_cross_3_cardboard_shell.cpp)
-ADD_EXE(templates_module_1_wall                  examples/templates_module_1_wall.cpp)
-ADD_EXE(templates_module_2_cassette_shell         examples/templates_module_2_cassette_shell.cpp)
-ADD_EXE(templates_module_3_cassette_house         examples/templates_module_3_cassette_house.cpp)
-ADD_EXE(templates_module_4_room_module            examples/templates_module_4_room_module.cpp)
-ADD_EXE(templates_module_5_module_block           examples/templates_module_5_module_block.cpp)
-ADD_EXE(templates_module_6_bank_pavilion          examples/templates_module_6_bank_pavilion.cpp)
-ADD_EXE(templates_module_7_module_types           examples/templates_module_7_module_types.cpp)
-ADD_EXE(templates_module_8_open_module            examples/templates_module_8_open_module.cpp)
-ADD_EXE(templates_module_9_stacked_modules        examples/templates_module_9_stacked_modules.cpp)
-ADD_EXE(templates_module_10_module_rack           examples/templates_module_10_module_rack.cpp)
-ADD_EXE(templates_module_11_module_frame          examples/templates_module_11_module_frame.cpp)
-ADD_EXE(templates_module_12_module_levels         examples/templates_module_12_module_levels.cpp)
-ADD_EXE(templates_module_13_module_corridor       examples/templates_module_13_module_corridor.cpp)
-ADD_EXE(templates_module_14_wet_room              examples/templates_module_14_wet_room.cpp)
-ADD_EXE(templates_timber_floor_1_structures          examples/templates_timber_floor_1_structures.cpp)
-ADD_EXE(templates_timber_floor_2_spans               examples/templates_timber_floor_2_spans.cpp)
-ADD_EXE(templates_timber_floor_3_joints              examples/templates_timber_floor_3_joints.cpp)
-ADD_EXE(templates_timber_floor_4_earth               examples/templates_timber_floor_4_earth.cpp)
-ADD_EXE(templates_grid_1_bay_framing       examples/templates_grid_1_bay_framing.cpp)
-ADD_EXE(templates_grid_2_footprints        examples/templates_grid_2_footprints.cpp)
-ADD_EXE(templates_grid_3_facades           examples/templates_grid_3_facades.cpp)
-ADD_EXE(templates_grid_4_developed_facade  examples/templates_grid_4_developed_facade.cpp)
-ADD_EXE(templates_grid_5_multistorey       examples/templates_grid_5_multistorey.cpp)
-ADD_EXE(templates_grid_6_beam_grids        examples/templates_grid_6_beam_grids.cpp)
-ADD_EXE(templates_grid_7_slabs             examples/templates_grid_7_slabs.cpp)
-ADD_EXE(templates_frame_1_portal_frames    examples/templates_frame_1_portal_frames.cpp)
-ADD_EXE(templates_frame_2_tiered_frames    examples/templates_frame_2_tiered_frames.cpp)
-ADD_EXE(templates_frame_3_vierendeel_frames examples/templates_frame_3_vierendeel_frames.cpp)
-ADD_EXE(templates_frame_4_box_frames       examples/templates_frame_4_box_frames.cpp)
-ADD_EXE(templates_truss_1_pratt               examples/templates_truss_1_pratt.cpp)
-ADD_EXE(templates_truss_5_carpentry_assembly examples/templates_truss_5_carpentry_assembly.cpp)
-ADD_EXE(templates_truss_2_library             examples/templates_truss_2_library.cpp)
-ADD_EXE(templates_truss_3_bow                 examples/templates_truss_3_bow.cpp)
-ADD_EXE(templates_truss_4_custom_wireframe          examples/templates_truss_4_custom_wireframe.cpp)
+
+# ═══════════════════════════════════════════════════════════════════════════
+# Templates
+# ═══════════════════════════════════════════════════════════════════════════
+# Every template is a repository of its own (github.com/petrasvestartas/template_<name>), a submodule under
+# templates/: `git clone --recursive`, or `git submodule update --init` in a checkout. wood builds each one that is
+# checked out with its examples and tests, each after the templates it builds on; their programs land in build/ beside
+# wood's. Code two templates share stays in wood (src/templates/*.h). A template also builds alone against wood (its README).
+set(WOOD_TEMPLATE_TARGETS ON)
+set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR})
+foreach(template IN ITEMS
+    chevron reciprocal plaited cross module folding_flat folding_cylindrical folding_developable vidy
+    floor frame grid truss vault tiling loft_panels translation_shells delorme)
+    if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/templates/${template}/CMakeLists.txt")
+        add_subdirectory(templates/${template})
+    else()
+        message(STATUS "wood: templates/${template} is not checked out (git submodule update --init)")
+    endif()
+endforeach()
 ADD_EXE(element_face_planar                    examples/elements/element_face_planar.cpp)
 ADD_EXE(element_face_planar_holes              examples/elements/element_face_planar_holes.cpp)
 ADD_EXE(element_face_planar_session            examples/elements/element_face_planar_session.cpp)
@@ -497,7 +342,6 @@ ADD_EXE(element_edge_curved              examples/elements/element_edge_curved.c
 ADD_EXE(element_edge_variable            examples/elements/element_edge_variable.cpp)
 ADD_EXE(element_edge_variable_cut_plane        examples/elements/element_edge_variable_cut_plane.cpp)
 ADD_EXE(element_edge_straight_column                   examples/elements/element_edge_straight_column.cpp)
-ADD_EXE(element_edge_straight_column_session           examples/elements/element_edge_straight_column_session.cpp)
 ADD_EXE(element_edge_straight_session    examples/elements/element_edge_straight_session.cpp)
 ADD_EXE(element_edge_straight_holes      examples/elements/element_edge_straight_holes.cpp)
 ADD_EXE(element_edge_straight_cut_plane  examples/elements/element_edge_straight_cut_plane.cpp)
@@ -605,50 +449,11 @@ ADD_EXE(element_joint_beam_skewed_pins       examples/elements/element_joint_bea
 ADD_EXE(element_joint_beam_headed_pins       examples/elements/element_joint_beam_headed_pins.cpp)
 ADD_EXE(element_joint_pin                          examples/elements/element_joint_pin.cpp)
 ADD_EXE(element_edge_straight_sections                      examples/elements/element_edge_straight_sections.cpp)
-ADD_EXE(templates_floor_1_floorguide     examples/templates_floor_1_floorguide.cpp)
-ADD_EXE(templates_loft_panels_1_datasets examples/templates_loft_panels_1_datasets.cpp)
-ADD_EXE(templates_floor_2_column_model   examples/templates_floor_2_column_model.cpp)
-ADD_EXE(templates_floor_3_contacts       examples/templates_floor_3_contacts.cpp)
-ADD_EXE(templates_floor_7_contacts_cantilevers examples/templates_floor_7_contacts_cantilevers.cpp)
-ADD_EXE(templates_floor_8_rectangle      examples/templates_floor_8_rectangle.cpp)
-ADD_EXE(templates_floor_9_orientation    examples/templates_floor_9_orientation.cpp)
-
-
-ADD_EXE(templates_vault_1_arch           examples/templates_vault_1_arch.cpp)
-ADD_EXE(templates_vault_2_barrel         examples/templates_vault_2_barrel.cpp)
-ADD_EXE(templates_vault_4_dome           examples/templates_vault_4_dome.cpp)
-ADD_EXE(templates_vault_5_wall           examples/templates_vault_5_wall.cpp)
-ADD_EXE(templates_vault_6_cross_vault    examples/templates_vault_6_cross_vault.cpp)
-ADD_EXE(templates_vault_7_cloister_vault examples/templates_vault_7_cloister_vault.cpp)
-ADD_EXE(templates_vault_9_gothic_ribbed_vault examples/templates_vault_9_gothic_ribbed_vault.cpp)
-ADD_EXE(templates_vault_10_surface_subdivisions examples/templates_vault_10_surface_subdivisions.cpp)
-ADD_EXE(templates_vault_11_shifted_facets examples/templates_vault_11_shifted_facets.cpp)
-ADD_EXE(templates_vault_13_calgary_dual_shell examples/templates_vault_13_calgary_dual_shell.cpp)
-
-ADD_EXE(templates_tiling_1_oculus_vault  examples/templates_tiling_1_oculus_vault.cpp)
-
-ADD_EXE(templates_plaited_1_flat_floor   examples/templates_plaited_1_flat_floor.cpp)
-ADD_EXE(templates_plaited_2_arch         examples/templates_plaited_2_arch.cpp)
-ADD_EXE(templates_plaited_3_dome         examples/templates_plaited_3_dome.cpp)
-ADD_EXE(templates_plaited_4_hotwire_blocks examples/templates_plaited_4_hotwire_blocks.cpp)
-ADD_EXE(templates_plaited_5_reciprocal_arch examples/templates_plaited_5_reciprocal_arch.cpp)
-
-ADD_EXE(templates_vidy_1_main_mesh       examples/templates_vidy_1_main_mesh.cpp)
-ADD_EXE(templates_vidy_2_offset_mesh     examples/templates_vidy_2_offset_mesh.cpp)
-ADD_EXE(templates_vidy_3_panels          examples/templates_vidy_3_panels.cpp)
-ADD_EXE(templates_vidy_4_section_joints  examples/templates_vidy_4_section_joints.cpp)
-ADD_EXE(templates_vidy_5_parametric      examples/templates_vidy_5_parametric.cpp)
-ADD_EXE(templates_vidy_6_origami_shapes  examples/templates_vidy_6_origami_shapes.cpp)
-
-ADD_EXE(templates_delorme_1_arch_detail  examples/templates_delorme_1_arch_detail.cpp)
-ADD_EXE(templates_delorme_2_barrel_vault examples/templates_delorme_2_barrel_vault.cpp)
-ADD_EXE(templates_delorme_3_dome         examples/templates_delorme_3_dome.cpp)
-ADD_EXE(templates_delorme_4_crossed_vault examples/templates_delorme_4_crossed_vault.cpp)
 
 # Documentation: `cmake --build build --target docs` writes build/docs/html from the headers'
 # docstrings, src/docs.md as the main page (its Mermaid fences rendered by the footer) and
 # docs/examples.md, docs/elements.md with a page per element under docs/elements, docs/templates.md and a page per
-# template family under docs/templates (their pictures under docs/images, the floor's beside its page in docs/templates/floor); Doxygen only.
+# template family under docs/templates (their code and examples from the submodules under templates/) (their pictures under docs/images, the floor's beside its page in docs/templates/floor); Doxygen only.
 find_package(Doxygen QUIET)
 if(DOXYGEN_FOUND)
     set(DOXYGEN_PROJECT_NAME "Wood")
@@ -711,6 +516,8 @@ if(DOXYGEN_FOUND)
     set(DOXYGEN_WARN_IF_UNDOCUMENTED NO)
     set(DOXYGEN_QUIET YES)
     set(DOXYGEN_HAVE_DOT NO)
+    # the templates' classes, from every checked-out submodule's src/
+    file(GLOB WOOD_TEMPLATE_SOURCES LIST_DIRECTORIES true ${CMAKE_CURRENT_SOURCE_DIR}/templates/*/src)
     doxygen_add_docs(docs
         ${CMAKE_CURRENT_SOURCE_DIR}/src/docs.md
         ${CMAKE_CURRENT_SOURCE_DIR}/docs/wood_kernel.md
@@ -722,10 +529,11 @@ if(DOXYGEN_FOUND)
         ${CMAKE_CURRENT_SOURCE_DIR}/docs/examples.md
         ${CMAKE_CURRENT_SOURCE_DIR}/src/joinery_solver
         ${CMAKE_CURRENT_SOURCE_DIR}/src/templates
+        ${WOOD_TEMPLATE_SOURCES}
         COMMENT "Doxygen: build/docs/html"
     )
     add_custom_target(wood_doc_examples
-        COMMAND ${CMAKE_COMMAND} -DWOOD_EXAMPLES_DIR=${CMAKE_CURRENT_SOURCE_DIR}/examples
+        COMMAND ${CMAKE_COMMAND} -DWOOD_SOURCE_DIR=${CMAKE_CURRENT_SOURCE_DIR}
                 -DWOOD_DOC_EXAMPLES_OUT=${WOOD_DOC_EXAMPLES_OUT}
                 -P ${CMAKE_CURRENT_SOURCE_DIR}/docs/doxygen/strip_example_footers.cmake
         COMMENT "Docs: examples without their build footers"

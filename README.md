@@ -7,7 +7,7 @@ Wood is a timber joinery solver: the members are given, it finds where they touc
 ## Build and run
 
 ```bash
-git clone https://github.com/petrasvestartas/wood.git
+git clone --recursive https://github.com/petrasvestartas/wood.git
 cd wood
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build --target two_plates --parallel 6
@@ -15,6 +15,10 @@ cmake --build build --target two_plates --parallel 6
 ```
 
 On Windows with Visual Studio the program is `build\Release\two_plates.exe`. It writes `data/output/pb/live.pb`, which `session_viewer` opens.
+
+The templates are repositories of their own (`template_<name>`), checked out as submodules under `templates/`; in an
+existing checkout `git submodule update --init` fetches them. wood builds them with everything else, and each one also
+builds and tests alone against wood (its README).
 
 ## Documentation
 

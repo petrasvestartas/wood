@@ -19,7 +19,7 @@ CLASSES = {
 }
 KINDS = {"roof": "Roof trusses", "bridge": "Framed bridges"}
 
-data = json.loads((WOOD / "data/templates/truss_bow_1873.json").read_text())["trusses"]
+data = json.loads((WOOD / "templates/truss/data/templates/truss_bow_1873.json").read_text())["trusses"]
 lines = [
     f"The {len(data)} roof trusses and framed bridges of R. H. Bow, *Economics of Construction in relation to Framed "
     "Structures* (1873), redrawn from his tables, each a graph in `data/templates/truss_bow_1873.json` built by "
@@ -43,9 +43,9 @@ for kind in ("roof", "bridge"):
         lines += ["</div>", ""]
 
 # the library: every design struct of the header, its parameters but the two half sections with their defaults
-header = (WOOD / "src/templates/truss/truss_guide.h").read_text()
+header = (WOOD / "templates/truss/src/templates/truss/truss_guide.h").read_text()
 designs = header[header.index("// Designs"):header.index("struct Bow {")]
-built = set(re.findall(r"wood_truss::(\w+)\{", (WOOD / "examples/templates_truss_2_library.cpp").read_text()))
+built = set(re.findall(r"wood_truss::(\w+)\{", (WOOD / "templates/truss/examples/templates_truss_2_library.cpp").read_text()))
 structs = [s for s in re.findall(r"/// (.*)\nstruct (\w+) \{\n((?:    .*\n)+?)\};", designs) if s[1] in built]
 library = [
     f"The {len(structs)} designs with their defaults; every design also takes `.chord_radius = 80` and `.web_radius = 60`.",

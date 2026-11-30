@@ -334,7 +334,7 @@ if [ "$FAMILY" = all ] || [ "$FAMILY" = truss ]; then
     done
 fi
 
-# Bow's 325 trusses (data/templates/truss_bow_1873.json), one webp each
+# Bow's 325 trusses (templates/truss/data/templates/truss_bow_1873.json), one webp each
 if [ "$FAMILY" = all ] || [ "$FAMILY" = bow ]; then
     rm -f data/output/pb/truss_bow_*.pb
     "$(example_exe templates_truss_3_bow)" > /dev/null

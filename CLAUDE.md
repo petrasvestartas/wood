@@ -79,9 +79,30 @@ Generated protobuf files follow the generator's format and are never edited by h
   an element's own parts nested under it, its attributes (base plane) in its `attributes` group. Read elements back
   by name (`get_element_by_name`, `get_elements_numbered`) rather than keeping lists beside the session.
 
+## Template repositories
+
+- wood is the joinery and elements library. Every template is a repository of its own,
+  `github.com/petrasvestartas/template_<name>`, a submodule under `templates/<name>` (`git clone --recursive`, or
+  `git submodule update --init` in a checkout). Its code, examples, tests and data live there; its docs page and pictures
+  stay in wood (`docs/templates/`), which `\include`s the examples from the submodule.
+- A template repository keeps wood's paths: `src/templates/<family>/`, `examples/templates_<family>_<n>_<name>.cpp`,
+  `tests/`, `data/templates/` (read through `config::template_data_dir(__FILE__)`), so an include is the same in both builds.
+- wood builds every checked-out template with its examples and tests (the templates block of `CMakeLists.txt`, each after
+  the templates it builds on); a template also builds alone, against `WOOD_LOCAL`, `../wood` or wood main, and its CI
+  runs on Linux, macOS and Windows.
+- Code two templates share lives in wood under `src/templates/` (`template_chamfer`, `development`, `fold_unfolding`,
+  `cavity_border`, `module_contact`, `vidy_joint_kernel`), never copied into a template. A template that needs another
+  says so in its CMakeLists (plaited on reciprocal on chevron, module on cross, vidy on folding_flat). The checks every
+  template's assembly test runs are `tests/template_checks.h`.
+- A change to a template is committed and pushed in its own repository, to its main, and watched on its CI; then wood's
+  pointer follows (`git add templates/<name>`) with the docs that show it.
+- `bash tools/template_ci.sh` prints the last CI run of wood and of every template on main (`--failed`: only the failing
+  ones, with their jobs; `<branch>`: that branch).
+
 ## Templates: the floor pattern
 
-`src/templates/floor` is the reference; every template that builds a model follows it.
+`templates/floor` (the template_floor repository, its code under `src/templates/floor`) is the reference; every template
+that builds a model follows it.
 
 - A template is a `WoodSession` subclass built from a guide (`class Floor : public WoodSession`). The guide holds the
   geometry (planes, loops, sizes); the template only turns it into elements and joints. Its fields are the guide and
@@ -245,5 +266,6 @@ https://petrasvestartas.github.io/laika/
 
 ## Before push to github
 
+- A template change goes to its own repository first; wood's `templates/<name>` pointer follows.
 - Run each examples locally, if it is not working fix it and the push it.
 - After push monitor if ci works.
