@@ -2,9 +2,13 @@
 
 [TOC]
 
-Parametric ribbed timber vaults, stereotomic masonry vaults, subdivided NURBS / sewn-BRep NGon block shells, and boundary-inclusive trivalent dual shells in `src/templates/vault/`: every template is a session built from its guide in `vault_guide.h` (`Arch(ArchGuide)`, `Barrel(BarrelGuide)`, `Dome(DomeGuide)`, `Wall(WallGuide)`, `CrossVault(CrossVaultGuide)`, `CloisterVault(CloisterVaultGuide)`, `GothicRibbedVault(GothicRibbedVaultGuide)`, `SurfaceVault(SurfaceVaultGuide)`, `CalgaryVault(CalgaryVaultGuide)`), the defaults being the examples' settings. `SurfaceDivision` subdivides single NURBS patches or multi-patch sewn BRep shells across shared seams (`quads`, `diamonds`, `hexagons`, `dual_hexagons`, `bricks`, `chebyshev`, `geodesic_bricks`), `ngon_solids` extrudes planar-sided blocks (`planarized`) with planar projected caps (`flatten_caps`) and optional tangential or alternating-bevel shifts, and `calgary_vault` builds variable-thickness chamfered and bevelled trivalent dual shells.
+Parametric ribbed timber vaults, stereotomic masonry vaults, subdivided NURBS / sewn-BRep NGon block shells, and boundary-inclusive trivalent dual shells in `src/templates/vault/`: every template is a session built from its guide in `vault_guide.h` (`Arch(ArchGuide)`, `Barrel(BarrelGuide)`, `Dome(DomeGuide)`, `Wall(WallGuide)`, `CrossVault(CrossVaultGuide)`, `CloisterVault(CloisterVaultGuide)`, `GothicRibbedVault(GothicRibbedVaultGuide)`, `SurfaceVault(SurfaceVaultGuide)`, `CalgaryVault(CalgaryVaultGuide)`, `VaultSurfaces(VaultSurfacesGuide)`), the defaults being the examples' settings. `SurfaceDivision` subdivides single NURBS patches or multi-patch sewn BRep shells across shared seams (`quads`, `diamonds`, `hexagons`, `dual_hexagons`, `bricks`, `chebyshev`, `geodesic_bricks`), `ngon_solids` extrudes planar-sided blocks (`planarized`) with planar projected caps (`flatten_caps`) and optional tangential or alternating-bevel shifts, and `calgary_vault` builds variable-thickness chamfered and bevelled trivalent dual shells.
 
 <div class="wood-card-grid cols-4">
+  <a class="wood-card" href="#vault_surfaces">
+    <img src="templates_vault_14_vault_surfaces_groin.webp" alt="Vault Surfaces">
+    <span class="wood-card-title">Vault Surfaces</span>
+  </a>
   <a class="wood-card" href="#vault_quadripartite">
     <img src="templates_vault_9_gothic_ribbed_vault_quadripartite.webp" alt="Quadripartite Vault">
     <span class="wood-card-title">Quadripartite Vault</span>
@@ -106,6 +110,41 @@ Parametric ribbed timber vaults, stereotomic masonry vaults, subdivided NURBS / 
     <span class="wood-card-title">Assembly Sequence</span>
   </a>
 </div>
+
+---
+
+## Vault Surfaces {#vault_surfaces}
+
+Six vaults over the same 6 x 6 m bay as their plain surfaces, every arc an exact rational quadratic NURBS: the barrel a semicircle swept from wall to wall, the groin vault two semicircular barrels crossing with each web ruled from its wall to the diagonal groins, the cross vault the same with equilateral pointed arcs, the cloister vault four webs rising from the walls to meet on the diagonals, the dome four revolved quarters of a hemisphere, and the fan vault four conoids revolved about the corners around a flat spandrel.
+
+<div class="wood-card-grid cols-3">
+  <a class="wood-card" href="#vault_surfaces">
+    <img src="templates_vault_14_vault_surfaces_barrel.webp" alt="Barrel Vault: a semicircle swept from wall to wall">
+    <span class="wood-card-title">Barrel Vault</span>
+  </a>
+  <a class="wood-card" href="#vault_surfaces">
+    <img src="templates_vault_14_vault_surfaces_groin.webp" alt="Groin Vault: two semicircular barrels crossing">
+    <span class="wood-card-title">Groin Vault</span>
+  </a>
+  <a class="wood-card" href="#vault_surfaces">
+    <img src="templates_vault_14_vault_surfaces_cross.webp" alt="Cross Vault: two pointed barrels crossing">
+    <span class="wood-card-title">Cross Vault</span>
+  </a>
+  <a class="wood-card" href="#vault_surfaces">
+    <img src="templates_vault_14_vault_surfaces_cloister.webp" alt="Cloister Vault: four webs rising from the walls">
+    <span class="wood-card-title">Cloister Vault</span>
+  </a>
+  <a class="wood-card" href="#vault_surfaces">
+    <img src="templates_vault_14_vault_surfaces_dome.webp" alt="Dome: a hemisphere on the inscribed circle">
+    <span class="wood-card-title">Dome</span>
+  </a>
+  <a class="wood-card" href="#vault_surfaces">
+    <img src="templates_vault_14_vault_surfaces_fan.webp" alt="Fan Vault: four conoids around a flat spandrel">
+    <span class="wood-card-title">Fan Vault</span>
+  </a>
+</div>
+
+\include{lineno} templates_vault_14_vault_surfaces.cpp
 
 ---
 

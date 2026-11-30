@@ -258,6 +258,7 @@ if [ "$FAMILY" = all ] || [ "$FAMILY" = vault ]; then
     "${RENDER[@]}" --scene "$VAULT11_SCENE" --view bottom --name bevelled_hex_dome_bottom templates_vault_11_shifted_facets bevelled_hex_dome
     "${RENDER[@]}" --scene "$VAULT11_SCENE" --view bottom --name shifted_groin_bottom templates_vault_11_shifted_facets shifted_groin
     "${RENDER[@]}" --scene "$VAULT11_SCENE" --view bottom --name shifted_chebyshev_bottom templates_vault_11_shifted_facets shifted_chebyshev
+    "${RENDER[@]}" templates_vault_14_vault_surfaces barrel groin cross cloister dome fan
     VAULT13_SCENE="$(mktemp -d)/vault13.pb"
     "${RENDER[@]}" --scene "$VAULT13_SCENE" templates_vault_13_calgary_dual_shell calgary_blocks calgary_chamfered calgary_bevelled
     "${RENDER[@]}" --scene "$VAULT13_SCENE" --view bottom --name calgary_blocks_bottom templates_vault_13_calgary_dual_shell calgary_blocks
