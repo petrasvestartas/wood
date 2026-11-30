@@ -1,4 +1,4 @@
-#include "src/templates/vidy/vidy_joint_kernel.h"
+#include "src/templates/vidy_joint_kernel.h"
 
 namespace wood_vidy {
 

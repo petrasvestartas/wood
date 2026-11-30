@@ -1,6 +1,6 @@
 #pragma once
 #include "src/templates/module/framed_panel.h"
-#include "src/templates/module/module_contact.h"
+#include "src/templates/module_contact.h"
 
 using namespace laika_cpp;
 using namespace wood_session;

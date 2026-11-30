@@ -1,5 +1,5 @@
 #include "src/templates/timber_floor/earth_floor.h"
-#include "src/templates/module/module_contact.h"
+#include "src/templates/module_contact.h"
 #include "wood_profile.h"
 
 namespace wood_timber_floor {

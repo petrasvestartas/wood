@@ -169,6 +169,10 @@ Settings load_yaml(const std::string& dataset_name);
 /// The dataset folder, DATA_SET_INPUT_FOLDER; absolute, so the working directory does not matter.
 std::filesystem::path session_data_dir();
 
+/// The data/templates folder of the template repository a source file sits in: `<repository>/src/templates/<name>/<file>`
+/// gives `<repository>/data/templates`, whether the template is built inside wood or on its own. Called with `__FILE__`.
+std::filesystem::path template_data_dir(const std::filesystem::path& source_file);
+
 /// Absolute path to data/output/, created on first call.
 std::filesystem::path output_dir();
 

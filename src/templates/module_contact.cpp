@@ -1,4 +1,4 @@
-#include "src/templates/module/module_contact.h"
+#include "src/templates/module_contact.h"
 
 namespace wood_module {
 

@@ -1,7 +1,7 @@
 #include "pch.h"
 #include "src/templates/cavity_border.h"
 #include "src/templates/vidy/vidy.h"
-#include "src/templates/vidy/vidy_joint_kernel.h"
+#include "src/templates/vidy_joint_kernel.h"
 #include "wood_element_geometry.h"
 
 using namespace laika_cpp;

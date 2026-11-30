@@ -10,7 +10,7 @@ WORK=$(mktemp -d)
 OUT=docs/images/joint_library
 BG="rgb(248,248,248)"
 mkdir -p "$WORK/tiles" "$WORK/sweep" "$OUT"
-cmake --build build --target joint_tiles --parallel 6 > /dev/null
+cmake --build build --target joint_tiles chevron_joint_tiles --parallel 6 > /dev/null
 
 # every design the oracle builds, each scene shot as it is
 ./build/joint_tiles "$WORK/tiles"
@@ -31,8 +31,9 @@ cmake --build build --target joint_tiles --parallel 6 > /dev/null
     for f in op op@120 op@150; do for d in 4 8 12; do echo "$f/side_side_outplane_fingers/$d/0.5"; done; done
     for f in ts ts@skew75 ts@lean80; do for d in 8 16 24; do echo "$f/top_side_tenons/$d/0.5"; done; done
     for f in ip ip@trapezoid ip@short; do for d in 4 8 12; do echo "$f/side_side_inplane_dovetails/$d/0.5"; done; done
-    for s in 0.5 0.64 0.9; do for d in 4 8 12; do echo "tpl/chevron/side_side_outplane_fingers/$d/$s"; done; done
 )
+# the fingers on a pair of the Chevron template (templates/chevron)
+./build/chevron_joint_tiles "$WORK/sweep" $(for s in 0.5 0.64 0.9; do for d in 4 8 12; do echo "tpl/chevron/side_side_outplane_fingers/$d/$s"; done; done)
 rm -f "$OUT"/*.png
 for pb in "$WORK"/tiles/*.pb; do
     png="$OUT/$(basename "$pb" .pb).png"

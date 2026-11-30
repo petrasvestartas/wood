@@ -868,7 +868,7 @@ void remesh_preserve_boundary(
 Mesh CalgaryVaultGuide::calgary_shell() {
 
     const std::filesystem::path path =
-        config::session_data_dir() / "templates" / "calgary_shell_mesh.json";
+        config::template_data_dir(__FILE__) / "calgary_shell_mesh.json";
     if (std::filesystem::exists(path)) {
         return Mesh::file_json_load(path.string());
     }

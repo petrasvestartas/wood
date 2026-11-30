@@ -106,7 +106,7 @@ for (const std::pair<double, size_t>& entry : doors) {
 }
 ```
 
-3. Contacts (`contacts_frame`, `contacts_sheathing`): `add_module_contacts` (`module/module_contact.h`) detects all `26` frame-to-frame and `32` sheet-to-frame `InteractionContactFace` regions (`<target>_on_<source>` or `<target>_beside_<source>`):
+3. Contacts (`contacts_frame`, `contacts_sheathing`): `add_module_contacts` (`src/templates/module_contact.h` in wood) detects all `26` frame-to-frame and `32` sheet-to-frame `InteractionContactFace` regions (`<target>_on_<source>` or `<target>_beside_<source>`):
 
 ```cpp
 const bool beside = std::max(end_i, end_j) < 0.9;

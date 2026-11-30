@@ -220,7 +220,7 @@ std::vector<PanelSeam> LoftPanelsGuide::compute_seams() const {
 
 LoftPanelsGuide LoftPanelsGuide::from_dataset(const std::string& name) {
 
-    const std::filesystem::path path = config::session_data_dir() / "templates" / "loft_panels" / (name + ".json");
+    const std::filesystem::path path = config::template_data_dir(__FILE__) / "loft_panels" / (name + ".json");
     const nlohmann::json data = nlohmann::json::parse(std::ifstream(path));
     std::array<std::vector<Polyline>, 2> sides;
     for (int side = 0; side < 2; side++)

@@ -132,7 +132,7 @@ static double narrowness(const std::vector<Flat>& polygon) {
 TilingGuide TilingGuide::oculus_vault() {
 
     TilingGuide guide;
-    const std::filesystem::path folder = config::session_data_dir() / "templates";
+    const std::filesystem::path folder = config::template_data_dir(__FILE__);
     const nlohmann::json tiling = nlohmann::json::parse(std::ifstream(folder / "tiling_vault_du.json"));
     for (const nlohmann::json& point : tiling["vertices"])
         guide.quad_points.push_back(Point(point[0].get<double>(), point[1].get<double>(), point[2].get<double>()));
