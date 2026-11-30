@@ -4,7 +4,7 @@
 
 Thin tiles laid flat on a vault, in `src/templates/tiling/`: a sail vault, `SailVault(SailGuide)`, the dome over a square room
 filled in rings from its edge arches after the thin tile vaults of IW Lab; and a Guastavino barrel, `GuastavinoVault(GuastavinoGuide)`,
-a shallow tile barrel on four brick piers with tie rods, the way one is built on a bench.
+a shallow tile barrel. Both are their tiles alone, standing on the ground.
 
 <div class="wood-card-grid cols-4">
   <a class="wood-card" href="#tiling_sail">
@@ -76,7 +76,7 @@ The example: a dome of radius 3343 mm, 9 rings with the lips, 36 lip tiles; 112 
 ## Guastavino Barrel {#tiling_guastavino}
 
 A tile barrel as it is built without centering: a circular barrel 900 mm between the springings with a 300 mm rise and 860 mm
-deep, of thin tiles 280 x 140 x 15 mm laid flat in one layer with 10 mm joints. Every course is one tile wide and parallel to the
+deep, of thin tiles 280 x 140 x 15 mm laid flat in one layer with 10 mm joints, springing from the ground. Every course is one tile wide and parallel to the
 springing, laid from both springings at once toward the crown and closed there by a key cut to what is left; along the barrel the
 courses are in running bond, three whole tiles beside two whole tiles and two halves.
 
@@ -85,15 +85,11 @@ courses are in running bond, three whole tiles beside two whole tiles and two ha
   <img src="templates_tiling_2_guastavino_vault_front.webp" alt="Guastavino barrel from the front">
 </div>
 
-### Piers, Skewbacks and Tie Rods {#tiling_guastavino_supports}
+### Intrados {#tiling_guastavino_intrados}
 
-Four piers of 240 x 115 x 65 mm bricks, two a course and turned every course, carry the barrel at its corners. On each pier a brick
-is cut to the springing, its face toward the barrel square to the arch, so the courses bear on it. Two tie rods of 12 mm run across
-the span through the top course of the piers, each held by an anchor plate on both outer faces: they take the barrel's thrust. A
-rod is a `JointPinElement` that bores the bricks and plates it passes (`add_interaction` with its drill). The intrados, drawn here,
-is the surface the tiles are laid on.
+The circle through both springings and the crown, the surface the tiles are laid on, each flat and tangent to it at its middle.
 
-![](templates/templates_tiling_2_guastavino_vault_supports.webp)
+![](templates/templates_tiling_2_guastavino_vault_intrados.webp)
 
 ### Plan {#tiling_guastavino_plan}
 
@@ -106,11 +102,8 @@ is the surface the tiles are laid on.
 | `joint`, `bed` | 10 mm, 10 mm | Between two tiles of a layer, and between two layers. |
 | `layers` | 1 | More layers are laid the other way, from a course on the crown to cut courses at the springings, so each breaks the joints of the one under it. |
 | `min_cut` | 20 mm | A cut course narrower than this is left to the mortar. |
-| `brick_length` x `brick_width` x `brick_height` | 240 x 115 x 65 mm | The piers' bricks. |
-| `pier_courses`, `skewback_height` | 4, 25 mm | The piers' courses, and the skewback's inner face up to the springing. |
-| `rod_diameter`, `plate_size` x `plate_thickness` | 12 mm, 100 x 10 mm | The tie rods and their anchor plates. |
 
-The example: 8 courses, 16 whole tiles, 4 half tiles and 7 cut tiles; 32 bricks.
+The example: 8 courses, 16 whole tiles, 4 half tiles and 7 cut tiles.
 
 \include{lineno} templates_tiling_2_guastavino_vault.cpp
 
