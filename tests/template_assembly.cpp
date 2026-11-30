@@ -344,19 +344,19 @@ int main() {
     check(!geodesic_dome.get_contacts().empty(), "geodesic dome: coplanar bed and head joint contacts");
     check_template(geodesic_dome, geodesic_dome.elements().size());
 
-    // The oculus vault tiled in patches: identical tiles, cut only along seams, edges and where a cell does not fit
+    // The oculus vault tiled after Du, Van Mele and Block: rigid standard tiles, cut only on the open edge and at seams, even joints
     const wood_tiling::TilingVault tiled_vault(wood_tiling::TilingGuide::oculus_vault(), "tiling_vault_test");
     const wood_tiling::TilingMetrics& tiling = tiled_vault.metrics();
     check(
-        tiling.standard_tiles > 2 * tiling.fitted_tiles && tiling.worst_misfit <= 5.0,
+        tiling.tiles > 400 && tiling.median_joint > 8.0 && tiling.median_joint < 12.0 && tiling.joint_95 < 2.0 * tiled_vault.guide.joint,
         fmt::format(
-            "tiling vault: {} standard tiles of {} in the field and {} in the band, {} cut, {} fitted, every standard corner within {:.1f} mm of its cell, half a joint allowed",
-            tiling.standard_tiles,
-            tiling.field_tiles,
-            tiling.band_tiles,
-            tiling.cut_tiles,
-            tiling.fitted_tiles,
-            tiling.worst_misfit
+            "tiling vault: {} standard tiles, {} half tiles, {} edge and {} seam cuts, joints {:.1f} mm median, 95 % under {:.1f} mm",
+            tiling.tiles,
+            tiling.half_tiles,
+            tiling.edge_cuts,
+            tiling.seam_cuts,
+            tiling.median_joint,
+            tiling.joint_95
         )
     );
 

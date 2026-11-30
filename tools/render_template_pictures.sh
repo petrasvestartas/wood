@@ -248,12 +248,14 @@ fi
 
 if [ "$FAMILY" = all ] || [ "$FAMILY" = tiling ]; then
     TILING1_SCENE="$(mktemp -d)/tiling1.pb"
-    "${RENDER[@]}" --scene "$TILING1_SCENE" templates_tiling_1_oculus_vault all surface band
-    "${RENDER[@]}" --scene "$TILING1_SCENE" --name patches templates_tiling_1_oculus_vault patch_0+patch_1+patch_2+patch_3+patch_4+patch_5+patch_6+patch_7
-    "${RENDER[@]}" --scene "$TILING1_SCENE" --view top --name plan templates_tiling_1_oculus_vault all
-    "${RENDER[@]}" --scene "$TILING1_SCENE" --size 7200x4800 --crop 0.3,0.12,0.54,0.42 --name closeup templates_tiling_1_oculus_vault all
-    "${RENDER[@]}" --scene "$TILING1_SCENE" --size 7200x4800 --view top --crop 0.56,0.48,0.77,0.69 --name drop_down templates_tiling_1_oculus_vault all
-    "${RENDER[@]}" --scene "$TILING1_SCENE" --size 7200x4800 --view top --crop 0,0.79,0.21,1 --name corner templates_tiling_1_oculus_vault all
+    "${RENDER[@]}" --scene "$TILING1_SCENE" templates_tiling_1_oculus_vault surface quadrangulation
+    "${RENDER[@]}" --scene "$TILING1_SCENE" --view top --name matching templates_tiling_1_oculus_vault quadrangulation+matching
+    "${RENDER[@]}" --scene "$TILING1_SCENE" --name placed templates_tiling_1_oculus_vault surface+placed
+    "${RENDER[@]}" --scene "$TILING1_SCENE" --name all templates_tiling_1_oculus_vault surface+tiles
+    "${RENDER[@]}" --scene "$TILING1_SCENE" --view top --name plan templates_tiling_1_oculus_vault surface+tiles
+    "${RENDER[@]}" --scene "$TILING1_SCENE" --size 7200x4800 --crop 0.3,0.25,0.6,0.55 --name closeup templates_tiling_1_oculus_vault surface+tiles
+    "${RENDER[@]}" --scene "$TILING1_SCENE" --size 7200x4800 --crop 0.55,0.42,0.85,0.72 --name drop_down templates_tiling_1_oculus_vault surface+tiles
+    "${RENDER[@]}" --scene "$TILING1_SCENE" --size 7200x4800 --crop 0.28,0.62,0.52,0.92 --name corner templates_tiling_1_oculus_vault surface+tiles
 fi
 
 if [ "$FAMILY" = all ] || [ "$FAMILY" = plaited ]; then

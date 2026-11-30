@@ -6,29 +6,26 @@ using namespace wood_session;
 
 namespace wood_tiling {
 
-/// The inputs of a tiled vault: the thrust network found with compas_tna (tools/tna), a quad pattern of rings around the oculus and
-/// radials out to the open edge, the surface subdivided from it, and the one standard tile every course and patch is laid with.
+/// The inputs of a tiled vault after Du, Van Mele and Block (IASS 2023): the vault form found with compas_tna (tools/tna), its
+/// quad mesh of near-square faces of half a tile and a joint, and the faces matched in pairs, one pair per tile, in herringbone
+/// (steps 1 and 2, tools/tiling/du_tiling.py), and the one standard tile.
 struct TilingGuide {
-    std::vector<Point> network; // The thrust network's nodes, ring by ring from the oculus (ring 0) out to the edge: node j * radials + i.
-    int radials = 48; // Nodes around a ring.
-    int rings = 10; // Rings of quads between the oculus and the edge.
-    int per_side = 12; // Radials between two corner supports; the corners are radials 0, per_side, 2 per_side, 3 per_side of the last ring.
-    int drop_down = 12; // The radial of the oculus node standing on the ground.
-    Mesh surface; // The vault's surface, the network subdivided, the tiles are laid on.
+    Mesh surface; // The vault, without thickness, the tiles are laid on.
+    std::vector<Point> quad_points; // Step 1, quadrangulation: the corners of the quad mesh, on the vault.
+    std::vector<std::array<size_t, 4>> quad_faces; // The quads, counter-clockwise seen from above the vault.
+    std::vector<std::array<size_t, 2>> pairs; // Step 2, matching: two neighbouring quads per tile.
 
-    double tile_length = 280.0; // mm, every standard tile.
+    double tile_length = 280.0; // mm, every tile.
     double tile_width = 140.0; // mm.
     double thickness = 15.0; // mm.
     double joint = 10.0; // mm between two tiles.
-    int band_courses = 3; // Running-bond courses around the oculus.
-    int patches_per_side = 2; // Herringbone patches between two corner radials, side by side: smaller ones flatten with less stretch, larger ones keep more tiles whole.
-    double herringbone_degrees = 45.0; // The herringbone of the field patches turned from their inner edge.
-    double min_cut_width = 10.0; // mm, a piece cut off narrower than this, a joint, is left out; the herringbone is shifted to keep pieces under twice it few.
-    double fit_tolerance = 5.0; // mm a standard tile's corner may land from its cell's corner, half a joint so no two tiles touch; beyond, the tile is cut to its cell.
-    int sampling = 8; // Points per network edge along the oculus, the band's curves and the patches' rows.
+    int relaxation = 3000; // Steps the tiles slide and turn on the vault toward a joint to every neighbour.
+    double max_turn_degrees = 10.0; // The most a tile turns from its matched pair, so the pattern keeps its lines.
+    double min_piece_width = 20.0; // mm, a cut piece narrower than this is left out.
 
-    /// The oculus vault of data/templates, tiling_vault_thrust_network.json and tiling_vault_surface.json, scaled to span mm square.
-    static TilingGuide oculus_vault(double span = 6000.0);
+    /// The oculus vault of data/templates: tiling_vault_surface.json scaled to the span of tiling_vault_du.json, with its quads
+    /// and pairs.
+    static TilingGuide oculus_vault();
 };
 
 } // namespace wood_tiling
