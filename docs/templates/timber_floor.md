@@ -1,4 +1,4 @@
-# Timber Floors {#templates_timber_floor}
+# Flat Floors {#templates_timber_floor}
 
 [TOC]
 
