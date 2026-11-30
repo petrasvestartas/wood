@@ -20,24 +20,17 @@ void LoftPanels::add_panels() {
 
     const std::shared_ptr<TreeNode> group = add_group("panels");
     for (size_t i = 0; i < guide.loft.panels.size(); i++)
-        if (std::find(guide.strays.begin(), guide.strays.end(), i) == guide.strays.end())
-            add(std::make_shared<NodeBlockElement>(guide.loft.panels[i].mesh, fmt::format("panel_{}", i)), group);
+        add(std::make_shared<NodeBlockElement>(guide.loft.panels[i].mesh, fmt::format("panel_{}", i)), group);
 }
 
 std::vector<Seam> LoftPanels::add_contacts() {
 
     std::vector<Seam> seams;
-    for (size_t k = 0; k < guide.loft.adjacency.size(); k++) {
-        const LoftAdjPair& pair = guide.loft.adjacency[k];
-        const LoftPanel& panel = guide.loft.panels[pair.pi];
-        const LoftWallFace& wall = panel.wall_faces[pair.wi];
-        const Point start = *panel.mesh.vertex_point(panel.orig_top_to_local.at(wall.top_v0));
-        const Point end = *panel.mesh.vertex_point(panel.orig_top_to_local.at(wall.top_v1));
+    for (size_t k = 0; k < guide.seams.size(); k++) {
+        const LoftAdjPair& pair = guide.seams[k].walls;
         const std::shared_ptr<NodeBlockElement> a = get_element_by_name<NodeBlockElement>(fmt::format("panel_{}", pair.pi));
         const std::shared_ptr<NodeBlockElement> b = get_element_by_name<NodeBlockElement>(fmt::format("panel_{}", pair.pj));
-        if (!a || !b)
-            continue;
-        seams.push_back({a, b, Line::from_points(start, end)});
+        seams.push_back({a, b, guide.seams[k].edge});
 
         const std::shared_ptr<InteractionContactFace> face = compute_face_contact(a, b);
         if (!face)

@@ -47,19 +47,11 @@ for path in sorted(glob.glob(str(source / "Test *.3dm"))):
     # the original surface is green, the offset grey
     top = [b for c, b in breps if c[1] > 200 and c[0] < 100]
     bottom = [b for c, b in breps if not (c[1] > 200 and c[0] < 100)]
-    # the original surface is the one whose faces meet at shared corners; the offset splits them where many faces meet
-    def split_corners(polygons):
-        points = [p for polygon in polygons for p in polygon]
-        return sum(1 for i, a in enumerate(points) for b in points[i + 1:] if 1e-6 < sum((x - y) ** 2 for x, y in zip(a, b)) ** 0.5 < 5.0)
-
     top_loops = [p for b in top for p in loops(b)]
     bottom_loops = [p for b in bottom for p in loops(b)]
-    swapped = split_corners(top_loops) > 0 and split_corners(bottom_loops) == 0
-    if swapped:
-        top_loops, bottom_loops = bottom_loops, top_loops
     name = pathlib.Path(path).stem
     number = int(re.match(r"Test (\d+)", name).group(1))
     slug = re.sub(r"[^a-z0-9]+", "_", name.split("_", 1)[1].lower()).strip("_")
-    out = {"name": name, "top": top_loops, "bottom": bottom_loops, "colours_swapped": swapped}
+    out = {"name": name, "top": top_loops, "bottom": bottom_loops}
     (target / f"test_{number:02d}_{slug}.json").write_text(json.dumps(out, separators=(",", ":")))
-    print(f"test_{number:02d}_{slug}", "top", len(out["top"]), "bottom", len(out["bottom"]), "colours swapped in the file" if swapped else "")
+    print(f"test_{number:02d}_{slug}", "top", len(out["top"]), "bottom", len(out["bottom"]))
