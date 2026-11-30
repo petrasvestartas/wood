@@ -109,7 +109,7 @@ set(WOOD_SOURCES
     src/templates/truss/truss.cpp
     src/templates/truss/carpentry_truss.cpp
     src/templates/module/framed_panel.cpp
-    src/templates/module/module_contact.cpp
+    src/templates/module_contact.cpp
     src/templates/module/wall.cpp
     src/templates/module/spatial_module.cpp
     src/templates/module/module_building.cpp
@@ -151,7 +151,7 @@ set(WOOD_SOURCES
     src/templates/shells/translation_shell.cpp
     src/templates/cross/vda_mesh.cpp
     src/templates/development.cpp
-    src/templates/folding/fold_unfolding.cpp
+    src/templates/fold_unfolding.cpp
     src/templates/developable_folding/developable_folding_guide.cpp
     src/templates/developable_folding/curved_fold.cpp
     src/templates/developable_folding/curved_crease_unfolding.cpp
@@ -160,7 +160,7 @@ set(WOOD_SOURCES
     src/templates/developable_folding/space_curve_ridge.cpp
     src/templates/developable_folding/space_curve_fold.cpp
     src/templates/developable_folding/curved_miura.cpp
-    src/templates/vidy/vidy_joint_kernel.cpp
+    src/templates/vidy_joint_kernel.cpp
     src/templates/reciprocal/reciprocal_boundary.cpp
     src/templates/reciprocal/reciprocal_surface.cpp
     src/templates/reciprocal/reciprocal_guide.cpp
@@ -358,7 +358,21 @@ target_compile_definitions(element_tags PRIVATE WOOD_SOURCE_DIR="${CMAKE_CURRENT
 ADD_EXE(plaited_elements                 tests/plaited_elements.cpp)
 ADD_EXE(vidy_elements                    tests/vidy_elements.cpp)
 ADD_EXE(delorme_elements                 tests/delorme_elements.cpp)
-ADD_EXE(template_assembly                tests/template_assembly.cpp)
+ADD_EXE(module_sequence                  tests/module_sequence.cpp)
+ADD_EXE(vidy_assembly                    tests/vidy_assembly.cpp)
+ADD_EXE(folding_assembly                 tests/folding_assembly.cpp)
+ADD_EXE(module_assembly                  tests/module_assembly.cpp)
+ADD_EXE(plaited_assembly                 tests/plaited_assembly.cpp)
+ADD_EXE(cross_assembly                   tests/cross_assembly.cpp)
+ADD_EXE(developable_folding_assembly     tests/developable_folding_assembly.cpp)
+ADD_EXE(grid_assembly                    tests/grid_assembly.cpp)
+ADD_EXE(frame_assembly                   tests/frame_assembly.cpp)
+ADD_EXE(vault_assembly                   tests/vault_assembly.cpp)
+ADD_EXE(tiling_assembly                  tests/tiling_assembly.cpp)
+ADD_EXE(truss_butt                       tests/truss_butt.cpp)
+ADD_EXE(truss_assembly                   tests/truss_assembly.cpp)
+ADD_EXE(chevron_joint_tiles              tools/joint_library_figures/chevron_joint_tiles.cpp)
+target_compile_definitions(chevron_joint_tiles PRIVATE WOOD_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
 
 enable_testing()
 set(WOOD_TEST_TARGETS
@@ -380,7 +394,19 @@ set(WOOD_TEST_TARGETS
     plaited_elements
     vidy_elements
     delorme_elements
-    template_assembly
+    module_sequence
+    vidy_assembly
+    folding_assembly
+    module_assembly
+    plaited_assembly
+    cross_assembly
+    developable_folding_assembly
+    grid_assembly
+    frame_assembly
+    vault_assembly
+    tiling_assembly
+    truss_butt
+    truss_assembly
     joint_library
     reference_datasets
     main_session_round_trip

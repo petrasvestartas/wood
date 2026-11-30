@@ -1,6 +1,6 @@
 #pragma once
 #include "wood_session.h"
-#include "src/templates/folding/fold_unfolding.h"
+#include "src/templates/fold_unfolding.h"
 
 using namespace laika_cpp;
 using namespace wood_session;

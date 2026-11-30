@@ -1,4 +1,4 @@
-#include "src/templates/folding/fold_unfolding.h"
+#include "src/templates/fold_unfolding.h"
 
 FoldUnfolding::FoldUnfolding(const Mesh& mesh, double gap) : gap(std::max(gap, 0.0)) {
 

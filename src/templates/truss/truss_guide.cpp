@@ -3554,7 +3554,7 @@ namespace {
 nlohmann::json read_bow_file() {
 
     nlohmann::json result = {{"trusses", nlohmann::json::array()}};
-    std::ifstream file(config::session_data_dir() / "templates" / "truss_bow_1873.json");
+    std::ifstream file(config::template_data_dir(__FILE__) / "truss_bow_1873.json");
 
     if (file)
         file >> result;

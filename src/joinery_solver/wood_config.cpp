@@ -275,6 +275,10 @@ std::filesystem::path session_data_dir() {
     return std::filesystem::path(DATA_SET_INPUT_FOLDER);
 }
 
+std::filesystem::path template_data_dir(const std::filesystem::path& source_file) {
+    return source_file.parent_path().parent_path().parent_path().parent_path() / "data" / "templates";
+}
+
 std::filesystem::path output_dir() {
 
     const std::filesystem::path path = session_data_dir() / "output";
