@@ -90,10 +90,8 @@ static size_t check_seams(const wood_loft_panels::LoftPanelsGuide& guide, const 
 
     size_t split = 0;
     size_t k = 0;
-    for (const LoftAdjPair& pair : guide.loft.adjacency) {
-        if (std::find(guide.strays.begin(), guide.strays.end(), pair.pi) != guide.strays.end() ||
-            std::find(guide.strays.begin(), guide.strays.end(), pair.pj) != guide.strays.end())
-            continue;
+    for (const wood_loft_panels::PanelSeam& seam : guide.seams) {
+        const LoftAdjPair& pair = seam.walls;
         const LoftPanel& panel = guide.loft.panels[pair.pi];
         const LoftWallFace& wall = panel.wall_faces[pair.wi];
         const LoftWallFace& other = guide.loft.panels[pair.pj].wall_faces[pair.wj];
@@ -101,7 +99,7 @@ static size_t check_seams(const wood_loft_panels::LoftPanelsGuide& guide, const 
 
         const std::shared_ptr<JointBeamElement> pins = shell.get_element_by_name<JointBeamElement>(fmt::format("seam_pins_{}", k));
         check(pins != nullptr, fmt::format("{}: seam_pins_{} on its seam", shell.name, k));
-        const double edge = panel.mesh.vertex_point(panel.orig_top_to_local.at(wall.top_v0))->distance(*panel.mesh.vertex_point(panel.orig_top_to_local.at(wall.top_v1)));
+        const double edge = seam.edge.length();
         const size_t expected = std::max<size_t>(2, static_cast<size_t>(std::llround(edge / 100.0))) - 1;
         check(pins->drill_lines.size() == expected, fmt::format("{}: seam_pins_{} has {} pins on its {:.1f} top edge, {} expected", shell.name, k, pins->drill_lines.size(), edge, expected));
         const std::shared_ptr<Element> a = shell.get_element<Element>(pins->targets[0]);
@@ -126,7 +124,7 @@ int main() {
 
     const wood_loft_panels::LoftPanelsGuide guide = icosahedron();
     const wood_loft_panels::LoftPanels shell(guide);
-    check(guide.loft.panels.size() == 20 && guide.loft.adjacency.size() == 30, fmt::format("20 panels and 30 seams, not {} and {}", guide.loft.panels.size(), guide.loft.adjacency.size()));
+    check(guide.loft.panels.size() == 20 && guide.seams.size() == 30, fmt::format("20 panels and 30 seams, not {} and {}", guide.loft.panels.size(), guide.seams.size()));
     const size_t split = check_seams(guide, shell, true);
     check(split >= 20, fmt::format("most of the 30 seams end apart on the offset surface, {} do", split));
     std::cout << "loft_panels_elements: icosahedron, 30 seams, every pin centred on the two walls it bores, " << split << " of them ending apart on the offset" << std::endl;
@@ -138,8 +136,16 @@ int main() {
              "test_10_planar_soap_outward_offset", "test_11_planar_bowties"}) {
         const wood_loft_panels::LoftPanelsGuide data = wood_loft_panels::LoftPanelsGuide::from_dataset(dataset);
         const wood_loft_panels::LoftPanels panels(data, dataset);
+        check(data.loft.panels.size() == data.top.size(), fmt::format("{}: a panel for each of the {} faces, {} made", dataset, data.top.size(), data.loft.panels.size()));
+        std::vector<double> thicknesses;
+        for (size_t i = 0; i < data.loft.panels.size(); i++) {
+            check(data.loft.panels[i].mesh.is_closed(), fmt::format("{}: panel_{} closed", dataset, i));
+            thicknesses.push_back(std::abs(data.loft.panels[i].mesh.volume()) / (0.5 * (data.top[i].area() + data.offsets[i].area())));
+        }
+        const auto [thinnest, thickest] = std::minmax_element(thicknesses.begin(), thicknesses.end());
+        check(*thickest < 1.05 * *thinnest, fmt::format("{}: every panel as thick as the others, {:.1f} to {:.1f} mm (volume over the mean of its two faces)", dataset, *thinnest, *thickest));
         const size_t apart = check_seams(data, panels, false);
-        std::cout << fmt::format("loft_panels_elements: {}, {} panels ({} left out, their offset face missing), every pin through both panels, {} seams ending apart on the offset", dataset, data.loft.panels.size(), data.strays.size(), apart) << std::endl;
+        std::cout << fmt::format("loft_panels_elements: {}, {} closed panels {:.1f} to {:.1f} mm thick ({} offset faces made from their neighbours), {} seams ({} on a top edge split at a corner, paired within {} mm of its line), every pin through both panels, {} seams ending apart on the offset", dataset, data.loft.panels.size(), *thinnest, *thickest, data.completed.size(), data.seams.size(), data.seams.size() - data.loft.adjacency.size(), wood_loft_panels::LoftPanelsGuide::SEAM_TOLERANCE, apart) << std::endl;
     }
     return 0;
 }
