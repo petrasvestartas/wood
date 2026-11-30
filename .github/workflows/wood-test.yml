@@ -5,6 +5,7 @@ on:
     branches: ['**'] # every branch: agents gate their work on the runners, not on this machine
   pull_request:
     branches: [main]
+  workflow_dispatch: # also started by update-templates.yml after it moves the template pointers
 
 permissions:
   contents: read

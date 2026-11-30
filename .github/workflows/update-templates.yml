@@ -1,0 +1,45 @@
+name: Update templates
+
+# Every template is a repository of its own, a submodule under templates/. This moves each one forward to the newest
+# commit on its main whose CI passed (never backwards, never to a commit that failed), commits that as the owner of the
+# repository, and starts wood's tests and docs on it. Daily, or by hand: Actions > Update templates > Run workflow, or
+# `gh workflow run update-templates.yml`.
+on:
+  schedule:
+    - cron: '0 3 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+jobs:
+  update:
+    runs-on: ubuntu-24.04
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Each template at its newest green main
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        moved=""
+        for path in $(git config -f .gitmodules --get-regexp '\.path$' | awk '{print $2}'); do
+          repo=$(git config -f .gitmodules "submodule.$path.url" | sed -E 's#https://github.com/##; s#\.git$##')
+          current=$(git ls-tree HEAD "$path" | awk '{print $3}')
+          green=$(gh run list --repo "$repo" --branch main --workflow build.yml --status success --limit 1 --json headSha -q '.[0].headSha')
+          [ -n "$green" ] && [ "$green" != "$current" ] || continue
+          # only forward: the green commit must come after the one wood holds
+          [ "$(gh api "repos/$repo/compare/$current...$green" -q .status)" = ahead ] || continue
+          git update-index --cacheinfo "160000,$green,$path"
+          moved="$moved ${path#templates/}"
+        done
+        if [ -z "$moved" ]; then
+          echo "every template is at its newest green main"
+          exit 0
+        fi
+        git -c user.name="Petras Vestartas" -c user.email="petrasvestartas@gmail.com" commit -q -m "templates:$moved at their newest green main"
+        git push origin HEAD:main
+        # a push made with the workflow's token starts no workflow by itself
+        gh workflow run wood-test.yml --ref main
+        gh workflow run wood-docs.yml --ref main

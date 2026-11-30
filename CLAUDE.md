@@ -94,8 +94,10 @@ Generated protobuf files follow the generator's format and are never edited by h
   `cavity_border`, `module_contact`, `vidy_joint_kernel`), never copied into a template. A template that needs another
   says so in its CMakeLists (plaited on reciprocal on chevron, module on cross, vidy on folding_flat). The checks every
   template's assembly test runs are `tests/template_checks.h`.
-- A change to a template is committed and pushed in its own repository, to its main, and watched on its CI; then wood's
-  pointer follows (`git add templates/<name>`) with the docs that show it.
+- A change to a template is committed and pushed in its own repository, to its main, and watched on its CI. wood's
+  pointer follows by itself: `.github/workflows/update-templates.yml` (daily, or `gh workflow run update-templates.yml`)
+  moves every `templates/<name>` to the newest commit on its main whose CI passed, then runs wood's tests and docs. A docs
+  change that goes with a template change is committed in wood by hand.
 - `bash tools/template_ci.sh` prints the last CI run of wood and of every template on main (`--failed`: only the failing
   ones, with their jobs; `<branch>`: that branch).
 
