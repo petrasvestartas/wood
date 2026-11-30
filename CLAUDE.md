@@ -161,10 +161,12 @@ Floor::Floor(const FloorGuide& guide, const std::string& name)
 
 ## Docs pictures: one style
 
-- Every picture of the docs is taken by `tools/render_template_docs.py` (templates) or the element and joint renderers, in the
-  one style every page shares: an orthographic view (`iso`, `top`, `front`, `right`, `bottom`), shaded with black outlines, on the
-  light background with no grid, the elements grey. Never `--view eye` (a perspective), never a screenshot of the viewer with its
-  grid and axes, never a coloured surface: a guide surface drawn with the elements is grey like them.
+- Every picture of the docs is a screenshot of the Session Viewer (petrasvestartas.github.io/session) in its Arctic look, taken by
+  `tools/render_template_docs.py` (`tools/screenshot_viewer.mjs`: Chrome on the GPU, "Arctic On", thickness 0.7, orthographic):
+  grey solids with thick black outlines and soft contact shading, no grid. Never the headless `laika-viewer-cli render-pb`, never
+  the laika Craft viewer, never `--view eye` (a perspective), never a coloured surface: a guide surface drawn with the elements is grey.
+- Members and tiles are BRep solids (a `NodeBlockElement` from its loops, not from a mesh): the viewer outlines a solid thick and
+  a mesh only with its thin edges, so a mesh member looks different from every other picture.
 - A picture that does not look like the pictures beside it on its page is redone before it is pushed.
 
 ## Round means BRep
