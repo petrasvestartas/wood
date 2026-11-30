@@ -38,9 +38,28 @@ if [ "$FAMILY" = all ] || [ "$FAMILY" = shells ]; then
     "${RENDER[@]}" templates_shells_1_translation_shell curves sections mesh plates
 fi
 
+# the loft panels drawn as the element pictures are, see-through and as dark as solid so the seam pins show inside: each
+# test file's group split into its own scene, drawn whole, and three seams close up
 if [ "$FAMILY" = all ] || [ "$FAMILY" = loft_panels ]; then
-    LOFT_SCENE="$(mktemp -d)/loft.pb"
-    "${RENDER[@]}" --aspect 1.5 --scene "$LOFT_SCENE" templates_loft_panels_1_datasets test_00_single_panel test_01_icosahedron test_02_chamfered_cube test_03_random test_04_split_large_planar test_05_hex_freeform_a_inward_offset test_06_hex_freeform_a_outward_offset test_07_hex_freeform_b_inward_offset test_08_hex_freeform_b_outward_offset test_09_planar_soap_inward_offset test_10_planar_soap_outward_offset test_11_planar_bowties
+    LOFT="$(mktemp -d)"
+    "$(example_exe templates_loft_panels_1_datasets)" > /dev/null
+    for dataset in test_00_single_panel test_01_icosahedron test_02_chamfered_cube test_03_random test_04_split_large_planar test_05_hex_freeform_a_inward_offset test_06_hex_freeform_a_outward_offset test_07_hex_freeform_b_inward_offset test_08_hex_freeform_b_outward_offset test_09_planar_soap_inward_offset test_10_planar_soap_outward_offset test_11_planar_bowties; do
+        ../laika/laika_py/.venv/bin/python -c '
+import sys
+from laika_py.session import Session
+branch = Session.pb_load("data/output/pb/live.pb").get_branch(sys.argv[1])
+branch.name = ""
+branch.pb_dump(sys.argv[2])
+' "$dataset" "$LOFT/templates_loft_panels_1_datasets_$dataset.pb"
+    done
+    (cd tools && python3 render_element_pictures.py --scenes "$LOFT" "$LOFT"/*.pb)
+    (cd tools && python3 render_element_pictures.py --close "$LOFT" "$LOFT/templates_loft_panels_1_datasets_test_05_hex_freeform_a_inward_offset.pb" templates_loft_panels_1_datasets_test_05_pins -553.2,-878.9,844.3 16)
+    (cd tools && python3 render_element_pictures.py --close "$LOFT" "$LOFT/templates_loft_panels_1_datasets_test_09_planar_soap_inward_offset.pb" templates_loft_panels_1_datasets_test_09_pins 612.5,-704.7,-121.3 16)
+    (cd tools && python3 render_element_pictures.py --close "$LOFT" "$LOFT/templates_loft_panels_1_datasets_test_11_planar_bowties.pb" templates_loft_panels_1_datasets_test_11_pins 618.5,-1079.3,-221.4 16)
+    for picture in "$LOFT"/*.png; do
+        "${PYTHON:-python3}" -c 'import sys; from PIL import Image; Image.open(sys.argv[1]).save(sys.argv[2], quality=90)' "$picture" "docs/images/templates/$(basename "${picture%.png}").webp"
+    done
+    "${PYTHON:-python3}" -c 'from PIL import Image; Image.open("docs/images/templates/templates_loft_panels_1_datasets_test_07_hex_freeform_b_inward_offset.webp").resize((540, 360), Image.LANCZOS).save("docs/images/joint_library/card_loft_panels.gif")'
 fi
 
 if [ "$FAMILY" = all ] || [ "$FAMILY" = folding ]; then

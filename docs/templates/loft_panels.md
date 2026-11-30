@@ -64,24 +64,34 @@ Panel shells in `src/templates/loft_panels/`: the inputs in `loft_panels_guide.h
 | `top` | `std::vector<Polyline>` | | Per panel, its outline on the original surface; neighbours share their edges exactly |
 | `bottom` | `std::vector<Polyline>` | | Per panel, its outline on the offset surface |
 | `merge_precision` | `double` | `0.001` | mm under which two corners are one |
+| `PARALLEL_FACES` | `double` | `0.999` | cosine above which a bottom polygon's plane is parallel to its top's |
+| `PARALLEL_EDGES` | `double` | `0.9999` | cosine above which a bottom edge is parallel to a top edge |
+| `SEAM_TOLERANCE` | `double` | `0.5` | mm from one top edge's line within which a neighbour's top edge lies on it |
 | `PIN_SPACING` | `double` | `100.0` | mm between two pins along a seam, the count read off its top edge |
 | `PIN_RADIUS` | `double` | `5.0` | mm, every seam pin |
 | `PIN_LENGTH` | `double` | `60.0` | mm, every seam pin, half of it into each panel past its hole |
 
 ## Panels
 
-`Mesh::loft_panels` lofts every top polygon onto its bottom polygon, quad walls where their edges match and triangles where the offset surface has more corners; every panel is a `NodeBlockElement`, `panel_<i>` in the group `panels`. A panel whose offset face is missing from the file is lofted onto a neighbour's; the guide finds it, its offset's centre not lying under its own face (`LoftPanelsGuide::strays`), and leaves it out.
+The guide first gives every top polygon its own bottom polygon (`LoftPanelsGuide::offsets`), never trusting the order of the file: a bottom polygon belongs to a top polygon when their planes are parallel, every top edge has a parallel bottom edge (a wall cuts two parallel planes in parallel lines) and its other edges are split corners, shorter than twice the depth; the nearest such pairs are taken first. A top polygon left without one (its offset face missing from the file, or joined to a neighbour's) gets one made from its neighbours as `LoftPanelsGuide::offset` makes every face: their mean depth along its normal, each corner where that plane meets the mitre planes of its two edges (`LoftPanelsGuide::completed`). `Mesh::loft_panels` then lofts every top polygon onto its bottom polygon, quad walls where their edges match and triangles where the offset surface has more corners; every panel is a `NodeBlockElement`, `panel_<i>` in the group `panels`, one for every face of every test file.
 
 ```cpp
 const std::shared_ptr<TreeNode> group = add_group("panels");
 for (size_t i = 0; i < guide.loft.panels.size(); i++)
-    if (std::find(guide.strays.begin(), guide.strays.end(), i) == guide.strays.end())
-        add(std::make_shared<NodeBlockElement>(guide.loft.panels[i].mesh, fmt::format("panel_{}", i)), group);
+    add(std::make_shared<NodeBlockElement>(guide.loft.panels[i].mesh, fmt::format("panel_{}", i)), group);
 ```
 
 ## Seam Pins
 
-Two walls are paired by the top edge they share, never by their bottom edge: on the offset surface two neighbours can end apart, and a wall divided along its own mid-line puts its holes elsewhere than its neighbour's. That is the misalignment found in production, and it occurs in eight of the twelve test files. `JointBeamElement::seam_pins` lays the pins out once per seam, one every `PIN_SPACING` of its top edge, each halfway down the shallower of the two walls at its station, through that point on both walls and half its length into each panel past its hole: across the gap where the two walls open apart, past the overlap where they cross. The one joint is given to both panels, so their holes are the same pins. `tests/loft_panels_elements` checks every pin of every test file reaches more than 25 mm into both of its panels.
+Two walls are paired by their top edges, never by their bottom edges (`LoftPanelsGuide::seams`): two quad walls of two panels whose top edges are parallel, within `SEAM_TOLERANCE` of one line and overlapping by half the shorter face each other, and their seam is the overlap. That pairs a shared edge, and an edge the original surface itself splits at a corner (Test 8), where the two top edges lie on one line but end apart. Walls are never paired by their bottom edge: on the offset surface two neighbours can end apart, and a wall divided along its own mid-line puts its holes elsewhere than its neighbour's. That is the misalignment found in production, and it occurs in seven of the twelve test files. `JointBeamElement::seam_pins` lays the pins out once per seam, one every `PIN_SPACING` of its top edge, each halfway down the shallower of the two walls at its station, through that point on both walls and half its length into each panel past its hole: across the gap where the two walls open apart, past the overlap where they cross. The one joint is given to both panels, so their holes are the same pins. `tests/loft_panels_elements` checks that every test file gives a closed panel for each face, all as thick as the offset (volume over the mean of the two faces, within 5 %), a row of pins on every seam, and that every pin reaches more than 25 mm into both of its panels.
+
+The pictures are drawn as the element pictures are, see-through and as dark as solid, so the pins show inside the panels: the hexagons of Test 5, the planar soap of Test 9 and the bowties of Test 11 close up.
+
+![](templates/templates_loft_panels_1_datasets_test_05_pins.webp)
+
+![](templates/templates_loft_panels_1_datasets_test_09_pins.webp)
+
+![](templates/templates_loft_panels_1_datasets_test_11_pins.webp)
 
 ```cpp
 const std::shared_ptr<JointBeamElement> pins =
@@ -93,6 +103,8 @@ add_interaction(pins, seams[k].b, pins->interaction(1));
 ```
 
 ## Test Files
+
+The plugin's `data` folder holds twelve test files, Test 0 to Test 11, each an original surface (green) and its offset (grey), and five GOAL files for Test 0 to Test 4, the closed panels the plugin should make (Test 0's with example rivet holes). Every top polygon here is paired with the same offset face as in its GOAL panel.
 
 ### Test 0, Single Panel {#loft_panels_test_00_single_panel}
 
@@ -120,7 +132,7 @@ The n-valence corner of a chamfered cube: 9 seams, triangular walls where the of
 
 ### Test 4, Split Large Planar {#loft_panels_test_04_split_large_planar}
 
-Large planar faces split for sheet sizes, 173 seams, 8 of them ending apart on the offset.
+Large planar faces split for sheet sizes, 173 seams, 8 of them ending apart on the offset. In the GOAL file 16 panels have their offset face trimmed further, 7.7 mm short, where a split runs through a large face.
 
 ![](templates/templates_loft_panels_1_datasets_test_04_split_large_planar.webp)
 
@@ -144,19 +156,19 @@ The same hexagons offset outwards, 191 seams, 34 ending apart.
 
 ### Test 8, Hex Freeform B, Outward {#loft_panels_test_08_hex_freeform_b_outward_offset}
 
-Offset outwards, 208 seams, 36 ending apart. In the file the colours are swapped, the original surface grey and the offset green; the converter takes the surface whose faces meet at shared corners as the original.
+The offset of Test 7 offset outwards again: its original surface (green) is Test 7's offset, split at 36 corners, and its offset is Test 7's original. 208 seams, 36 of them on top edges split at a corner, paired within `SEAM_TOLERANCE` of one line; none ends apart on the offset.
 
 ![](templates/templates_loft_panels_1_datasets_test_08_hex_freeform_b_outward_offset.webp)
 
 ### Test 9, Planar Soap, Inward {#loft_panels_test_09_planar_soap_inward_offset}
 
-112 faces but 110 offset faces: the offset is missing the two triangles at x = ±1440, z = 1360, so those two panels are left out; 188 seams, 8 ending apart.
+112 faces but 110 offset faces: at x = ±1440, z = 1360 two coplanar triangles meet at a corner, and the file joins their two offset faces into one face of seven corners. Those faces are not taken; the four triangles get their offset faces from their neighbours, so all 112 panels are made: 192 seams, 16 ending apart.
 
 ![](templates/templates_loft_panels_1_datasets_test_09_planar_soap_inward_offset.webp)
 
 ### Test 10, Planar Soap, Outward {#loft_panels_test_10_planar_soap_outward_offset}
 
-As Test 9, offset outwards: the same two offset faces missing.
+As Test 9, offset outwards: the same four triangles get their offset faces from their neighbours; 112 panels, 192 seams.
 
 ![](templates/templates_loft_panels_1_datasets_test_10_planar_soap_outward_offset.webp)
 
