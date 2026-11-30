@@ -30,6 +30,7 @@ GROWTH, RINGS = 100.0, 4
 SQUARE_UP = 60
 OVER = 40.0
 HERRINGBONE = 2.0
+BEND = 12.0
 
 
 def load_surface(path, span):
@@ -186,10 +187,18 @@ def herringbone_partners(faces, keep, root):
     return partner
 
 
-def matching(faces, keep, partner):
-    """The binary integer program: one pair at most per face, the most pairs, each herringbone pair worth HERRINGBONE more."""
+def normals(quads, faces):
+    """Every face's unit normal, the sum of its two diagonals' cross product."""
+    n = np.array([np.cross(quads[f[2]] - quads[f[0]], quads[f[3]] - quads[f[1]]) for f in faces])
+    return n / np.linalg.norm(n, axis=1)[:, None]
+
+
+def matching(faces, keep, partner, normal):
+    """The binary integer program: one pair at most per face, the most pairs, each herringbone pair worth HERRINGBONE more; no
+    pair of faces bent more than BEND to each other, where one flat tile would stand off the vault, those left half tiles."""
     owner = across(faces)
     pairs = sorted({(min(i, j), max(i, j)) for (a, b), i in owner.items() if (j := owner.get((b, a))) is not None and keep[i] and keep[j]})
+    pairs = [(a, b) for a, b in pairs if normal[a] @ normal[b] > np.cos(np.radians(BEND))]
     reward = np.array([1.0 if partner.get(a) == b and partner.get(b) == a else 0.0 for a, b in pairs])
     rows = [f for pair in pairs for f in pair]
     cols = [e for e in range(len(pairs)) for _ in range(2)]
@@ -221,7 +230,7 @@ quads = quads[used]
 centres = np.array([quads[f].mean(0) for f in quad_faces])
 crown = int(np.argmax(centres[:, 2] - 0.2 * np.hypot(centres[:, 0], centres[:, 1])))
 partner = herringbone_partners(quad_faces, [True] * len(quad_faces), crown)
-pairs = matching(quad_faces, [True] * len(quad_faces), partner)
+pairs = matching(quad_faces, [True] * len(quad_faces), partner, normals(quads, quad_faces))
 herringbone = sum(partner.get(a) == b and partner.get(b) == a for a, b in pairs)
 print(f"{len(quad_faces)} faces, {len(pairs)} pairs ({herringbone} herringbone), {len(quad_faces) - 2 * len(pairs)} faces left single")
 json.dump({"span": span, "cell": CELL, "vertices": np.round(quads, 3).tolist(), "faces": quad_faces, "pairs": [list(p) for p in pairs]}, open(out, "w"))
