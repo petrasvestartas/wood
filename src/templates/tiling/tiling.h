@@ -6,45 +6,37 @@ using namespace wood_session;
 
 namespace wood_tiling {
 
-/// A patch of the vault as a grid of points on it, rows and columns, and the same grid flattened to the plane; a point of the
-/// plane maps onto the vault through the cell holding it.
-class PatchMap {
-public:
-    std::vector<std::vector<Point>> grid; // [column][row] on the vault.
-    std::vector<std::vector<std::array<double, 2>>> flat; // [column][row] in the plane.
-
-    /// The map of grid, flattened keeping its edge and diagonal lengths.
-    explicit PatchMap(const std::vector<std::vector<Point>>& grid);
-
-    /// The outline of the flattened patch, counter-clockwise, moved in so it runs inset mm inside the patch's sides on the vault.
-    std::vector<std::array<double, 2>> outline(double inset) const;
-
-    /// The point of the vault at a point of the plane, through the flattened cell holding it.
-    Point map(const std::array<double, 2>& point) const;
-
-private:
-    double cell = 100.0;
-    std::array<double, 2> low = {0.0, 0.0};
-    std::array<int, 2> cells = {1, 1};
-    std::vector<std::vector<std::array<size_t, 2>>> buckets;
+/// A rigid tile on the vault: the point of the vault under its middle, its axes along its length and width, its normal up from
+/// the vault, and its size.
+struct Tile {
+    Point origin;
+    Vector x;
+    Vector y;
+    Vector normal;
+    double length = 0.0;
+    double width = 0.0;
 };
 
-/// How a tiled vault came out: the standard tiles, those cut along a seam or an edge, those fitted to their cell, the worst fit.
+/// How a tiled vault came out: whole tiles, half tiles on quads left single, tiles cut on the open edge or at a seam, pieces
+/// left out, and the joints between neighbours once the tiles are relaxed.
 struct TilingMetrics {
-    size_t band_tiles = 0;
-    size_t field_tiles = 0;
-    size_t standard_tiles = 0;
-    size_t cut_tiles = 0;
-    size_t fitted_tiles = 0;
-    double worst_misfit = 0.0; // mm, the farthest a standard tile's corner, brought onto the vault, lands from its cell's corner.
+    size_t tiles = 0;
+    size_t half_tiles = 0;
+    size_t edge_cuts = 0;
+    size_t seam_cuts = 0;
+    size_t left_out = 0;
+    double median_joint = 0.0; // mm, between two neighbouring tiles.
+    double joint_95 = 0.0; // mm, the joint 95 % of joints are narrower than.
+    size_t wide_joints = 0; // Joints wider than twice the joint.
+    double deepest_overlap = 0.0; // mm, the most two relaxed tiles overlap before the seam cut, positive.
 };
 
-/// A vault tiled in patches (Du, Van Mele and Block, IASS 2023: identical tiles, cut only where they must be): its surface
-/// without thickness, running-bond courses around the oculus, and herringbone over field patches between the radials out to
-/// the open edge, every patch flattened, laid without a gap and mapped back onto the vault.
+/// A vault tiled after Du, Van Mele and Block (IASS 2023): its quads (step 1) matched in pairs (step 2), a rigid standard tile on
+/// every pair and a half tile on every quad left single (step 3), the tiles slid and turned a little on the vault toward even
+/// joints, and cut only on the open edge and where two still overlap.
 class TilingVault : public WoodSession {
 public:
-    const TilingGuide guide; // The network, the surface and the tile.
+    const TilingGuide guide; // The vault, its quads and pairs, and the tile.
 
     /// The tiled vault of guide as the session named name.
     explicit TilingVault(const TilingGuide& guide, const std::string& name = "tiling_vault");
@@ -55,42 +47,50 @@ public:
     /// Not assigned, as it is not copied.
     TilingVault& operator=(const TilingVault&) = delete;
 
-    /// The tiles' counts and fit.
+    /// The tiles' counts and joints.
     const TilingMetrics& metrics() const;
 
 private:
-    double up = 1.0; // The sign that turns the surface's face normals up.
+    const double up; // The sign that turns the surface's face normals up.
     TilingMetrics _metrics;
 
-    /// The closest point of the vault's surface to point and the surface normal there, turned up.
+    /// The sign that turns the face normals of surface up, on the whole.
+    static double compute_up(const Mesh& surface);
+
+    /// The closest point of the vault to point and the vault's normal there, up.
     std::pair<Point, Vector> on_surface(const Point& point) const;
 
-    /// The curves of the oculus band, half a course apart from the oculus edge out: point i of every curve offset from point i of
-    /// the one before.
-    std::vector<std::vector<Point>> compute_band() const;
+    /// The centre of quad q.
+    Point quad_centre(size_t q) const;
 
-    /// Adds the running-bond courses of the band, every course between two of its curves, in the group band.
-    void add_band(const std::vector<std::vector<Point>>& band);
+    /// Adds the quad mesh, in the group quadrangulation.
+    void add_quadrangulation();
 
-    /// The grid of the field patch over count radials from radial first, from the band's outer curve to the open edge.
-    std::vector<std::vector<Point>> compute_patch(const std::vector<std::vector<Point>>& band, int first, int count) const;
+    /// Adds a line between the centres of the two quads of every pair, in the group matching.
+    void add_matching();
 
-    /// Adds the herringbone of a patch, in the group patch_<c>.
-    void add_patch(const PatchMap& patch, int c);
+    /// Step 3: a tile on every pair, then a half tile on every quad left single, in that order.
+    std::vector<Tile> compute_tiles() const;
 
+    /// Adds every tile where step 3 places it, before it is relaxed, as its outline, in the group placed.
+    void add_placed(const std::vector<Tile>& placed);
 
-    /// Adds the tile of a cell of a map: rectangle its tile in the plane (along its first side, counter-clockwise), cut the
-    /// part of it left by a seam or an edge, empty when whole. A whole tile is the standard tile where its corners land within
-    /// fit_tolerance of the mapped rectangle's and no corner farther than its thickness off the vault, else the mapped rectangle; a cut tile is the mapped cut. A mitre trims the tile
-    /// to the side its normal points to, half a joint off it. Whether the tile was added: one the mitre leaves nothing of is not.
-    bool add_tile(
-        const std::function<Point(const std::array<double, 2>&)>& map,
-        const std::array<std::array<double, 2>, 4>& rectangle,
-        const std::vector<std::array<double, 2>>& cut,
-        const std::string& name,
-        const std::shared_ptr<TreeNode>& group,
-        const std::optional<Plane>& mitre = std::nullopt
-    );
+    /// The tile of every quad, by compute_tiles' order.
+    std::vector<size_t> compute_quad_tiles() const;
+
+    /// Every two tiles on quads side by side, lower index first.
+    std::vector<std::array<size_t, 2>> compute_neighbours(const std::vector<size_t>& quad_tiles) const;
+
+    /// The tiles slid on the vault and turned at most max_turn_degrees from where they were placed, step by step, each toward a
+    /// joint to every neighbour, an overlap pushed apart and a gap pulled shut alike.
+    std::vector<Tile> compute_relaxed(const std::vector<Tile>& placed, const std::vector<std::array<size_t, 2>>& neighbours) const;
+
+    /// Every tile's outline in its own plane, x along its length: the rectangle, cut on the vault's open edge, then a joint off
+    /// a lower neighbour it overlaps; empty where nothing min_piece_width wide is left.
+    std::vector<std::vector<std::array<double, 2>>> compute_outlines(const std::vector<Tile>& relaxed, const std::vector<std::array<size_t, 2>>& neighbours);
+
+    /// Adds every tile with an outline, flat, its thickness up from the vault, in the group tiles.
+    void add_tiles(const std::vector<Tile>& relaxed, const std::vector<std::vector<std::array<double, 2>>>& outlines);
 };
 
 } // namespace wood_tiling

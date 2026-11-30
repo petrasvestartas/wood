@@ -2,28 +2,27 @@
 
 [TOC]
 
-A vault tiled in patches with one standard tile, `TilingVault(TilingGuide)` in `src/templates/tiling/`, after Du, Van Mele and Block
-(IASS 2023): identical tiles everywhere, cut only where they must be, along the seams between
-patches, along the open edges and where the vault bends too much under a tile. The vault is an oculus vault form-found with
-compas_tna on four corner supports with one node of the oculus brought down to the ground (`tools/tna`), 6 m square, its surface
-shown without thickness. Every tile is 280 x 140 x 15 mm with 10 mm joints.
+A vault tiled with one standard tile after Du, Van Mele and Block (IASS 2023), `TilingVault(TilingGuide)` in
+`src/templates/tiling/`: every tile the same rigid 280 x 140 x 15 mm brick, laid in herringbone, cut only on the open edge and
+where two tiles still meet at a reset line of the pattern. The vault is an oculus vault form-found with compas_tna on four corner
+supports with the oculus brought down to the ground (`tools/tna`), 6 m square, its surface shown without thickness.
 
 <div class="wood-card-grid cols-4">
+  <a class="wood-card" href="#tiling_quadrangulation">
+    <img src="templates_tiling_1_oculus_vault_quadrangulation.webp" alt="Quadrangulation">
+    <span class="wood-card-title">1. Quadrangulation</span>
+  </a>
+  <a class="wood-card" href="#tiling_matching">
+    <img src="templates_tiling_1_oculus_vault_matching.webp" alt="Matching">
+    <span class="wood-card-title">2. Matching</span>
+  </a>
+  <a class="wood-card" href="#tiling_tiles">
+    <img src="templates_tiling_1_oculus_vault_placed.webp" alt="Tiles">
+    <span class="wood-card-title">3. Tiles</span>
+  </a>
   <a class="wood-card" href="#tiling_vault">
     <img src="templates_tiling_1_oculus_vault_all.webp" alt="Tiled Oculus Vault">
     <span class="wood-card-title">Tiled Oculus Vault</span>
-  </a>
-  <a class="wood-card" href="#tiling_band">
-    <img src="templates_tiling_1_oculus_vault_band.webp" alt="Oculus Band">
-    <span class="wood-card-title">Oculus Band</span>
-  </a>
-  <a class="wood-card" href="#tiling_patches">
-    <img src="templates_tiling_1_oculus_vault_patches.webp" alt="Herringbone Patches">
-    <span class="wood-card-title">Herringbone Patches</span>
-  </a>
-  <a class="wood-card" href="#tiling_cuts">
-    <img src="templates_tiling_1_oculus_vault_closeup.webp" alt="Seams and Cuts">
-    <span class="wood-card-title">Seams and Cuts</span>
   </a>
 </div>
 
@@ -31,23 +30,22 @@ shown without thickness. Every tile is 280 x 140 x 15 mm with 10 mm joints.
 
 | Parameter | Default | Description |
 |---|---:|---|
-| `tile_length` x `tile_width` x `thickness` | 280 x 140 x 15 mm | The one standard tile. |
-| `joint` | 10 mm | Between every two tiles, at the seams and at the band. |
-| `band_courses` | 3 | Running-bond courses around the oculus. |
-| `patches_per_side` | 2 | Herringbone patches between two corner radials. |
-| `herringbone_degrees` | 45 | The herringbone turned from the patch's inner edge. |
-| `fit_tolerance` | 5 mm | How far a standard tile's corner may land from its cell's corner: half a joint, so no two tiles touch. |
-| `min_cut_width` | 10 mm | A piece narrower than this is left out. |
-| `sampling` | 8 | Points per network edge along the oculus, the band's curves and the patches' rows. |
+| `tile_length` x `tile_width` x `thickness` | 280 x 140 x 15 mm | The one standard tile; a half tile is 140 x 140. |
+| `joint` | 10 mm | Between every two tiles; a quad of step 1 is half a tile and half a joint, 145 mm. |
+| `relaxation` | 3000 | Steps the tiles slide and turn on the vault toward a joint to every neighbour. |
+| `max_turn_degrees` | 10 | The most a tile turns from where step 3 placed it, so the herringbone keeps its lines. |
+| `min_piece_width` | 20 mm | A cut piece narrower than this is left out. |
 
-`TilingGuide::oculus_vault(span)` reads the thrust network and its subdivided surface from `data/templates` and scales them to
-`span` (6000 mm): a funicular form stays funicular scaled.
+`TilingGuide::oculus_vault()` reads the vault's surface (`data/templates/tiling_vault_surface.json`) and the quads and pairs of
+steps 1 and 2 (`data/templates/tiling_vault_du.json`), and scales the surface to the span the quads were made on.
 
 ---
 
 ## Tiled Oculus Vault {#tiling_vault}
 
-The constructor is the recipe: the surface, then the band around the oculus, then the field patches.
+The paper's three steps: a quad mesh of near-square faces half a tile wide (1), the faces matched in pairs, one pair per tile (2),
+and a rigid tile on every pair (3). Steps 1 and 2 are `tools/tiling/du_tiling.py`, run once into the data file, as the form finding
+is; step 3 and what follows it are the constructor.
 
 <div class="wood-pair-grid">
   <img src="templates_tiling_1_oculus_vault_all.webp" alt="Tiled oculus vault">
@@ -56,59 +54,71 @@ The constructor is the recipe: the surface, then the band around the oculus, the
 
 ### Surface {#tiling_surface}
 
-The thrust network subdivided, the surface every tile is laid on and projected to (`Closest::mesh_point_aabb`). It is drawn
-without thickness, a tile's thickness under the tiles' bed: the mortar a flat tile's edge sinks into where the vault bends.
+The thrust network subdivided, the surface every tile is laid on (`Closest::mesh_point_aabb`), drawn without thickness.
 
 ![](templates/templates_tiling_1_oculus_vault_surface.webp)
 
-### Oculus Band {#tiling_band}
+### 1. Quadrangulation {#tiling_quadrangulation}
 
-Three running-bond courses around the oculus. The courses lie between curves half a course apart: every point of the oculus edge is
-walked on the vault straight away from its closest point of the edge until it is that far from the edge, so the curves stay true
-offsets and meet in a mitre where the oculus comes down to the ground instead of looping. A course is measured along the longer of
-its two curves, so no tile is longer than the standard tile on either side; it starts at the drop-down, every other course half a
-tile on, and what is left is one or two cut tiles before the drop-down. Around the small oculus the courses taper, so most band
-tiles are standard tiles trimmed to their cell; at the drop-down both ends of a course are trimmed half a joint off the mitre.
+The vault is grown 400 mm past its open edges in its tangent plane, less where an edge runs close to another part of itself as the
+oculus does where it comes down, so the quads cover it to the edge. It is remeshed field-aligned (Instant Meshes, the method
+QuadriFlow builds on; the paper uses QuadriFlow) at twice the cell and split into four, so every quad is near a square of half a tile
+and half a joint, 145 mm, with few singularities. The quads are then squared up on the vault (Shape-Up: the square that fits every
+face best, the faces averaged, the corners put back on the vault). The faces with a corner over the vault are kept.
+
+![](templates/templates_tiling_1_oculus_vault_quadrangulation.webp)
+
+### 2. Matching {#tiling_matching}
+
+Every two neighbouring quads may become a tile; a binary integer program (HiGHS; the paper uses Gurobi) takes the most pairs with no
+quad in two. The pattern is a reward in its objective, as the paper's staggered and running-bond terms are: every quad is labelled
+with its place in the herringbone, (i + j) mod 4 of its grid walked from the crown, which says along which side it pairs, and a pair
+that agrees with both labels is worth three instead of one. Two quads bent more than 12 degrees to each other are never paired:
+one flat tile on them would stand off the vault, so where the vault folds tight, as in the funnel where the oculus comes down, they
+stay half tiles and run down it in courses. Where the walk meets itself around the oculus and a singularity, the
+labels disagree: a reset line, along which the herringbone stops and quads are left single, as on the glass vault the paper cites.
+The example: 1823 quads, 835 pairs, 751 of them herringbone, 153 quads left single.
+
+![](templates/templates_tiling_1_oculus_vault_matching.webp)
+
+### 3. Tiles {#tiling_tiles}
+
+A rigid standard tile on every pair, at the middle of its two quads' centres, its length along them, on the plane of their corners
+(their Newell normals summed), resting on the vault; a half tile on every quad left single. Placed so, a third of the neighbouring
+tiles overlap and some joints open to 30 mm: the quads cannot all be squares of one size on a doubly curved vault, as the paper
+finds on its more curved shell.
+
+![](templates/templates_tiling_1_oculus_vault_placed.webp)
+
+### Relaxed and Cut {#tiling_cuts}
+
+Every tile slides on the vault and turns at most `max_turn_degrees`, step by step: every two neighbours are pushed apart or pulled
+together along the axis that separates them most, half each, and turned about where they meet, until the joint between them is
+`joint` wide. A tile past the open edge slides on the vault's tangent plane there, so the edge tiles move off rather than press the
+rest together. Then a tile with a corner off the vault is cut to the vault's faces around it laid into its plane, a tile still
+overlapping a lower neighbour by more than a millimetre is cut a joint off it, a half tile before a whole one, and a piece narrower
+than `min_piece_width` is left out. Every tile is flat, its thickness up from the vault, raised where the vault bulges above it.
 
 <div class="wood-pair-grid">
-  <img src="templates_tiling_1_oculus_vault_band.webp" alt="Oculus band">
-  <img src="templates_tiling_1_oculus_vault_drop_down.webp" alt="The band's mitre at the drop-down, in plan">
+  <img src="templates_tiling_1_oculus_vault_closeup.webp" alt="Herringbone at the crown">
+  <img src="templates_tiling_1_oculus_vault_corner.webp" alt="A corner support">
 </div>
 
-### Herringbone Patches {#tiling_patches}
+The funnel where the oculus comes down to the ground, from above: half tiles in courses down it.
 
-Between the corner radials, from the band's outer curve to the open edge, `patches_per_side` patches side by side. A patch's sides
-are the band's outer curve between where two network radials cross it, the open edge laid on the surface's own boundary, and the
-two radials, the seams. Its grid is the Coons patch of the four sides laid on the vault.
+![](templates/templates_tiling_1_oculus_vault_drop_down.webp)
 
-Each patch is flattened (`PatchMap`): its grid unrolled triangle by triangle from the middle column, then relaxed to the lengths of
-its edges and diagonals on the vault, no triangle let shrink below half its area so no cell turns over. A point of the plane maps
-back onto the vault through the bilinear cell holding it. The herringbone is laid exactly in the plane: a tile along x at
-m (a, a) + k (-(length + width + 2 joint), length - width), a = width + joint, and one along y at its end, so every two tiles
-meet a joint apart; it is shifted over one period to keep the most tiles whole and the fewest narrow pieces.
-
-![](templates/templates_tiling_1_oculus_vault_patches.webp)
-
-### Seams and Cuts {#tiling_cuts}
-
-The patch outline is moved in half a joint on the vault (the flat's own scale across each side), except on the open edge, and every
-tile is clipped to it in the plane: a whole tile inside, a cut tile across a seam or an edge, none past them. Back on the vault a
-whole tile is the rigid standard tile where its corners land within `fit_tolerance` of its mapped cell and no corner stands more
-than its thickness off the vault; otherwise it is fitted, the standard tile cut to its cell. Every tile is flat, as every tile is
-cut from a flat one, and one that would bend off its plane by more than its thickness is cut in two a joint apart.
-
-<div class="wood-pair-grid">
-  <img src="templates_tiling_1_oculus_vault_closeup.webp" alt="Band, herringbone and a seam">
-  <img src="templates_tiling_1_oculus_vault_corner.webp" alt="A corner in plan">
-</div>
-
-The example's tiles: 96 in the band and 855 in the field, 408 standard, 419 cut and 135 fitted, the worst standard corner 4.7 mm
-from its cell. No two tiles intersect; of 60000 points sampled on the surface all but 48 lie under a tile or in a joint at most
-13 mm wide, the rest where three cuts meet at a seam, at most 50 mm across.
+The example: 507 whole tiles and 60 half tiles, 347 tiles cut on the open edge and 123 at a reset line, 25 pieces left out; the
+joints 8.7 mm in the median and 95 % under 13.6 mm, 9 wider than 20 mm. The tiles lie on the vault's upper face; under the arch
+where the oculus comes down, the funnel's lower face shows bare, as on a built vault.
 
 \include{lineno} templates_tiling_1_oculus_vault.cpp
 
 ## References {#tiling_references}
 
-- C. Du, T. Van Mele and P. Block, IASS Annual Symposium 2023: tiling free-form vaults in patches with identical tiles,
-  cut only at the patches' seams and edges ([github.com/duchaoyu/Tiling_pattern](https://github.com/duchaoyu/Tiling_pattern)).
+- C. Du, T. Van Mele and P. Block, "Tile patterning on free-form surfaces that reduces tile cutting", IASS Annual Symposium 2023,
+  Melbourne: quadrangulation, matching by binary integer programming, and tile generation
+  ([github.com/duchaoyu/Tiling_pattern](https://github.com/duchaoyu/Tiling_pattern), the matching scripts).
+- W. Jakob, M. Tarini, D. Panozzo and O. Sorkine-Hornung, "Instant Field-Aligned Meshes", ACM Transactions on Graphics 34(6), 2015.
+- S. Bouaziz, M. Deuss, Y. Schwartzburg, T. Weise and M. Pauly, "Shape-Up: Shaping Discrete Geometry with Projections", Computer
+  Graphics Forum 31(5), 2012.
