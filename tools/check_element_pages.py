@@ -13,6 +13,8 @@ import urllib.parse
 root = pathlib.Path(__file__).resolve().parent.parent
 tools = root / "tools"
 targets = set(re.findall(r"ADD_EXE\((\w+)", (root / "CMakeLists.txt").read_text(encoding="utf-8")))
+# the templates' examples, from their submodules (each CMakeLists builds every file of its examples folder)
+targets |= {example.stem for example in root.glob("templates/*/examples/**/*.cpp")}
 TEXT_ONLY = {"Constructors", "Parameters", "Families", "Contact Parameters", "Assembly", "Typical Dimensions"}
 IMAGE = r"[\w./%@\-]+\.(?:png|webp|gif|jpg)"
 # pictures no recipe line makes yet (made by hand or by a tool outside tools/); each must go when its recipe lands

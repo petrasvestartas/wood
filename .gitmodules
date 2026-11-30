@@ -1,0 +1,72 @@
+[submodule "templates/chevron"]
+	path = templates/chevron
+	url = https://github.com/petrasvestartas/template_chevron.git
+	branch = main
+[submodule "templates/reciprocal"]
+	path = templates/reciprocal
+	url = https://github.com/petrasvestartas/template_reciprocal.git
+	branch = main
+[submodule "templates/plaited"]
+	path = templates/plaited
+	url = https://github.com/petrasvestartas/template_plaited.git
+	branch = main
+[submodule "templates/cross"]
+	path = templates/cross
+	url = https://github.com/petrasvestartas/template_cross.git
+	branch = main
+[submodule "templates/module"]
+	path = templates/module
+	url = https://github.com/petrasvestartas/template_module.git
+	branch = main
+[submodule "templates/folding_flat"]
+	path = templates/folding_flat
+	url = https://github.com/petrasvestartas/template_folding_flat.git
+	branch = main
+[submodule "templates/folding_cylindrical"]
+	path = templates/folding_cylindrical
+	url = https://github.com/petrasvestartas/template_folding_cylindrical.git
+	branch = main
+[submodule "templates/folding_developable"]
+	path = templates/folding_developable
+	url = https://github.com/petrasvestartas/template_folding_developable.git
+	branch = main
+[submodule "templates/vidy"]
+	path = templates/vidy
+	url = https://github.com/petrasvestartas/template_vidy.git
+	branch = main
+[submodule "templates/floor"]
+	path = templates/floor
+	url = https://github.com/petrasvestartas/template_floor.git
+	branch = main
+[submodule "templates/frame"]
+	path = templates/frame
+	url = https://github.com/petrasvestartas/template_frame.git
+	branch = main
+[submodule "templates/grid"]
+	path = templates/grid
+	url = https://github.com/petrasvestartas/template_grid.git
+	branch = main
+[submodule "templates/truss"]
+	path = templates/truss
+	url = https://github.com/petrasvestartas/template_truss.git
+	branch = main
+[submodule "templates/vault"]
+	path = templates/vault
+	url = https://github.com/petrasvestartas/template_vault.git
+	branch = main
+[submodule "templates/tiling"]
+	path = templates/tiling
+	url = https://github.com/petrasvestartas/template_tiling.git
+	branch = main
+[submodule "templates/loft_panels"]
+	path = templates/loft_panels
+	url = https://github.com/petrasvestartas/template_loft_panels.git
+	branch = main
+[submodule "templates/translation_shells"]
+	path = templates/translation_shells
+	url = https://github.com/petrasvestartas/template_translation_shells.git
+	branch = main
+[submodule "templates/delorme"]
+	path = templates/delorme
+	url = https://github.com/petrasvestartas/template_delorme.git
+	branch = main
