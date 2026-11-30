@@ -19,7 +19,7 @@ int main() {
         const wood_loft_panels::LoftPanelsGuide guide = wood_loft_panels::LoftPanelsGuide::from_dataset(dataset);
         const wood_loft_panels::LoftPanels shell(guide, dataset);
         scene.graft(shell, scene.add_group(dataset));
-        std::cout << fmt::format("{}: {} panels, {} seams", dataset, guide.loft.panels.size(), guide.loft.adjacency.size()) << std::endl;
+        std::cout << fmt::format("{}: {} panels, {} seams", dataset, guide.loft.panels.size(), guide.seams.size()) << std::endl;
     }
     scene.pb_dump(pb_path("live"));
 
