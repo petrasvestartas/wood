@@ -1167,6 +1167,10 @@ div.contents .wood-card img {
     background: #cf222e;
 }
 
+.wood-card-ci.running {
+    background: #e3b341;
+}
+
 /* ==================================================================
  * Landing page: the hero, then four chapters in one column, each one picture at its natural height
  * ================================================================== */
