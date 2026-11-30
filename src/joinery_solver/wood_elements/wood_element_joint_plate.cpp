@@ -5,7 +5,7 @@
 #include "wood_element_geometry.h"
 #include "wood_joint_library.h"
 #include "src/templates/cavity_border.h"
-#include "src/templates/vidy/vidy_joint_kernel.h"
+#include "src/templates/vidy_joint_kernel.h"
 
 using namespace laika_cpp;
 

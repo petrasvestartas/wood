@@ -1119,6 +1119,48 @@ div.contents .wood-card img {
     text-transform: uppercase;
 }
 
+/* a template card's repository: the GitHub mark and the last CI run on main as a circle, under its name */
+.wood-card-repo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: auto;
+    padding: 0 20px 16px;
+}
+
+.wood-card-repo [role="link"] {
+    display: inline-flex;
+    align-items: center;
+    cursor: pointer;
+    opacity: .75;
+}
+
+.wood-card-repo [role="link"]:hover, .wood-card-repo [role="link"]:focus-visible {
+    opacity: 1;
+}
+
+.wood-card-repo svg {
+    width: 18px;
+    height: 18px;
+    fill: var(--wood-fg);
+}
+
+.wood-card-ci {
+    width: 12px;
+    height: 12px;
+    border-radius: 50% !important; /* the one round thing on the square site: a status light */
+    background: #9a9a9a;
+    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .15);
+}
+
+.wood-card-ci.passing {
+    background: #2da44e;
+}
+
+.wood-card-ci.failing {
+    background: #cf222e;
+}
+
 /* ==================================================================
  * Landing page: the hero, then four chapters in one column, each one picture at its natural height
  * ================================================================== */

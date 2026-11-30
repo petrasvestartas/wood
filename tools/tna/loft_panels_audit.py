@@ -1,7 +1,7 @@
 """Per PolygonEngineering dataset: the panels lofted, the walls paired by their shared top edge, and how many of those pairs
 do not share a bottom edge: the walls whose holes the plugin drifted when it paired walls by their bottom edge.
 
-    python tools/tna/loft_panels_audit.py data/templates/loft_panels
+    python tools/tna/loft_panels_audit.py templates/loft_panels/data/templates/loft_panels
 """
 
 import json

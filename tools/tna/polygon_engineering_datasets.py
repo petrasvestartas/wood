@@ -1,8 +1,8 @@
 """The PolygonEngineering test files (github.com/petrasvestartas/PolygonEngineering/tree/main/data) as top and bottom polygons
 for the loft panels template: per face of the original surface (green) and of the offset surface (grey) its outer loop, the
-collinear points dropped, written to data/templates/loft_panels/<test>.json.
+collinear points dropped, written to templates/loft_panels/data/templates/loft_panels/<test>.json (template_loft_panels).
 
-    python tools/tna/polygon_engineering_datasets.py <PolygonEngineering/data> <wood/data/templates/loft_panels>
+    python tools/tna/polygon_engineering_datasets.py <PolygonEngineering/data> <wood/templates/loft_panels/data/templates/loft_panels>
 """
 
 import glob

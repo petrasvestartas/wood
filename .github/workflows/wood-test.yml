@@ -19,6 +19,8 @@ jobs:
 
     steps:
     - uses: actions/checkout@v4
+      with:
+        submodules: recursive # the templates under templates/
 
     - name: Install build tools
       run: |
@@ -74,11 +76,6 @@ jobs:
       run: |
         stdbuf -oL -eL timeout 600 build/joint_pins
 
-    # The loft panels: on an icosahedron whose offset corners split, every seam's pins centred on the two walls they bore.
-    - name: Loft panels
-      run: |
-        stdbuf -oL -eL timeout 600 build/loft_panels_elements
-
     # The beam dataset: every pair joined as 2024 joined it, on the boxes of its volumes, and its beams cut.
     - name: Beam joints
       run: |
@@ -92,17 +89,18 @@ jobs:
     # Butts of beams and plates drawn on lines and mid-planes: posts on a sill, a small house, every face flush and no two members overlapping.
     - name: Butt joints
       run: |
-        stdbuf -oL -eL timeout 2400 build/joint_butt
-
-    # A massing whose facets miss the pattern's rays: no sliver bays, no head past the facade
-    - name: Grid massing
-      run: |
-        stdbuf -oL -eL timeout 600 build/grid_massing
+        stdbuf -oL -eL timeout 600 build/joint_butt
 
     # Joint types and insertion vectors by points and lines: every sidecar dataset solved through the two functions gives the sidecars' joints.
     - name: Plate assignment
       run: |
         stdbuf -oL -eL timeout 600 build/plate_assignment
+
+    # Every template wood pins, on this wood: its tests (each template's own CI also runs them, with its examples, on
+    # Linux, macOS and Windows against wood main).
+    - name: Templates
+      run: |
+        ctest --test-dir build -L template --output-on-failure --timeout 2400
 
   # The committed generated sources must be what the pinned protoc makes of src/proto: a hand edit or a
   # forgotten regeneration fails here. Regenerate with `bash tools/regen_proto.sh` (C++) and `cargo build`
