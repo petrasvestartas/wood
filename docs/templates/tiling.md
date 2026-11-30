@@ -73,9 +73,11 @@ face best, the faces averaged, the corners put back on the vault). The faces wit
 Every two neighbouring quads may become a tile; a binary integer program (HiGHS; the paper uses Gurobi) takes the most pairs with no
 quad in two. The pattern is a reward in its objective, as the paper's staggered and running-bond terms are: every quad is labelled
 with its place in the herringbone, (i + j) mod 4 of its grid walked from the crown, which says along which side it pairs, and a pair
-that agrees with both labels is worth three instead of one. Where the walk meets itself around the oculus and a singularity, the
+that agrees with both labels is worth three instead of one. Two quads bent more than 12 degrees to each other are never paired:
+one flat tile on them would stand off the vault, so where the vault folds tight, as in the funnel where the oculus comes down, they
+stay half tiles and run down it in courses. Where the walk meets itself around the oculus and a singularity, the
 labels disagree: a reset line, along which the herringbone stops and quads are left single, as on the glass vault the paper cites.
-The example: 1823 quads, 852 pairs, 806 of them herringbone, 119 quads left single.
+The example: 1823 quads, 835 pairs, 751 of them herringbone, 153 quads left single.
 
 ![](templates/templates_tiling_1_oculus_vault_matching.webp)
 
@@ -102,11 +104,13 @@ than `min_piece_width` is left out. Every tile is flat, its thickness up from th
   <img src="templates_tiling_1_oculus_vault_corner.webp" alt="A corner support">
 </div>
 
+The funnel where the oculus comes down to the ground, from above: half tiles in courses down it.
+
 ![](templates/templates_tiling_1_oculus_vault_drop_down.webp)
 
-The example: 518 whole tiles and 39 half tiles, 325 tiles cut on the open edge and 148 at a reset line, 33 pieces left out; the
-joints 8.7 mm in the median and 95 % under 14.4 mm, 31 wider than 20 mm. The drop-down, where the oculus comes to the ground, is
-too sharp a fold for the field-aligned quads: the narrow fin under it is left without tiles.
+The example: 507 whole tiles and 60 half tiles, 347 tiles cut on the open edge and 123 at a reset line, 25 pieces left out; the
+joints 8.7 mm in the median and 95 % under 13.6 mm, 9 wider than 20 mm. The tiles lie on the vault's upper face; under the arch
+where the oculus comes down, the funnel's lower face shows bare, as on a built vault.
 
 \include{lineno} templates_tiling_1_oculus_vault.cpp
 
