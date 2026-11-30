@@ -53,6 +53,7 @@ static std::shared_ptr<JointBeamElement> butterfly_key(const Element& a, const E
 static std::shared_ptr<JointBeamElement> centred_pins(const Element& a, const Element& b, const InteractionContactFace& contact, double radius = 4.0, double length = 30.0, double offset = 50.0, ...);
 static std::shared_ptr<JointBeamElement> skewed_pins(const Element& a, const Element& b, const InteractionContactFace& contact, double radius = 4.0, double depth = 60.0, double lean = 45.0, double offset = 20.0, ...);
 static std::shared_ptr<JointBeamElement> headed_pins(const Element& through, const Element& into, const InteractionContactFace& contact, PinLayout layout, size_t count = 2, double offset = 20.0, double shift = 0.0, double radius = 2.0, double length = 200.0, int sides = 16);
+static std::shared_ptr<JointBeamElement> keyed_lierne(const Element& lierne, const std::vector<const Element*>& boards, const Plane& arch, const Vector& through, double thickness, const std::array<double, 2>& section, const std::array<double, 3>& key = {217.0, 68.0, 27.0}, double clearance = 1.5, ...);
 
 std::shared_ptr<Interaction> interaction(size_t target) const;
 std::vector<std::shared_ptr<JointElement>> children() const;

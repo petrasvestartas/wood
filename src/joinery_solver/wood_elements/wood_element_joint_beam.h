@@ -320,6 +320,27 @@ public:
         int sides = 16
     );
 
+    /// Delorme's keyed lierne (Nouvelles inventions, 1561, f. 8v): a straight lierne through a mortise in every board of an arch
+    /// of plies, locked by a key through a slot in it against each face of the arch, with two pins through all the plies either
+    /// side of it that hold the boards of the plies together. arch is the arch's middle plane, its origin on the lierne's axis,
+    /// x along the arch, y out of it; through the lierne's direction, any but in the arch's plane; thickness the arch's across
+    /// its plies; section the lierne's width along x and height along y; key a key's length along y (the arch's depth), width
+    /// along x and thickness along the lierne. The targets are the lierne, then the boards; null when the lierne runs in the
+    /// arch's plane.
+    static std::shared_ptr<JointBeamElement> keyed_lierne(
+        const Element& lierne,
+        const std::vector<const Element*>& boards,
+        const Plane& arch,
+        const Vector& through,
+        double thickness,
+        const std::array<double, 2>& section,
+        const std::array<double, 3>& key = {217.0, 68.0, 27.0},
+        double clearance = 1.5,
+        double pin_radius = 7.0,
+        double pin_offset = 60.0,
+        int pin_sides = 16
+    );
+
     /// A joint of the library, data/joints/*.yaml, by its design name (notched_oblique_thrust, blind_mortise_tenon, ...):
     /// a the member it ends, b the member it ends on; parameters override the record's, shares of the members' sizes; more
     /// members, the record's c, d, ..., are its targets after b, each cut from a box around it named by its letter.

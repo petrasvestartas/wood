@@ -2863,6 +2863,96 @@ static std::optional<Vector> level_axis(const Element& element) {
     return axis.normalized();
 }
 
+std::shared_ptr<JointBeamElement> JointBeamElement::keyed_lierne(
+    const Element& lierne,
+    const std::vector<const Element*>& boards,
+    const Plane& arch,
+    const Vector& through,
+    double thickness,
+    const std::array<double, 2>& section,
+    const std::array<double, 3>& key,
+    double clearance,
+    double pin_radius,
+    double pin_offset,
+    int pin_sides
+) {
+
+    // the frame: x along the arch, y out of it, the lierne's axis through it
+    const Vector x = arch.x_axis().normalized();
+    const Vector y = arch.y_axis().normalized();
+    const Vector normal = x.cross(y).normalized();
+    Vector axis = through.normalized();
+    if (axis.dot(normal) < 0.0)
+        axis = -axis;
+    const double square = axis.dot(normal);
+
+    if (square < 1e-3)
+        return nullptr;
+
+    // a box around the lierne's axis: its rectangle across x and y, from start to end along the axis
+    const Point& origin = arch.origin();
+    const auto box = [&](double half_x, double half_y, double centre, double start, double end) {
+        std::array<Polyline, 2> loops;
+        const std::array<double, 2> stations = {start, end};
+        for (size_t k = 0; k < 2; k++) {
+            const Point middle = origin + y * centre + axis * stations[k];
+            loops[k] = Polyline({
+                middle - x * half_x - y * half_y,
+                middle + x * half_x - y * half_y,
+                middle + x * half_x + y * half_y,
+                middle - x * half_x + y * half_y,
+            }).closed();
+        }
+        return loops;
+    };
+
+    // the arch's faces along the lierne, and the keys bearing on them
+    const double face = 0.5 * thickness / square;
+    const std::array<double, 2> keys = {-face - 0.5 * key[2], face + 0.5 * key[2]};
+
+    const std::shared_ptr<JointBeamElement> joint = std::make_shared<JointBeamElement>();
+    joint->name = "connector_lierne";
+    joint->is_visible = true;
+    joint->targets = {lierne.guid()};
+    for (const Element* board : boards)
+        joint->targets.push_back(board->guid());
+
+    // the keys: a box through the lierne's slot along y, as long as the arch is deep, bearing on its face
+    for (double station : keys)
+        joint->parts.push_back(box(0.5 * key[1], 0.5 * key[0], 0.0, station - 0.5 * key[2], station + 0.5 * key[2]));
+
+    // the lierne's two slots, one per key, through its height
+    std::vector<std::array<Polyline, 2>> slots;
+    for (double station : keys)
+        slots.push_back(box(0.5 * key[1] + clearance, 0.5 * section[1] + clearance, 0.0, station - 0.5 * key[2], station + 0.5 * key[2]));
+    joint->cutters.push_back(slots);
+
+    // every board's mortise: the lierne's section and the clearance, through the arch along the lierne
+    const std::array<Polyline, 2> mortise =
+        box(0.5 * section[0] + clearance, 0.5 * section[1] + clearance, 0.0, -face - clearance, face + clearance);
+    for (size_t b = 0; b < boards.size(); b++)
+        joint->cutters.push_back({mortise});
+
+    // the pins through every ply, either side of the lierne, a clearance proud of both faces so no hole ends on one
+    for (double side : {-1.0, 1.0}) {
+        const Point station = origin + x * (side * (0.5 * section[0] + pin_offset));
+        joint->drill_lines.push_back(Line::from_points(
+            station - normal * (0.5 * thickness + clearance), station + normal * (0.5 * thickness + clearance)
+        ));
+    }
+    joint->line_radius = pin_radius;
+    joint->chord_tolerance = sides_tolerance(pin_radius, pin_sides);
+
+    // the lierne slides out along its axis, the boards off it the other way, the keys out of the arch
+    joint->insertions = {axis};
+    for (size_t b = 0; b < boards.size(); b++)
+        joint->insertions.push_back(-axis);
+    joint->insertions.push_back(y);
+    joint->insertions.push_back(y);
+
+    return joint;
+}
+
 std::shared_ptr<JointBeamElement> JointBeamElement::skewed_pins(
     const Element& a,
     const Element& b,
