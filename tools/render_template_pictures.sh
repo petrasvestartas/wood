@@ -267,21 +267,18 @@ if [ "$FAMILY" = all ] || [ "$FAMILY" = vault ]; then
 fi
 
 if [ "$FAMILY" = all ] || [ "$FAMILY" = tiling ]; then
-    TILING1_SCENE="$(mktemp -d)/tiling1.pb"
-    "${RENDER[@]}" --scene "$TILING1_SCENE" templates_tiling_1_oculus_vault surface quadrangulation
-    "${RENDER[@]}" --scene "$TILING1_SCENE" --view top --name matching templates_tiling_1_oculus_vault quadrangulation+matching
-    "${RENDER[@]}" --scene "$TILING1_SCENE" --name placed templates_tiling_1_oculus_vault surface+placed
-    "${RENDER[@]}" --scene "$TILING1_SCENE" --name all templates_tiling_1_oculus_vault surface+tiles
-    "${RENDER[@]}" --scene "$TILING1_SCENE" --view top --name plan templates_tiling_1_oculus_vault surface+tiles
-    "${RENDER[@]}" --scene "$TILING1_SCENE" --size 7200x4800 --crop 0.3,0.25,0.6,0.55 --name closeup templates_tiling_1_oculus_vault surface+tiles
-    "${RENDER[@]}" --scene "$TILING1_SCENE" --turn 135 --size 7200x4800 --crop 0.15,0.05,0.5,0.4 --name drop_down templates_tiling_1_oculus_vault surface+tiles
-    "${RENDER[@]}" --scene "$TILING1_SCENE" --size 7200x4800 --crop 0.28,0.62,0.52,0.92 --name corner templates_tiling_1_oculus_vault surface+tiles
+    SAIL_SCENE="$(mktemp -d)/sail.pb"
+    SAIL=lips+ring_1+ring_2+ring_3+ring_4+ring_5+ring_6+ring_7+ring_8
+    "${RENDER[@]}" --scene "$SAIL_SCENE" --name all templates_tiling_1_sail_vault "$SAIL"
+    "${RENDER[@]}" --scene "$SAIL_SCENE" --view eye --name front templates_tiling_1_sail_vault "$SAIL"
+    "${RENDER[@]}" --scene "$SAIL_SCENE" --view top --name plan templates_tiling_1_sail_vault "$SAIL"
+    "${RENDER[@]}" --scene "$SAIL_SCENE" --name lips templates_tiling_1_sail_vault surface+lips
+    "${RENDER[@]}" --scene "$SAIL_SCENE" templates_tiling_1_sail_vault surface
     GUASTAVINO_SCENE="$(mktemp -d)/guastavino.pb"
-    GUASTAVINO=piers+skewbacks+tie_rods+layer_0+layer_1
+    GUASTAVINO=piers+skewbacks+tie_rods+layer_0
     "${RENDER[@]}" --scene "$GUASTAVINO_SCENE" --name all templates_tiling_2_guastavino_vault "$GUASTAVINO"
     "${RENDER[@]}" --scene "$GUASTAVINO_SCENE" --view eye --name front templates_tiling_2_guastavino_vault "$GUASTAVINO"
     "${RENDER[@]}" --scene "$GUASTAVINO_SCENE" --view top --name plan templates_tiling_2_guastavino_vault "$GUASTAVINO"
-    "${RENDER[@]}" --scene "$GUASTAVINO_SCENE" --name first_layer templates_tiling_2_guastavino_vault piers+skewbacks+tie_rods+layer_0
     "${RENDER[@]}" --scene "$GUASTAVINO_SCENE" --name supports templates_tiling_2_guastavino_vault piers+skewbacks+tie_rods+intrados
 fi
 
