@@ -268,10 +268,10 @@ fi
 
 if [ "$FAMILY" = all ] || [ "$FAMILY" = tiling ]; then
     SAIL_SCENE="$(mktemp -d)/sail.pb"
-    SAIL=lips+ring_1+ring_2+ring_3+ring_4+ring_5+ring_6+ring_7+ring_8
-    "${RENDER[@]}" --scene "$SAIL_SCENE" --name all templates_tiling_1_sail_vault "$SAIL"
-    "${RENDER[@]}" --scene "$SAIL_SCENE" --view eye --name front templates_tiling_1_sail_vault "$SAIL"
-    "${RENDER[@]}" --scene "$SAIL_SCENE" --view top --name plan templates_tiling_1_sail_vault "$SAIL"
+    "${RENDER[@]}" --scene "$SAIL_SCENE" --name all templates_tiling_1_sail_vault lips+web_0+web_1
+    "${RENDER[@]}" --scene "$SAIL_SCENE" --view eye --name front templates_tiling_1_sail_vault lips+web_0+web_1
+    "${RENDER[@]}" --scene "$SAIL_SCENE" --view top --name plan templates_tiling_1_sail_vault lips+web_0
+    "${RENDER[@]}" --scene "$SAIL_SCENE" --name first_layer templates_tiling_1_sail_vault lips+web_0
     "${RENDER[@]}" --scene "$SAIL_SCENE" --name lips templates_tiling_1_sail_vault surface+lips
     "${RENDER[@]}" --scene "$SAIL_SCENE" templates_tiling_1_sail_vault surface
     GUASTAVINO_SCENE="$(mktemp -d)/guastavino.pb"
