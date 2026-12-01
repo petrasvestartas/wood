@@ -316,7 +316,7 @@ fi
 
 if [ "$FAMILY" = all ] || [ "$FAMILY" = delorme ]; then
     DELORME_SCENE="$(mktemp -d)/delorme.pb"
-    "${RENDER[@]}" --scene "$DELORME_SCENE" templates_delorme_1_roofs semicircular pointed basket_handle composite straight_boards dome
+    "${RENDER[@]}" --scene "$DELORME_SCENE" templates_delorme_1_roofs semicircular semicircular_flat pointed pointed_flat basket_handle basket_handle_flat composite composite_flat barrel_vault barrel_vault_flat dome dome_flat
 fi
 # the library's trusses and the Pratt truss: every scene the examples write as truss_*.pb, one picture each
 if [ "$FAMILY" = all ] || [ "$FAMILY" = truss ]; then
