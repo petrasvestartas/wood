@@ -2,132 +2,116 @@
 
 [TOC]
 
-Philibert de l'Orme's 1561 small-timber vault and dome construction system (*charpente à petits bois*, `DelormeGuide` and `DelormeSystem` in `src/templates/delorme/delorme.h`), after *Nouvelles inventions pour bien bastir et à petits fraiz* (Paris, 1561) and Legrand, Molinos and André-Jacob Roubo's 39 m hemispherical cupola at the *Halle au Blé* (Paris, 1782–1783). Short, thin flat boards (~4 French *pieds*, 1.1–1.3 m long) stand on edge in two or three side-by-side plies with running-bond (*quinconce*) stagger, keyed end-to-end by central stub-tenons (*tenon et entaille*), pegged across overlapped plies by wooden *chevilles*, and cinched laterally without iron nails by straight transverse *liernes* and twin opposing tapered wedges (*clavettes*) driven tight against both cheeks of every rib.
+Philibert de l'Orme's roofs of short boards, after *Nouvelles inventions pour bien bastir et à petits fraiz* (Paris, 1561), folio numbers from the 1561 text (Morel edition, CESR Tours). One class, `Delorme(DelormeGuide)` in `src/templates/delorme/delorme.h`, builds every roof from its guide; the guide's presets are the cases below, all made by one example side by side.
 
-<div class="wood-card-grid cols-4">
-  <a class="wood-card" href="#delorme_arch_detail">
-    <img src="templates_delorme_1_arch_detail_arch_bay.webp" alt="1561 Three-Rib Bay">
-    <span class="wood-card-title">1561 Three-Rib Bay</span>
+<div class="wood-card-grid cols-3">
+  <a class="wood-card" href="#delorme_semicircular">
+    <img src="templates_delorme_1_roofs_semicircular.webp" alt="Semicircular Roof">
+    <span class="wood-card-title">Semicircular Roof</span>
   </a>
-  <a class="wood-card" href="#delorme_barrel_vault">
-    <img src="templates_delorme_2_barrel_vault_semicircular.webp" alt="Three-Ply Barrel Vault">
-    <span class="wood-card-title">Three-Ply Barrel Vault</span>
+  <a class="wood-card" href="#delorme_pointed">
+    <img src="templates_delorme_1_roofs_pointed.webp" alt="Pointed Roof">
+    <span class="wood-card-title">Pointed Roof</span>
   </a>
-  <a class="wood-card" href="#delorme_imperiale">
-    <img src="templates_delorme_2_barrel_vault_pointed_imperiale.webp" alt="Pointed Impériale Roof">
-    <span class="wood-card-title">Pointed Impériale Roof</span>
+  <a class="wood-card" href="#delorme_basket_handle">
+    <img src="templates_delorme_1_roofs_basket_handle.webp" alt="Basket-Handle Ceiling">
+    <span class="wood-card-title">Basket-Handle Ceiling</span>
+  </a>
+  <a class="wood-card" href="#delorme_composite">
+    <img src="templates_delorme_1_roofs_composite.webp" alt="Composite Section">
+    <span class="wood-card-title">Composite Section</span>
+  </a>
+  <a class="wood-card" href="#delorme_straight_boards">
+    <img src="templates_delorme_1_roofs_straight_boards.webp" alt="Straight Boards">
+    <span class="wood-card-title">Straight Boards</span>
   </a>
   <a class="wood-card" href="#delorme_dome">
-    <img src="templates_delorme_3_dome_dome_extrados.webp" alt="Halle au Blé Cupola">
-    <span class="wood-card-title">Halle au Blé Cupola</span>
-  </a>
-  <a class="wood-card" href="#delorme_dome">
-    <img src="templates_delorme_3_dome_dome_intrados.webp" alt="Cupola Intrados">
-    <span class="wood-card-title">Cupola Intrados</span>
-  </a>
-  <a class="wood-card" href="#delorme_crossed_vault">
-    <img src="templates_delorme_4_crossed_vault_groin_vault.webp" alt="Crossed Groin Pavilion">
-    <span class="wood-card-title">Crossed Groin Pavilion</span>
-  </a>
-  <a class="wood-card" href="#delorme_funicular">
-    <img src="templates_delorme_4_crossed_vault_funicular_catenary.webp" alt="Catenary Funicular Vault">
-    <span class="wood-card-title">Catenary Funicular Vault</span>
-  </a>
-  <a class="wood-card" href="#delorme_assembly_sequence">
-    <img src="assembly_templates_delorme_1_arch_detail.gif" alt="Assembly Sequence">
-    <span class="wood-card-title">Assembly Sequence</span>
+    <img src="templates_delorme_1_roofs_dome.webp" alt="Dome">
+    <span class="wood-card-title">Dome</span>
   </a>
 </div>
 
-## Parameters
+## The system
+
+- **Arches**: every arch is `plies` side-by-side plies of short flat boards with their joints staggered (*en liaison*), each ply starting with a part board one share longer than the ply before (f. 7v), every end cut towards the arch's centre (f. 9v). A curved board is a `FaceCurvedElement` between its outer and inner arcs on both faces, exact rational circles, so its cheeks are flat and its edges exact cylinders; a straight board is a `FacePlanarElement`, one chord. An arch's middle line is an `ArchLine` of circular arcs: `semicircle`, `pointed`, `basket_handle` or `meridian`.
+- **Wall plates**: every arch stands on a straight wall plate (*plate-forme*, 1 *pied* × 9 *pouces*, f. 6v) along its springing, or on a ring of straight plates under a dome; each foot is pinned on the plate through their face contact.
+- **Liernes**: straight, 4 × 1 *pouce* (108 × 27 mm), through a mortise in every board they cross, one at every joint of a ply, so every `board_length / plies` along the arch (f. 8v). A lierne crosses `lierne_bays` bays; the next row along the arch takes the bays between, a checkerboard.
+- **Keyed crossings**: where a lierne crosses an arch, `JointBeamElement::keyed_lierne` makes the mortise through every board there, a key (*clef*, 2½ × 1 *pouce*, as long as the arch is deep) through a slot in the lierne against each face of the arch, and two pegs (*chevilles*) through all the plies beside the lierne that hold the plies together (f. 8v, 10).
+
+```cpp
+explicit Delorme(const DelormeGuide& guide = DelormeGuide(), const std::string& name = "delorme");
+
+static DelormeGuide DelormeGuide::semicircular();
+static DelormeGuide DelormeGuide::pointed();
+static DelormeGuide DelormeGuide::basket_handle();
+static DelormeGuide DelormeGuide::composite();
+static DelormeGuide DelormeGuide::straight_boards();
+static DelormeGuide DelormeGuide::dome();
+```
 
 | Parameter | Default | Description |
 | --- | --- | --- |
-| `kind` | `SemicircularBarrel` | `SemicircularBarrel`, `PointedImperiale`, `HemisphericalDome`, `CrossedGroin` or `CustomRibs` |
-| `span`, `rise`, `length` | `4800`, `2400`, `3200` | Clear span (or dome diameter), crown height above `z = 0`, and bay depth in mm |
-| `n_ribs`, `n_plies` | `4`, `2` | Number of arch / meridian ribs and side-by-side overlapped board plies (`2` or `3`) |
-| `plank_length` | `1200.0` | Target chord length of each short flat plank (~4 French *pieds*) in mm |
-| `rib_depth`, `plank_thickness` | `220.0`, `34.0` | Radial board depth (~8–9 *pouces*) and board thickness (~1.25 *pouces*) in mm |
-| `stub_tenon_length`, `stub_tenon_ratio` | `26.0`, `0.34` | Central edgewise butt stub-tenon length and depth ratio (*tenon et entaille*) |
-| `lierne_spacing`, `lierne_width`, `lierne_height` | `950`, `34`, `68` | Arc pitch and rectangular section of transverse or chordal binding *liernes* in mm |
-| `clavette_width`, `clavette_length`, `clavette_taper` | `16`, `148`, `3` | Dimensions of the twin opposing tapered wooden wedges clamping each rib's outer cheeks |
-| `cheville_radius` | `8.0` | Radius of cylindrical wooden alignment pegs bored across staggered overlaps in mm |
-| `oculus_radius`, `flat_springing` | `580.0`, `true` | Compression oculus curb radius on domes and horizontal springing trim on `z = 0` |
+| `lines` | `{ArchLine::semicircle(6000)}` | Every arch's middle line; a composite roof has two |
+| `plan`, `arches`, `spacing` | `PARALLEL`, `9`, `650` | Arches side by side along y, or `RADIAL` meridians of a dome; how many; 2 *pieds* between them |
+| `curved`, `plies` | `true`, `2` | Boards sawn to the curve or straight chords; plies side by side |
+| `board_length`, `board_depth`, `board_thickness` | `1299`, `217`, `27` | 4 *pieds*, 8 *pouces*, 1 *pouce* |
+| `lierne_bays`, `lierne_section`, `lierne_overhang` | `1`, `{108, 27}`, `40` | Bays a lierne crosses, its section along the arch and through its depth, beyond its last keys |
+| `key`, `pin_radius` | `{217, 68, 27}`, `7` | A key along the arch's depth, along the arch and along the lierne; the pegs |
+| `plate_section`, `plate_overhang` | `{325, 244}`, `300` | The wall plate across and up, beyond the last arches |
 
 ---
 
-## 1561 Treatise Three-Rib Vault Bay {#delorme_arch_detail}
+## Semicircular Roof {#delorme_semicircular}
 
-Reconstructs the canonical woodcut of Philibert de l'Orme's *Nouvelles inventions pour bien bastir et à petits fraiz* (1561). Each curved rib comprises two side-by-side plies of short flat boards sawn to curved extrados and intrados facets, staggered by half a board length so every radial butt seam (`tenon et entaille`) is bridged at mid-plank by its companion ply. Continuous rectangular *liernes* pass perpendicularly through aligned mid-depth mortises across all three ribs and lock every rib from both sides with tapered *clavettes*.
+His ordinary roof (f. 6v–10): a semicircle of 6 m on arches 2 *pieds* (650 mm) apart, nine in his roof and a bay of four here, two plies of boards 4 *pieds* × 8 *pouces* × 1 *pouce* (1299 × 217 × 27 mm) sawn to the curve, the plies' joints half a board apart, every end cut towards the arch's centre.
 
-<div class="wood-pair-grid">
-  <img src="templates_delorme_1_arch_detail_arch_bay.webp" alt="Delorme 1561 three-rib vaulted bay with liernes, clavettes and chevilles">
-  <img src="templates_delorme_1_arch_detail_arch_intrados.webp" alt="Intrados soffit view showing side-by-side staggered planks and wedged lierne keys">
-</div>
-
-\include{lineno} templates_delorme_1_arch_detail.cpp
+![](templates/templates_delorme_1_roofs_semicircular.webp)
 
 ---
 
-## Semicircular Three-Ply Barrel Vault & Pointed Impériale Roof {#delorme_barrel_vault}
+## Pointed Roof {#delorme_pointed}
 
-`DelormeGuide::barrel` with `n_plies = 3` offsets consecutive side-by-side plies by one-third of a plank length (`quinconce` 3-ply stagger) for long-span halls where bending continuity across radial butt seams must retain two-thirds of the composite section at every joint.
+The *tiers-point* (f. 21): two arcs of 4.5 m, three quarters of the span, from centres on the springing line, meeting at the apex; three plies, each half laid from its own springing, every apex board sawn to end on the plumb plane through the apex: each of its arcs stops where it meets that plane, so the board needs no cut after.
 
-![](templates/templates_delorme_2_barrel_vault_semicircular.webp)
-
-### Pointed Comble à l'Impériale (*Carène de Navire*) {#delorme_imperiale}
-
-`DelormeGuide::pointed_imperiale` forms Delorme's inverted ship-hull roof from two circular arcs springing vertically from level wall plates and meeting at a pointed ridge miter, partitioning each slope independently so no plank spans across the crown kink.
-
-![](templates/templates_delorme_2_barrel_vault_pointed_imperiale.webp)
-
-\include{lineno} templates_delorme_2_barrel_vault.cpp
+![](templates/templates_delorme_1_roofs_pointed.webp)
 
 ---
 
-## Halle au Blé Hemispherical Cupola {#delorme_dome}
+## Basket-Handle Ceiling {#delorme_basket_handle}
 
-`DelormeGuide::dome` arranges `n_ribs` radial two-ply meridian ribs around a segmented compression oculus ring (`curbs`), following Legrand, Molinos and Roubo's 1783 timber dome over the Paris *Halle au Blé*. Straight chordal *liernes* alternate between even and odd sector rings along the meridian arc so adjacent latitude keyholes and *clavettes* stay clear of one another while cinching every meridian rib into a rigid shell.
+The *anse de panier* (f. 23v), after the hall ceiling at Limours: three arcs, the side ones turning 60°, a span of 6 m rising 2 m; boards cross from one arc to the next without a break.
 
-<div class="wood-pair-grid">
-  <img src="templates_delorme_3_dome_dome_extrados.webp" alt="Halle au Ble hemispherical Delorme dome extrados with oculus curb and staggered chordal liernes">
-  <img src="templates_delorme_3_dome_dome_intrados.webp" alt="Hemispherical Delorme cupola intrados view looking up into the compression oculus">
-</div>
-
-\include{lineno} templates_delorme_3_dome.cpp
+![](templates/templates_delorme_1_roofs_basket_handle.webp)
 
 ---
 
-## Crossed Groin Pavilion & Catenary Funicular Vault {#delorme_crossed_vault}
+## Composite Section {#delorme_composite}
 
-`DelormeGuide::crossed_vault` frames a square groin pavilion from four facade portal arches and four diagonal groin ribs converging on an octagonal crown curb, linked across their haunches by diagonal chordal *liernes* and *clavettes*.
+The composite section (f. 21v–23v): a semicircle inside an equilateral pointed roof, both on one wide wall plate, the attic floor (*galetas*) between them; each arch its own plies, liernes and keys.
 
-![](templates/templates_delorme_4_crossed_vault_groin_vault.webp)
+![](templates/templates_delorme_1_roofs_composite.webp)
 
-### Custom Funicular Catenary Ribs {#delorme_funicular}
+---
 
-Passing user-defined `DelormeRibCurve` profiles directly to `DelormeGuide(params, custom_ribs)` applies the same running-bond plank lamination, stub-tenon butts, *chevilles*, *liernes* and *clavettes* to inverted catenary funicular vaults and free-form planar rib families.
+## Straight Boards {#delorme_straight_boards}
 
-![](templates/templates_delorme_4_crossed_vault_funicular_catenary.webp)
+A pointed roof of three plies whose boards are straight on purpose, each a single chord between its two ends on the arch, not a curve in facets; the liernes pass at the average of the plies' chords, as in the reconstruction of the photographs, boards 3 *pieds* long.
 
-\include{lineno} templates_delorme_4_crossed_vault.cpp
+![](templates/templates_delorme_1_roofs_straight_boards.webp)
 
-<!-- assembly:begin -->
-## Assembly Sequence {#delorme_assembly_sequence}
+---
 
-First the compression oculus curb where there is one, then every multi-ply rib plank by plank in running-bond stagger along its stub-tenon butt tangent, then the wooden chevilles across the overlapped plies, then the straight liernes threaded endwise through the aligned rib mortises, and last the twin opposing tapered clavettes driven through the lierne keyholes against both outer cheeks of every rib. Every move is a `ModuleSequence` move: the module taken apart piece by piece, each piece swept as a solid against every piece still in, the moving ones drawn brown, a GIF per kind of module and one of the whole.
+## Dome {#delorme_dome}
 
-| assembly | | |
-|---|---|---|
-| **1561 three-rib bay**, 86 elements, 85 moves | | |
-| ![ribs, 33 pieces](assembly/assembly_templates_delorme_1_arch_detail_ribs.gif) ribs, 33 pieces | ![templates delorme 1 arch detail, 54 pieces](assembly/assembly_templates_delorme_1_arch_detail.gif) templates delorme 1 arch detail, 54 pieces |  |
-| **Barrel and pointed imperiale**, 363 elements, 361 moves | | |
-| ![ribs, 72 pieces](assembly/assembly_templates_delorme_2_barrel_vault_pointed_imperiale_ribs.gif) ribs, 72 pieces | ![pointed imperiale, 105 pieces](assembly/assembly_templates_delorme_2_barrel_vault_pointed_imperiale.gif) pointed imperiale, 105 pieces | ![ribs, 80 pieces](assembly/assembly_templates_delorme_2_barrel_vault_semicircular_ribs.gif) ribs, 80 pieces |
-| ![semicircular, 108 pieces](assembly/assembly_templates_delorme_2_barrel_vault_semicircular.gif) semicircular, 108 pieces |  |  |
-| **Halle au Ble cupola**, 444 elements, 443 moves | | |
-| ![ribs, 120 pieces](assembly/assembly_templates_delorme_3_dome_ribs.gif) ribs, 120 pieces | ![templates delorme 3 dome, 325 pieces](assembly/assembly_templates_delorme_3_dome.gif) templates delorme 3 dome, 325 pieces |  |
-| **Crossed groin and funicular**, 298 elements, 296 moves | | |
-| ![ribs, 52 pieces](assembly/assembly_templates_delorme_4_crossed_vault_funicular_catenary_ribs.gif) ribs, 52 pieces | ![funicular catenary, 79 pieces](assembly/assembly_templates_delorme_4_crossed_vault_funicular_catenary.gif) funicular catenary, 79 pieces | ![ribs, 80 pieces](assembly/assembly_templates_delorme_4_crossed_vault_groin_vault_ribs.gif) ribs, 80 pieces |
-| ![groin vault, 89 pieces](assembly/assembly_templates_delorme_4_crossed_vault_groin_vault.gif) groin vault, 89 pieces |  |  |
+The dome (f. 32–33v): meridians of 4 m radius up to an open crown of 1.2 m, sixteen in the preset and eight here, each foot on a straight plate of a ring; the liernes are chords between neighbouring meridians, keyed on both, every other bay in a row and the bays between in the next.
 
-<!-- assembly:end -->
+![](templates/templates_delorme_1_roofs_dome.webp)
+
+---
+
+## Example {#delorme_example}
+
+Every roof is shown as a short bay of four arches, the dome with eight meridians, so every board, lierne, key and pin reads; the presets keep Delorme's own counts.
+
+
+\include{lineno} templates_delorme_1_roofs.cpp

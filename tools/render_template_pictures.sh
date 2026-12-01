@@ -315,12 +315,8 @@ if [ "$FAMILY" = all ] || [ "$FAMILY" = vidy ]; then
 fi
 
 if [ "$FAMILY" = all ] || [ "$FAMILY" = delorme ]; then
-    "${RENDER[@]}" --name arch_bay templates_delorme_1_arch_detail ribs+liernes+clavettes+chevilles
-    "${RENDER[@]}" --view bottom --name arch_intrados templates_delorme_1_arch_detail ribs+liernes+clavettes+chevilles
-    "${RENDER[@]}" templates_delorme_2_barrel_vault semicircular pointed_imperiale
-    "${RENDER[@]}" --name dome_extrados templates_delorme_3_dome ribs+liernes+clavettes+chevilles+curbs
-    "${RENDER[@]}" --view bottom --name dome_intrados templates_delorme_3_dome ribs+liernes+clavettes+chevilles+curbs
-    "${RENDER[@]}" templates_delorme_4_crossed_vault groin_vault funicular_catenary
+    DELORME_SCENE="$(mktemp -d)/delorme.pb"
+    "${RENDER[@]}" --scene "$DELORME_SCENE" templates_delorme_1_roofs semicircular pointed basket_handle composite straight_boards dome
 fi
 # the library's trusses and the Pratt truss: every scene the examples write as truss_*.pb, one picture each
 if [ "$FAMILY" = all ] || [ "$FAMILY" = truss ]; then

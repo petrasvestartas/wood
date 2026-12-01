@@ -86,8 +86,9 @@ await send("Page.navigate", { url: "https://petrasvestartas.github.io/laika/" + 
 // the scene is in when the viewer logs it, up to two minutes under load; the commands then typed into the command line once more, since
 // under load the scene can arrive after the ones in the URL ran and a Fit on nothing leaves the camera off the scene; then a moment for the shading
 for (let i = 0; i < 600 && !logs.some((line) => /^scene '/.test(line)); i++) await sleep(200);
-// a big scene keeps loading after its manifest: two seconds per MB, up to two minutes
-const load_ms = process.env.SHOT_PB ? Math.min(120000, 1500 + 2000 * (readFileSync(process.env.SHOT_PB).length / 1e6)) : 1500;
+// a big scene keeps loading after its manifest: two seconds per MB, up to two minutes; SHOT_WAIT=<ms> waits that long instead, for
+// a scene of many exact solids the viewer tessellates for longer
+const load_ms = process.env.SHOT_WAIT ? Number(process.env.SHOT_WAIT) : process.env.SHOT_PB ? Math.min(120000, 1500 + 2000 * (readFileSync(process.env.SHOT_PB).length / 1e6)) : 1500;
 await sleep(load_ms);
 for (const command of commands) {
   await send("Input.insertText", { text: command });
