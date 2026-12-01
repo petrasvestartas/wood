@@ -1,4 +1,4 @@
-// node --experimental-websocket screenshot_viewer.mjs <out.png> [command ...]: opens the hosted Session Viewer (petrasvestartas.github.io/session, the docs' Arctic look) in a Chrome window on the GPU with the commands as ?cmd=, waits for the scene, screenshots.
+// node --experimental-websocket screenshot_viewer.mjs <out.png> [command ...]: opens the hosted laika viewer (petrasvestartas.github.io/laika, the docs' Arctic look) in a Chrome window on the GPU with the commands as ?cmd=, waits for the scene, screenshots.
 // SHOT_ZOOM (default 1) zooms the page as the browser's zoom does, and the pens with it; SHOT_SCALE=2 writes the 1600 x 1000 picture at 3200 x 2000.
 // SHOT_QUERY adds viewer settings to the URL: SHOT_QUERY=thickness=0.5 draws the mesh edges thin under the Arctic outlines.
 // SHOT_PB=<file.pb> shows that scene instead of the published one: served from this machine on 127.0.0.1 as a one-item scene the
@@ -82,7 +82,7 @@ const zoom = Number(process.env.SHOT_ZOOM ?? 1);
 const scale = Number(process.env.SHOT_SCALE ?? 1);
 await send("Emulation.setDeviceMetricsOverride", { width: Math.round(1600 / zoom), height: Math.round(1000 / zoom), deviceScaleFactor: zoom * scale, mobile: false });
 const query = [local_query, commands.length ? "cmd=" + encodeURIComponent(["View Names", ...commands].join(";")) : "", process.env.SHOT_QUERY ?? ""].filter(Boolean).join("&");
-await send("Page.navigate", { url: "https://petrasvestartas.github.io/session/" + (query ? "?" + query : "") });
+await send("Page.navigate", { url: "https://petrasvestartas.github.io/laika/" + (query ? "?" + query : "") });
 // the scene is in when the viewer logs it, up to two minutes under load; the commands then typed into the command line once more, since
 // under load the scene can arrive after the ones in the URL ran and a Fit on nothing leaves the camera off the scene; then a moment for the shading
 for (let i = 0; i < 600 && !logs.some((line) => /^scene '/.test(line)); i++) await sleep(200);
