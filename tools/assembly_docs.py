@@ -144,13 +144,16 @@ PAGES = {
     ),
     "frame": (
         "Stage by stage from the foundation up: steel base shoes, tapered legs and central piers, haunched and pitched rafters down their "
-        "knee miters and half-lap seats, Vierendeel bottom chords, shear posts and top chords, floor and roof purlins, and cellular box-frame "
-        "bottom slabs, side walls and top slabs.",
+        "knee miters and half-lap seats, Vierendeel bottom chords, shear posts and top chords, floor and roof purlins, cellular box-frame "
+        "slabs and walls, and Japanese *hashira* columns, *masu* bearing blocks, half-lapped *hijiki* arms, *keta* girders, *wagoya* struts, "
+        "*hanegi* lever beams, *taruki* rafters, and *igeta* crossed beams.",
         [
             ("templates_frame_1_portal_frames", "Portal, gable and articulated T-frames"),
             ("templates_frame_2_tiered_frames", "Coupled and tiered hinged frames"),
             ("templates_frame_3_vierendeel_frames", "Shear-gradated and concentric Vierendeel frames"),
             ("templates_frame_4_box_frames", "Cellular slab box frames"),
+            ("templates_frame_5_japanese_frames", "Japanese timber frames: wagoya, hanegi, kumimono and igeta"),
+            ("templates_frame_6_engawa_variations", "Parametric Engawa timber frame variations"),
         ],
     ),
     "vault": (

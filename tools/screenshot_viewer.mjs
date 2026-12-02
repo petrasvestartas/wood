@@ -81,7 +81,7 @@ const zoom = Number(process.env.SHOT_ZOOM ?? 1);
 // SHOT_SCALE (default 1) multiplies the pixel ratio alone: the same view, the picture that many times wider and higher
 const scale = Number(process.env.SHOT_SCALE ?? 1);
 await send("Emulation.setDeviceMetricsOverride", { width: Math.round(1600 / zoom), height: Math.round(1000 / zoom), deviceScaleFactor: zoom * scale, mobile: false });
-const query = [local_query, commands.length ? "cmd=" + encodeURIComponent(["View Names", ...commands].join(";")) : "", process.env.SHOT_QUERY ?? ""].filter(Boolean).join("&");
+const query = [local_query, commands.length ? "cmd=" + encodeURIComponent(["View Names Off", ...commands].join(";")) : "", process.env.SHOT_QUERY ?? ""].filter(Boolean).join("&");
 await send("Page.navigate", { url: "https://petrasvestartas.github.io/laika/" + (query ? "?" + query : "") });
 // the scene is in when the viewer logs it, up to two minutes under load; the commands then typed into the command line once more, since
 // under load the scene can arrive after the ones in the URL ran and a Fit on nothing leaves the camera off the scene; then a moment for the shading
