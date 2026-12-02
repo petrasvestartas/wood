@@ -2,7 +2,7 @@
 
 [TOC]
 
-Section-active portal, tiered, multi-panel Vierendeel, cellular slab box-frame (`Plattenrahmen`), traditional Japanese *wagoya* / *hanegi* / *kumimono* / *igeta*, historic European &amp; Alpine roof/barn, vernacular wall-and-roof, East Asian monumental, and contemporary CNC multi-storey skeleton generator: the inputs and 32 structural presets (36 example configurations) in `src/templates/frame/frame_guide.h`, the builders `Frame` and `Frames` in `src/templates/frame/frame.h`. Built on the `WoodSession` guide-and-model pattern, `wood_frame::FrameGuide` computes exact knee miters, crown hinges, sloped half-lap Gerber seats, shear-gradated Vierendeel chords/posts, cellular CLT box tubes, Japanese *kyōro-gumi wagoya*, *noyane hanegi*, *kiwari kumimono*, and *igeta* frames, medieval English hammerbeam, cruck, and aisled tithe barns, Baroque *liegender Dachstuhl* reclining trusses, jettied *Fachwerk* cages, Alpine *Strickbau* log chalets, Norwegian *stavkirke* mast churches, Shirakawa-go *gasshō-zukuri* A-frames, Chinese *Tailiang* + *Juzhe* palace halls, *kakezukuri* cliff stages, and Josef Kolb's contemporary biaxial cruciform and forked-column (*Gabelstütze*) skeletons, while `wood_frame::Frame` materializes clash-free timber elements, face contacts, and bottom-up `ModuleSequence` assemblies.
+Section-active portal, tiered, multi-panel Vierendeel, cellular slab box-frame (`Plattenrahmen`), traditional Japanese *wagoya* / *hanegi* / *kumimono* / *igeta*, Takenaka Carpentry Tools Museum masterworks, historic European &amp; Alpine roof/barn, vernacular wall-and-roof, East Asian monumental, and contemporary CNC multi-storey skeleton generator: the inputs and 36 structural presets (40 example configurations across 10 suites) in `src/templates/frame/frame_guide.h`, the builders `Frame` and `Frames` in `src/templates/frame/frame.h`. Built on the `WoodSession` guide-and-model pattern, `wood_frame::FrameGuide` computes exact knee miters, crown hinges, sloped half-lap Gerber seats, shear-gradated Vierendeel chords/posts, cellular CLT box tubes, Japanese *kyōro-gumi wagoya*, *noyane hanegi*, *kiwari kumimono*, and *igeta* frames, Tōshōdai-ji *Kondō* *odaruki* eaves, Chōgen's *Daibutsuyō* penetrating *sashi-hijiki*, Hōryū-ji's decoupled *shinbashira* five-storey pagoda, *Sa-an* *sukiya* teahouse skeletons, medieval English hammerbeam, cruck, and aisled tithe barns, Baroque *liegender Dachstuhl* reclining trusses, jettied *Fachwerk* cages, Alpine *Strickbau* log chalets, Norwegian *stavkirke* mast churches, Shirakawa-go *gasshō-zukuri* A-frames, Chinese *Tailiang* + *Juzhe* palace halls, *kakezukuri* cliff stages, and Josef Kolb's contemporary biaxial cruciform and forked-column (*Gabelstütze*) skeletons, while `wood_frame::Frame` materializes clash-free timber elements, face contacts, and bottom-up `ModuleSequence` assemblies.
 
 <div class="wood-card-grid cols-4">
   <a class="wood-card" href="#frame_example_1">
@@ -40,6 +40,10 @@ Section-active portal, tiered, multi-panel Vierendeel, cellular slab box-frame (
   <a class="wood-card" href="#frame_example_9">
     <img src="templates_frame_9_asian_and_skeleton_frames_cruciform_cluster_skeleton.webp" alt="East Asian Monumental and Contemporary CNC Skeleton Systems">
     <span class="wood-card-title">9 Asian &amp; CNC Skeletons</span>
+  </a>
+  <a class="wood-card" href="#frame_example_10">
+    <img src="templates_frame_10_takenaka_museum_frames_horyuji_shinbashira_pagoda.webp" alt="Takenaka Carpentry Tools Museum Masterworks">
+    <span class="wood-card-title">10 Takenaka Museum Frames</span>
   </a>
   <a class="wood-card" href="#frame_assembly_sequence">
     <img src="assembly_templates_frame_1_portal_frames_two_hinged_portal.gif" alt="Assembly Sequence">
@@ -92,6 +96,10 @@ Complementing Heino Engel's *Tragsysteme* (1967) with his earlier structural-car
 | **Noyane Double-Roof Hanegi (`野屋根・桔木`)** (Kataoka et al., WCTE 2000; JAANUS) | Concealed inside a double roof (*noyane*), heavy tapered *hanegi* levers pivot over *hanegi-makura* fulcrum girders while inner tails are weighted down by *hanegi-osae* girders and upper roof struts to lift upward-swept *futatsu-daruki* eaves. | Inner *moya-bashira* and outer *gawa-bashira* columns, exposed two-tier *ji-daruki* (`0.24`) + *kioi* + gentler *hien-daruki* (`0.13`) + *kayaoi* fascia, *hanegi-makura* fulcrum, tapered `EdgeVariableElement` *hanegi* levers, *hanegi-osae* counterweight, and steeper *noyane* upper roof (`HanegiLeverFrame`). |
 | **Kumimono / Tokyō Bracket Complex (`組物・斗組`)** (Fujita et al., WCEE 2000; Bauer &amp; Pauli 2024, pp. 650–651) | *Kiwari*-proportioned *daito* and *makito* cushions and outward-stepping *tesaki* / *mitsudo* corbel arms (*degumi*, *futatesaki*, *mitesaki*, and *Zenshūyō tsume-gumi*) transfer deep eaves loads to column heads while dissipating seismic energy. | Open-top slotted *hashira* pillars, half-lapped *kashiranuki* (`kibana` noses), continuous *daiwa* architrave, outward-stepping `NodeBlockElement` *daito* / *makito* cushions, boat-beveled *sashi-hijiki* arms, and double *gawa-geta* / *marugeta* eaves rings (`KumimonoBracketFrame`). |
 | **Igeta-gumi Crossed Beams (`井桁組`)** (Bauer &amp; Pauli 2024, pp. 716–717; Kuma &amp; Sato) | Either single-beam coffered `#` grillages locked into four-pronged *igeta-shikuchi* castle-joint column crowns, or multi-level twin *hasami-bari* (`挟み梁`) cheek beams clasping all four faces of continuous columns into rigid `井` spatial rings. | *Soseki* plinths, *ashigatame-nuki* foot ties, cruciform-slotted *igeta-shikuchi* column crowns with *ai-kaki* / *watari-ago* coffer beams (`paired_beams = false`), or multi-level *ukegi* bolster keys and twin *hasami-bari* rings (`paired_beams = true`, `IgetaCrossedFrame`). |
+| **Tōshōdai-ji Kondō Section (`唐招提寺金堂`, Takenaka Museum Atrium)** (Nishioka; Azby Brown 2013) | 7 m full-scale Tempyō Buddhist hall cutaway in Kobe's Takenaka Carpentry Tools Museum: diagonal *odaruki* (`尾垂木`) tail rafters shoot through three-step *Wayō mitesaki* brackets to cantilever *fukudaruki* eaves, tied inward by *tsunagi-kōryō* and *daikōryō* (`大虹梁`) rainbow beams. | Barrel-entasis (*dōbari*) `EdgeVariableElement` *gawa-bashira* &amp; *moya-bashira*, 3-step *mitesaki* + sloped *odaruki* levers, *tsunagi-kōryō* &amp; *daikōryō* rainbow beams, solid Tempyō *ita-kaerumata* (`板蟇股`) struts, and two-tier *ji-daruki* / *hien-daruki* eaves (`ToshodaijiKondoFrame`). |
+| **Daibutsuyō Penetrating-Arm Hall (`大仏様`, Takenaka *KIGUMI* Exhibit)** (Chōgen, *Jōdo-ji Jōdodō* 1192 &amp; *Tōdai-ji Nandaimon* 1199) | Eliminates column-top-only brackets and suspended ceilings (*keshō-yaneura*): giant unbroken column trunks are mortised straight through by five stacked tiers of *sashi-hijiki* (`挿肘木`) stepping outward like structural tree branches. | Full-height *hashira* trunks, multi-horizon orthogonal *nuki* (`ways`), 5 stacked through-mortised *sashi-hijiki* tiers (`ways = {X, -X}`) interleaved with *makito* cushions &amp; continuous *tōri-hijiki* (`通し肘木`), *taiko-dzuka* bottle struts, and *kōryō* rainbow beams (`DaibutsuyoFrame`). |
+| **Hōryū-ji Five-Storey Pagoda (`法隆寺五重塔`, Takenaka Zone 1)** (Mitsuo Ogawa / Ikaruga Kōsha; Nishioka) | World's oldest wooden tower (c. 680 CE): a central *shinbashira* (`心柱`) mast rises on a *shinso* stone completely decoupled from five ~50%-diminishing (*teigen*) stacked storeys (`tsumiage`) to dissipate earthquake motion out of phase. | Central tapering `EdgeVariableElement` *shinbashira* + *roban* &amp; 5 *kurin* finial rings, ground *mokoshi* (`裳階`) pentice skirt, 5 diminishing 12-column rings on `#`-well platforms, *kumohijiki* (`雲肘木`) brackets, and 4-sided compound-mitered *sumigi* (`隅木`) hip roofs (`FiveStoreyPagodaFrame`). |
+| **Daitoku-ji 'Sa-an' Sukiya Teahouse Skeleton (`蓑庵`, Takenaka Zone 6)** (Masao Nakamura &amp; Mitsuyoshi Saitō; 1742) | Full-scale unplastered *sukiya-zukuri* skeleton exposing delicate *maruta* joinery, an S-curved red-pine *nakabashira* (`中柱`), *take-komai* (`竹小舞`) bamboo wall-lath matrices, and a three-part *shin-gyō-sō* ceiling. | Spaced *tatami-doko* &amp; *nakaita* around a sunken *ro* hearth, S-curved `EdgeVariableElement` *nakabashira* + hanging *sodekabe*, low *nijiriguchi* (`躙口`), orthogonal `18 mm` *take-komai* grids (`ways` normal to wall), *hira*/*ochi*/*kakekomi* ceiling zones, and cambered *matsu-maruta* beam (`SukiyaTeahouseFrame`). |
 
 ---
 
@@ -119,7 +127,7 @@ Expanding across historical European hall carpentry (Cecil Hewett, *English Hist
 <!-- assembly:begin -->
 ## Assembly Sequence {#frame_assembly_sequence}
 
-Stage by stage from the foundation up: steel base shoes, tapered legs and central piers, haunched and pitched rafters down their knee miters and half-lap seats, Vierendeel bottom chords, shear posts and top chords, floor and roof purlins, cellular box-frame slabs and walls, Japanese *hashira* columns, *masu* bearing blocks, half-lapped *hijiki* arms, *keta* girders, *wagoya* struts, *hanegi* lever beams, *taruki* rafters, and *igeta* crossed beams, historic hammerbeam, cruck, *liegender Dachstuhl*, and aisled barn bents, vernacular *Fachwerk*, Alpine *Strickbau*, Nordic *stavkirke*, and *gasshō-zukuri* frames, Chinese *Tailiang* halls, *kakezukuri* cliff stages, and contemporary cruciform and forked-column timber skeletons. Every move is a `ModuleSequence` move: the module taken apart piece by piece, each piece swept as a solid against every piece still in, the moving ones drawn brown, a GIF per kind of module and one of the whole.
+Stage by stage from the foundation up: steel base shoes, tapered legs and central piers, haunched and pitched rafters down their knee miters and half-lap seats, Vierendeel bottom chords, shear posts and top chords, floor and roof purlins, cellular box-frame slabs and walls, Japanese *hashira* columns, *masu* bearing blocks, half-lapped *hijiki* arms, *keta* girders, *wagoya* struts, *hanegi* lever beams, *taruki* rafters, and *igeta* crossed beams, historic hammerbeam, cruck, *liegender Dachstuhl*, and aisled barn bents, vernacular *Fachwerk*, Alpine *Strickbau*, Nordic *stavkirke*, and *gasshō-zukuri* frames, Chinese *Tailiang* halls, *kakezukuri* cliff stages, contemporary cruciform and forked-column timber skeletons, and Takenaka Carpentry Tools Museum masterworks: Tōshōdai-ji *Kondō* *odaruki* eaves, *Daibutsuyō* penetrating *sashi-hijiki*, Hōryū-ji's decoupled *shinbashira* five-storey pagoda, and *Sa-an* *sukiya* teahouse skeletons. Every move is a `ModuleSequence` move: the module taken apart piece by piece, each piece swept as a solid against every piece still in, the moving ones drawn brown, a GIF per kind of module and one of the whole.
 
 | assembly | | |
 |---|---|---|
@@ -150,6 +158,9 @@ Stage by stage from the foundation up: steel base shoes, tapered legs and centra
 | **East Asian monumental and contemporary CNC skeleton systems**, 643 elements, 639 moves | | |
 | ![chinese tailiang hall, 259 pieces](assembly/assembly_templates_frame_9_asian_and_skeleton_frames_chinese_tailiang_hall.gif) chinese tailiang hall, 259 pieces | ![cruciform cluster skeleton, 108 pieces](assembly/assembly_templates_frame_9_asian_and_skeleton_frames_cruciform_cluster_skeleton.gif) cruciform cluster skeleton, 108 pieces | ![forked column skeleton, 132 pieces](assembly/assembly_templates_frame_9_asian_and_skeleton_frames_forked_column_skeleton.gif) forked column skeleton, 132 pieces |
 | ![kakezukuri cliff stage, 144 pieces](assembly/assembly_templates_frame_9_asian_and_skeleton_frames_kakezukuri_cliff_stage.gif) kakezukuri cliff stage, 144 pieces |  |  |
+| **Takenaka Carpentry Tools Museum structural masterworks**, 1256 elements, 1252 moves | | |
+| ![daibutsuyo sashihijiki hall, 207 pieces](assembly/assembly_templates_frame_10_takenaka_museum_frames_daibutsuyo_sashihijiki_hall.gif) daibutsuyo sashihijiki hall, 207 pieces | ![horyuji shinbashira pagoda, 630 pieces](assembly/assembly_templates_frame_10_takenaka_museum_frames_horyuji_shinbashira_pagoda.gif) horyuji shinbashira pagoda, 630 pieces | ![saan sukiya teahouse, 157 pieces](assembly/assembly_templates_frame_10_takenaka_museum_frames_saan_sukiya_teahouse.gif) saan sukiya teahouse, 157 pieces |
+| ![toshodaiji kondo section, 262 pieces](assembly/assembly_templates_frame_10_takenaka_museum_frames_toshodaiji_kondo_section.gif) toshodaiji kondo section, 262 pieces |  |  |
 
 <!-- assembly:end -->
 
@@ -395,3 +406,30 @@ Two monumental East Asian spatial frames and two contemporary Swiss multi-storey
 </div>
 
 \include{lineno} templates_frame_9_asian_and_skeleton_frames.cpp
+
+---
+
+### 10 Takenaka Carpentry Tools Museum Structural Masterworks {#frame_example_10}
+
+Four canonical Japanese architectural carpentry models from the permanent and *KIGUMI* exhibitions of the **Takenaka Carpentry Tools Museum** (`竹中大工道具館`, Kobe — Tsunekazu Nishioka, Mitsuo Ogawa, Masao Nakamura &amp; Mitsuyoshi Saitō): **(1)** the 7 m atrium cutaway section of Nara's **Tōshōdai-ji Kondō** (`ToshodaijiKondoFrame`, c. 781 CE) pairing barrel-entasis (*dōbari*) pillars, three-step *Wayō mitesaki* brackets pierced by diagonal *odaruki* (`尾垂木`) tail rafters, *tsunagi-kōryō* and *daikōryō* (`大虹梁`) rainbow beams, solid Tempyō *ita-kaerumata* (`板蟇股`) frog-leg struts, and two-tier *fukudaruki* eaves; **(2)** Chōgen's Kamakura **Daibutsuyō penetrating-arm hall** (`DaibutsuyoFrame`, *Jōdo-ji Jōdodō* 1192 / *Tōdai-ji Nandaimon* 1199) threading five stacked tiers of *sashi-hijiki* (`挿肘木`) straight through uninterrupted column trunks interleaved with *makito* cushions and continuous *tōri-hijiki* (`通し肘木`); **(3)** Master Mitsuo Ogawa's **Hōryū-ji Five-Storey Pagoda** (`FiveStoreyPagodaFrame`, c. 680 CE) surrounding a mechanically decoupled central *shinbashira* (`心柱`) seismic mast and *sōrin* spire with a ground *mokoshi* (`裳階`) pentice skirt and five ~50%-diminishing (*teigen*) stacked storeys under compound-mitered *sumigi* (`隅木`) hip roofs; and **(4)** the Zone 6 walkthrough *sukiya-zukuri* skeleton of Daitoku-ji Gyokurin-in **Sa-an** (`SukiyaTeahouseFrame`, 1742) exposing slender *maruta* posts, an S-curved red-pine *nakabashira* (`中柱`) with hanging *sodekabe*, a low *nijiriguchi* (`躙口`), unplastered *take-komai* (`竹小舞`) bamboo wall-lath grids, and a three-zone *shin-gyō-sō* ceiling under a cambered *matsu-maruta* log beam.
+
+<div class="wood-card-grid cols-4">
+  <a class="wood-card" href="templates_frame_10_takenaka_museum_frames_toshodaiji_kondo_section.webp">
+    <img src="templates_frame_10_takenaka_museum_frames_toshodaiji_kondo_section.webp" alt="Toshodai-ji Kondo Section Model">
+    <span class="wood-card-title">Tōshōdai-ji Kondō Section</span>
+  </a>
+  <a class="wood-card" href="templates_frame_10_takenaka_museum_frames_daibutsuyo_sashihijiki_hall.webp">
+    <img src="templates_frame_10_takenaka_museum_frames_daibutsuyo_sashihijiki_hall.webp" alt="Daibutsuyo Penetrating Sashihijiki Hall">
+    <span class="wood-card-title">Daibutsuyō Sashi-hijiki Hall</span>
+  </a>
+  <a class="wood-card" href="templates_frame_10_takenaka_museum_frames_horyuji_shinbashira_pagoda.webp">
+    <img src="templates_frame_10_takenaka_museum_frames_horyuji_shinbashira_pagoda.webp" alt="Horyu-ji Five-Storey Shinbashira Pagoda">
+    <span class="wood-card-title">Hōryū-ji Shinbashira Pagoda</span>
+  </a>
+  <a class="wood-card" href="templates_frame_10_takenaka_museum_frames_saan_sukiya_teahouse.webp">
+    <img src="templates_frame_10_takenaka_museum_frames_saan_sukiya_teahouse.webp" alt="Sa-an Sukiya Teahouse Skeleton">
+    <span class="wood-card-title">Sa-an Sukiya Skeleton</span>
+  </a>
+</div>
+
+\include{lineno} templates_frame_10_takenaka_museum_frames.cpp

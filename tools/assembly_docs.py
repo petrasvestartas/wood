@@ -148,7 +148,9 @@ PAGES = {
         "slabs and walls, Japanese *hashira* columns, *masu* bearing blocks, half-lapped *hijiki* arms, *keta* girders, *wagoya* struts, "
         "*hanegi* lever beams, *taruki* rafters, and *igeta* crossed beams, historic hammerbeam, cruck, *liegender Dachstuhl*, and aisled "
         "barn bents, vernacular *Fachwerk*, Alpine *Strickbau*, Nordic *stavkirke*, and *gasshō-zukuri* frames, Chinese *Tailiang* halls, "
-        "*kakezukuri* cliff stages, and contemporary cruciform and forked-column timber skeletons.",
+        "*kakezukuri* cliff stages, contemporary cruciform and forked-column timber skeletons, and Takenaka Carpentry Tools Museum "
+        "masterworks: Tōshōdai-ji *Kondō* *odaruki* eaves, *Daibutsuyō* penetrating *sashi-hijiki*, Hōryū-ji's decoupled *shinbashira* "
+        "five-storey pagoda, and *Sa-an* *sukiya* teahouse skeletons.",
         [
             ("templates_frame_1_portal_frames", "Portal, gable and articulated T-frames"),
             ("templates_frame_2_tiered_frames", "Coupled and tiered hinged frames"),
@@ -159,6 +161,7 @@ PAGES = {
             ("templates_frame_7_historic_roof_frames", "Historic European and Alpine roof and barn frames"),
             ("templates_frame_8_vernacular_wall_frames", "Vernacular wall-and-roof timber framing systems"),
             ("templates_frame_9_asian_and_skeleton_frames", "East Asian monumental and contemporary CNC skeleton systems"),
+            ("templates_frame_10_takenaka_museum_frames", "Takenaka Carpentry Tools Museum structural masterworks"),
         ],
     ),
     "vault": (

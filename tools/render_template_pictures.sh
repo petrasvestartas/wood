@@ -233,6 +233,7 @@ if [ "$FAMILY" = all ] || [ "$FAMILY" = frame ]; then
     "${RENDER[@]}" --scene "$FRAME_SCENES/historic.pb" --aspect 1.5 templates_frame_7_historic_roof_frames hammerbeam_hall_frame cruck_blade_barn liegender_dachstuhl_frame aisled_tithe_barn
     "${RENDER[@]}" --scene "$FRAME_SCENES/vernacular.pb" --aspect 1.5 templates_frame_8_vernacular_wall_frames jettied_fachwerk_frame alpine_strickbau_chalet nordic_stavkirke_frame gassho_zukuri_minka
     "${RENDER[@]}" --scene "$FRAME_SCENES/asian_skeleton.pb" --aspect 1.5 templates_frame_9_asian_and_skeleton_frames chinese_tailiang_hall kakezukuri_cliff_stage cruciform_cluster_skeleton forked_column_skeleton
+    "${RENDER[@]}" --scene "$FRAME_SCENES/takenaka.pb" --aspect 1.5 templates_frame_10_takenaka_museum_frames toshodaiji_kondo_section daibutsuyo_sashihijiki_hall horyuji_shinbashira_pagoda saan_sukiya_teahouse
 fi
 
 if [ "$FAMILY" = all ] || [ "$FAMILY" = vault ]; then
