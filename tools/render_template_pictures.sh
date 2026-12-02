@@ -229,7 +229,7 @@ if [ "$FAMILY" = all ] || [ "$FAMILY" = frame ]; then
     "${RENDER[@]}" --scene "$FRAME_SCENES/vierendeel.pb" --aspect 1.5 templates_frame_3_vierendeel_frames column_gradated_vierendeel bay_gradated_vierendeel concentric_vierendeel_grid crosswise_stacked_vierendeel
     "${RENDER[@]}" --scene "$FRAME_SCENES/boxes.pb" --aspect 1.5 templates_frame_4_box_frames open_box_frames closed_pilotis_box cantilevered_multi_box crosswise_stacked_boxes
     "${RENDER[@]}" --scene "$FRAME_SCENES/japanese.pb" --aspect 1.5 templates_frame_5_japanese_frames wagoya_roof_frame hanegi_lever_frame kumimono_bracket_frame igeta_crossed_frame
-    "${RENDER[@]}" --scene "$FRAME_SCENES/engawa.pb" --aspect 1.5 templates_frame_6_engawa_variations engawa_asymmetric_wagoya noyane_pitched_hanegi mitesaki_cruciform_kumimono watari_ago_layered_igeta
+    "${RENDER[@]}" --scene "$FRAME_SCENES/engawa.pb" --aspect 1.5 templates_frame_6_engawa_variations engawa_veranda_wagoya single_engawa_hanegi zenshuyo_tsumegumi_kumimono hasami_kigumi_igeta
 fi
 
 if [ "$FAMILY" = all ] || [ "$FAMILY" = vault ]; then

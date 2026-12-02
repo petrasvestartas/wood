@@ -26,7 +26,7 @@ Section-active portal, tiered, multi-panel Vierendeel, cellular slab box-frame (
     <span class="wood-card-title">5 Japanese Timber Frames</span>
   </a>
   <a class="wood-card" href="#frame_example_6">
-    <img src="templates_frame_6_engawa_variations_mitesaki_cruciform_kumimono.webp" alt="Parametric Engawa Timber Frame Variations">
+    <img src="templates_frame_6_engawa_variations_zenshuyo_tsumegumi_kumimono.webp" alt="Parametric Engawa Timber Frame Variations">
     <span class="wood-card-title">6 Engawa Variations</span>
   </a>
   <a class="wood-card" href="#frame_assembly_sequence">
@@ -41,8 +41,8 @@ Section-active portal, tiered, multi-panel Vierendeel, cellular slab box-frame (
 
 ```mermaid
 flowchart LR
-  Design["Typed Preset (TwoHingedPortal / WagoyaRoofFrame / KumimonoBracketFrame / IgetaCrossedFrame / ...)"] --> Guide["FrameGuide (WoodSession: axes, miters, half-laps, masu blocks, box plates)"]
-  Guide --> Frame["Frame (WoodSession: Supports, Columns, Masu Blocks, Beams, Levers, Rafters, Slabs + Contacts)"]
+  Design["Typed Preset (TwoHingedPortal / WagoyaRoofFrame / HanegiLeverFrame / KumimonoBracketFrame / IgetaCrossedFrame / ...)"] --> Guide["FrameGuide (WoodSession: axes, miters, half-laps, nuki mortises, soseki & masu blocks, box plates)"]
+  Guide --> Frame["Frame (WoodSession: Supports, Soseki, Hashira, Nuki, Masu,Hijiki, Hanegi, Rafters, Slabs + Contacts)"]
   Guide --> Row["Frames (Side-by-Side Row Session)"]
 ```
 
@@ -50,7 +50,7 @@ flowchart LR
    - **Exact portal &amp; gable knee miters**: intersects the tapered leg's inner cheek line with the flat or pitched rafter's haunched soffit line so both `EdgeVariableElement` solids share one coplanar diagonal miter quad (`0.000 mm³` clash) whose normal points upward-inward (`+Z > 0`), allowing every rafter to lower straight down like a keystone.
    - **Articulated T-frame &amp; three-hinged joints**: builds vertical ridge/corridor crown hinges (`Dreigelenkrahmen`) and sloped complementary half-lap seats (`InteractionFeatureSolid`) where outer L-frame rafters bear on double-cantilever `T-Rahmen` crossheads.
    - **Multi-panel Vierendeel &amp; cellular box-frame (`Plattenrahmen`) tables**: generates continuous chords (`chord_bottom`, `chord_top`), shear-gradated vertical posts (`post`), biaxial `#`-grid intersections, and tubular `FacePlanarElement` box cells (`slab_bottom`, perforated `wall` piers, skylit `slab_top`).
-   - **Japanese *wagoya*, *hanegi*, *kumimono* &amp; *igeta* joinery tables**: generates roof-beveled *nokigeta* / *moya* purlins and pentagonal *munagi* ridgepoles under plumb-mitered *taruki* rafters (`WagoyaRoofFrame`), fulcrum *hanegi-makura* and upper *hanegi-osae* counterweight girders for tapered lever beams (`HanegiLeverFrame`), flared *daito* / *makito* `BlockSpec` cushions under boat-chamfered *sashi-hijiki* arms (`KumimonoBracketFrame`), and continuous-ratio *ai-kaki* / *watari-ago* crossed-beam housings (`IgetaCrossedFrame`).
+   - **Japanese *wagoya*, *noyane hanegi*, *kumimono* &amp; *igeta* carpentry tables**: generates dressed *soseki* stone plinths (`BlockSpec`), *chigai-nuki* through-mortises with horizontal threading vectors (`MemberSpec::ways`), *kyōro-gumi* *watari-ago* eave seats and *koya-nuki* attic lattices (`WagoyaRoofFrame`), two-tier *futatsu-daruki* (*ji-daruki* + *kioi* + *hien-daruki* + *kayaoi*) eaves lifted by concealed *hanegi* levers beneath *noyane* double roofs (`HanegiLeverFrame`), *kiwari*-proportioned *kashiranuki* / *daiwa* rings and outward-stepping *Wayō* / *Zenshūyō tsume-gumi* brackets (`KumimonoBracketFrame`), and four-pronged *igeta-shikuchi* castle joints or twin-cheek *hasami-bari* lattices (`IgetaCrossedFrame`).
 2. **`Frame` &amp; `Frames`** (`src/templates/frame/frame.h`) populate `NodeSupportElement`, `NodeBlockElement`, `EdgeStraightElement`, `EdgeVariableElement`, and `FacePlanarElement` solids, compute exact `InteractionContactFace` graphs, and record stage-ordered `AssemblyModule` sequences verified by `ModuleSequence`.
 
 ---
@@ -71,14 +71,14 @@ While @ref templates_grid covers planar beam layouts (§3.1), grillages (§3.3),
 
 ## Japanese Timber Frame Lexicon and Cantilever Mechanics {#frame_japanese_taxonomy}
 
-Complementing Heino Engel's *Tragsysteme* (1967) with his earlier structural-carpentry monograph *The Japanese House: A Tradition for Contemporary Architecture* (1964), Klaus Zwerger (*Wood and Wood Joints*, 1997), Sascha Bauer &amp; Daniel Pauli (*The Joinery Compendium*, 2024), and the *Engawa Tyrol* parametric framework (Jesús Medina &amp; Hannes Mayer, cAT University of Innsbruck), **`wood_frame`** models four indigenous Japanese timber systems built from seven recurring carpentry elements—*hashira* (柱, column), *keta* (桁, longitudinal girder), *taruki* (垂木, rafter), *hanegi* (桔木, lever beam), *wagoya* (和小屋, stepped roof frame), *kumimono* (組物 / 斗組, bracket complex), and *igeta* (井桁, crossed beams):
+Complementing Heino Engel's *Tragsysteme* (1967) with his earlier structural-carpentry monograph *The Japanese House: A Tradition for Contemporary Architecture* (1964), Klaus Zwerger (*Wood and Wood Joints*, 1997), Sascha Bauer &amp; Daniel Pauli (*The Joinery Compendium*, 2024), JAANUS (*Japanese Architecture and Art Net Users System*), and the *Engawa Tyrol* parametric framework (Jesús Medina &amp; Hannes Mayer, cAT University of Innsbruck), **`wood_frame`** models four traditional Japanese timber systems standing on dressed stone *soseki* plinths (`ishibadate` 石場建て) and laterally stiffened by penetrating *nuki* (`貫` / *chigai-nuki* `違い貫`) tie-rails:
 
 | Japanese Frame System | Structural &amp; Tectonic Principle | Wood Elements &amp; Joinery Realization |
 |---|---|---|
-| **Wagoya Roof Frame (`和小屋`)** (Engel 1964; Zwerger 1997) | Unbraced post-and-beam attic hierarchy (*hari* tie beams + *koyazuka* purlin struts) transfers roof gravity loads vertically independent of interior room partitions while projecting deep *engawa* eaves. | `EdgeStraightElement` *hashira* posts, stepped *hari* / *naka-bari* beams, *koyazuka* / *munazuka* struts, slope-beveled *nokigeta* and *moya* purlins, pentagonal *munagi* ridgepole, and plumb-mitered *taruki* rafters (`WagoyaRoofFrame`). |
-| **Hanegi Lever-Beam Eaves (`桔木`)** (Kataoka et al., WCTE 2000; Engel 1964) | Seesaw lever mechanism (*teko*): heavy tapered beams pivot over outer *keta* fulcrum girders (*hanegi-makura*) while inner tails balance across the spine or beneath an upper *hanegi-osae* counterweight girder to lift deep unbraced eaves. | Spine `EdgeStraightElement` *hashira* columns, flat or slope-beveled *keta* fulcrum girders, multi-station tapered `EdgeVariableElement` *hanegi* levers, optional upper *hanegi-osae* anchor beam, and roof battens (`HanegiLeverFrame`). |
-| **Kumimono Bracket Complex (`組物 / 斗組`)** (Fujita et al., WCEE 2000; Kusunoki et al., AIJ 2005; Bauer &amp; Pauli 2024) | Interlocking *masu* cushions and stepped *hijiki* corbel arms (*hitotesaki*, *futatesaki*, *mitesaki*) spread column point loads outward into inverted pyramids and dissipate seismic energy through cross-grain bearing and friction. | Flared `NodeBlockElement` *daito* and *makito* blocks (`BlockSpec`), boat-chamfered `EdgeStraightElement` *hijiki* arms joined by complementary 50% *sashi-hijiki-shikuchi* cross-laps, and cruciform double *keta* eaves rings (`KumimonoBracketFrame`). |
-| **Igeta Crossed-Beam Grillage (`井桁`)** (Engel 1964; Bauer &amp; Pauli 2024, pp. 646–659) | Two-way `#` well-crib lattice with four-sided cantilevers distributes bending biaxially and develops semi-rigid rotational stiffness at cogged orthogonal intersections without metal fasteners. | Grid or perimeter *hashira* posts supporting `layers >= 2` orthogonal `igeta_beam` tiers (`z_k = z_0 + k(1 - \lambda)D`), continuously parameterized from stacked bearing (`\lambda = 0`), cogged *watari-ago* (`\lambda \approx 0.32`), to flush *ai-kaki* half-laps (`\lambda = 1`, `IgetaCrossedFrame`). |
+| **Kyōro-gumi Wagoya (`京呂組和小屋`)** (Engel 1964; Zwerger 1997) | Unbraced post-and-beam wall frame (*jikugumi*) crowned by longitudinal *nokigeta* eave girders and cambered *kyōro-bari* tie beams carrying an orthogonal *koyagumi* attic lattice and optional *engawa* veranda. | `NodeBlockElement` *soseki* plinths, `EdgeStraightElement` *hashira* posts pierced by X/Y *nuki* (`ways`), *watari-ago* notched *nokigeta*, arched-soffit `EdgeVariableElement` *kyōro-bari*, *koyazuka* / *munazuka* struts pierced by *koya-nuki*, beveled *moya* / *munagi*, *kayaoi* eave battens, and *taruki* rafters (`WagoyaRoofFrame`). |
+| **Noyane Double-Roof Hanegi (`野屋根・桔木`)** (Kataoka et al., WCTE 2000; JAANUS) | Concealed inside a double roof (*noyane*), heavy tapered *hanegi* levers pivot over *hanegi-makura* fulcrum girders while inner tails are weighted down by *hanegi-osae* girders and upper roof struts to lift upward-swept *futatsu-daruki* eaves. | Inner *moya-bashira* and outer *gawa-bashira* columns, exposed two-tier *ji-daruki* (`0.24`) + *kioi* + gentler *hien-daruki* (`0.13`) + *kayaoi* fascia, *hanegi-makura* fulcrum, tapered `EdgeVariableElement` *hanegi* levers, *hanegi-osae* counterweight, and steeper *noyane* upper roof (`HanegiLeverFrame`). |
+| **Kumimono / Tokyō Bracket Complex (`組物・斗組`)** (Fujita et al., WCEE 2000; Bauer &amp; Pauli 2024, pp. 650–651) | *Kiwari*-proportioned *daito* and *makito* cushions and outward-stepping *tesaki* / *mitsudo* corbel arms (*degumi*, *futatesaki*, *mitesaki*, and *Zenshūyō tsume-gumi*) transfer deep eaves loads to column heads while dissipating seismic energy. | Open-top slotted *hashira* pillars, half-lapped *kashiranuki* (`kibana` noses), continuous *daiwa* architrave, outward-stepping `NodeBlockElement` *daito* / *makito* cushions, boat-beveled *sashi-hijiki* arms, and double *gawa-geta* / *marugeta* eaves rings (`KumimonoBracketFrame`). |
+| **Igeta-gumi Crossed Beams (`井桁組`)** (Bauer &amp; Pauli 2024, pp. 716–717; Kuma &amp; Sato) | Either single-beam coffered `#` grillages locked into four-pronged *igeta-shikuchi* castle-joint column crowns, or multi-level twin *hasami-bari* (`挟み梁`) cheek beams clasping all four faces of continuous columns into rigid `井` spatial rings. | *Soseki* plinths, *ashigatame-nuki* foot ties, cruciform-slotted *igeta-shikuchi* column crowns with *ai-kaki* / *watari-ago* coffer beams (`paired_beams = false`), or multi-level *ukegi* bolster keys and twin *hasami-bari* rings (`paired_beams = true`, `IgetaCrossedFrame`). |
 
 ---
 
@@ -101,12 +101,12 @@ Stage by stage from the foundation up: steel base shoes, tapered legs and centra
 | **Cellular slab box frames**, 164 elements, 160 moves | | |
 | ![cantilevered multi box, 44 pieces](assembly/assembly_templates_frame_4_box_frames_cantilevered_multi_box.gif) cantilevered multi box, 44 pieces | ![closed pilotis box, 30 pieces](assembly/assembly_templates_frame_4_box_frames_closed_pilotis_box.gif) closed pilotis box, 30 pieces | ![crosswise stacked boxes, 60 pieces](assembly/assembly_templates_frame_4_box_frames_crosswise_stacked_boxes.gif) crosswise stacked boxes, 60 pieces |
 | ![open box frames, 30 pieces](assembly/assembly_templates_frame_4_box_frames_open_box_frames.gif) open box frames, 30 pieces |  |  |
-| **Japanese timber frames: wagoya, hanegi, kumimono and igeta**, 224 elements, 220 moves | | |
-| ![hanegi lever frame, 27 pieces](assembly/assembly_templates_frame_5_japanese_frames_hanegi_lever_frame.gif) hanegi lever frame, 27 pieces | ![igeta crossed frame, 28 pieces](assembly/assembly_templates_frame_5_japanese_frames_igeta_crossed_frame.gif) igeta crossed frame, 28 pieces | ![kumimono bracket frame, 84 pieces](assembly/assembly_templates_frame_5_japanese_frames_kumimono_bracket_frame.gif) kumimono bracket frame, 84 pieces |
-| ![wagoya roof frame, 85 pieces](assembly/assembly_templates_frame_5_japanese_frames_wagoya_roof_frame.gif) wagoya roof frame, 85 pieces |  |  |
-| **Parametric Engawa timber frame variations**, 356 elements, 352 moves | | |
-| ![engawa asymmetric wagoya, 112 pieces](assembly/assembly_templates_frame_6_engawa_variations_engawa_asymmetric_wagoya.gif) engawa asymmetric wagoya, 112 pieces | ![mitesaki cruciform kumimono, 176 pieces](assembly/assembly_templates_frame_6_engawa_variations_mitesaki_cruciform_kumimono.gif) mitesaki cruciform kumimono, 176 pieces | ![noyane pitched hanegi, 32 pieces](assembly/assembly_templates_frame_6_engawa_variations_noyane_pitched_hanegi.gif) noyane pitched hanegi, 32 pieces |
-| ![watari ago layered igeta, 36 pieces](assembly/assembly_templates_frame_6_engawa_variations_watari_ago_layered_igeta.gif) watari ago layered igeta, 36 pieces |  |  |
+| **Japanese timber frames: wagoya, hanegi, kumimono and igeta**, 460 elements, 456 moves | | |
+| ![hanegi lever frame, 219 pieces](assembly/assembly_templates_frame_5_japanese_frames_hanegi_lever_frame.gif) hanegi lever frame, 219 pieces | ![igeta crossed frame, 34 pieces](assembly/assembly_templates_frame_5_japanese_frames_igeta_crossed_frame.gif) igeta crossed frame, 34 pieces | ![kumimono bracket frame, 84 pieces](assembly/assembly_templates_frame_5_japanese_frames_kumimono_bracket_frame.gif) kumimono bracket frame, 84 pieces |
+| ![wagoya roof frame, 123 pieces](assembly/assembly_templates_frame_5_japanese_frames_wagoya_roof_frame.gif) wagoya roof frame, 123 pieces |  |  |
+| **Parametric Engawa timber frame variations**, 687 elements, 683 moves | | |
+| ![engawa veranda wagoya, 156 pieces](assembly/assembly_templates_frame_6_engawa_variations_engawa_veranda_wagoya.gif) engawa veranda wagoya, 156 pieces | ![hasami kigumi igeta, 104 pieces](assembly/assembly_templates_frame_6_engawa_variations_hasami_kigumi_igeta.gif) hasami kigumi igeta, 104 pieces | ![single engawa hanegi, 211 pieces](assembly/assembly_templates_frame_6_engawa_variations_single_engawa_hanegi.gif) single engawa hanegi, 211 pieces |
+| ![zenshuyo tsumegumi kumimono, 216 pieces](assembly/assembly_templates_frame_6_engawa_variations_zenshuyo_tsumegumi_kumimono.gif) zenshuyo tsumegumi kumimono, 216 pieces |  |  |
 
 <!-- assembly:end -->
 
@@ -222,24 +222,24 @@ Four spatial plate box-frame systems after Engel (§3.4, p. 209): **(1)** **open
 
 ### 5 Japanese Timber Frame Archetypes: Wagoya, Hanegi, Kumimono and Igeta {#frame_example_5}
 
-Four traditional Japanese timber frame systems: **(1)** a two-tier **wagoya stepped roof frame** (`和小屋`) carrying slope-beveled *nokigeta* eave girders, *moya* purlins, a pentagonal *munagi* ridgepole, and closely spaced *taruki* rafters; **(2)** a balanced **hanegi lever-beam canopy** (`桔木`) projecting `3.2 m` double-cantilevered eaves across continuous longitudinal *keta* fulcrum girders; **(3)** a two-step (*futatesaki*) **kumimono bracket pavilion** (`組物`) stacking flared *daito* and *makito* bearing blocks with boat-chamfered, half-lapped *hijiki* arms beneath cruciform *keta* eaves rings; and **(4)** a coffered **igeta crossed-beam canopy** (`井桁`) with four-sided *engawa* cantilevers and flush *ai-kaki* (`50%`) half-lap housings.
+Four traditional Japanese timber frame systems on stone *soseki* plinths (`ishibadate`) braced by horizontally threaded *chigai-nuki* tie-rails: **(1)** a **kyōro-gumi wagoya roof frame** (`京呂組和小屋`) seating cambered *kyōro-bari* tie beams via *watari-ago* notches over *nokigeta* eave girders, topped by *koya-nuki*-laced *koyazuka* and *munazuka* struts, beveled *moya* purlins, a pentagonal *munagi* ridgepole, *kayaoi* eave battens, and *taruki* rafters; **(2)** a **noyane double-roof hanegi hall** (`野屋根・桔木`) whose concealed tapered *hanegi* levers pivot over *hanegi-makura* fulcrum girders beneath *hanegi-osae* counterweight girders to lift two-tier upward-swept *futatsu-daruki* (*ji-daruki* + *kioi* + *hien-daruki* + *kayaoi*) eaves; **(3)** a *kiwari*-proportioned **Wayō futatesaki kumimono hall** (`和様二手先組物`) crowning *hashira* pillars with *kashiranuki* (`kibana` noses), a continuous *daiwa* architrave, outward-stepping *daito* / *makito* blocks, and half-lapped *hijiki* arms under *gawa-geta* and *marugeta* eaves rings; and **(4)** an **igeta-shikuchi castle-jointed grillage** (`井桁仕口`) whose four-pronged column heads embrace flush *ai-kaki* coffered *igeta* beams.
 
 <div class="wood-card-grid cols-4">
   <a class="wood-card" href="templates_frame_5_japanese_frames_wagoya_roof_frame.webp">
-    <img src="templates_frame_5_japanese_frames_wagoya_roof_frame.webp" alt="Wagoya Stepped Roof Frame">
-    <span class="wood-card-title">Wagoya Roof Frame</span>
+    <img src="templates_frame_5_japanese_frames_wagoya_roof_frame.webp" alt="Kyoro-gumi Wagoya Roof Frame">
+    <span class="wood-card-title">Kyōro-gumi Wagoya</span>
   </a>
   <a class="wood-card" href="templates_frame_5_japanese_frames_hanegi_lever_frame.webp">
-    <img src="templates_frame_5_japanese_frames_hanegi_lever_frame.webp" alt="Hanegi Lever-Beam Canopy">
-    <span class="wood-card-title">Hanegi Lever Canopy</span>
+    <img src="templates_frame_5_japanese_frames_hanegi_lever_frame.webp" alt="Noyane Double-Roof Hanegi Hall">
+    <span class="wood-card-title">Noyane Hanegi Hall</span>
   </a>
   <a class="wood-card" href="templates_frame_5_japanese_frames_kumimono_bracket_frame.webp">
-    <img src="templates_frame_5_japanese_frames_kumimono_bracket_frame.webp" alt="Kumimono Bracket Pavilion">
-    <span class="wood-card-title">Kumimono Bracket Set</span>
+    <img src="templates_frame_5_japanese_frames_kumimono_bracket_frame.webp" alt="Wayo Futatesaki Kumimono Hall">
+    <span class="wood-card-title">Wayō Kumimono Hall</span>
   </a>
   <a class="wood-card" href="templates_frame_5_japanese_frames_igeta_crossed_frame.webp">
-    <img src="templates_frame_5_japanese_frames_igeta_crossed_frame.webp" alt="Igeta Crossed-Beam Grillage">
-    <span class="wood-card-title">Igeta Crossed Grillage</span>
+    <img src="templates_frame_5_japanese_frames_igeta_crossed_frame.webp" alt="Igeta-Shikuchi Castle-Jointed Grillage">
+    <span class="wood-card-title">Igeta Castle-Joint Grillage</span>
   </a>
 </div>
 
@@ -249,24 +249,24 @@ Four traditional Japanese timber frame systems: **(1)** a two-tier **wagoya step
 
 ### 6 Parametric Engawa Timber Frame Variations {#frame_example_6}
 
-Four parametric variations built from the same four Japanese frame structs by varying aisle geometry, lever slope, corbel tier count, and cross-lap housing depth: **(1)** an **asymmetric *engawa* veranda wagoya** (`engawa_aisle = 2.4 m`, `tiers = 3`) extending one roof pitch over an outer veranda colonnade; **(2)** an inclined **noyane pitched hanegi** (`lever_pitch = 0.22`) anchoring slanted `4.4 m` eave levers beneath an upper *hanegi-osae* counterweight girder; **(3)** a three-step (**mitesaki**) **cruciform kumimono pavilion** (`steps = 3`) expanding four corner columns into `176`-piece stepped corbel capitals; and **(4)** a three-layer (`X–Y–X`) **watari-ago layered igeta** (`lap_ratio = 0.32`, `perimeter_columns_only = true`) spanning an open hall via partial cogged housings.
+Four parametric *Engawa* variations generated from the same four Japanese frame structs: **(1)** an **engawa veranda wagoya** (`engawa_aisle = 2.1 m`) extending its right *hisashi* roof slope across outer *en-bashira* posts and a raised wooden *engawa* deck (`en-biki` joists, `en-gamachi` fascia, and spaced floorboards); **(2)** a **single-sided engawa hanegi shelter** (`double_sided = false`, `eave_overhang = 3.5 m`) projecting an upward-swept *futatsu-daruki* and *noyane* lever-beam eave over a veranda walkway; **(3)** a three-step (*mitesaki*) **Zenshūyō tsume-gumi kumimono pavilion** (`steps = 3`, `intercolumnar_sets = 1`) packing intercolumnar bracket complexes along the *daiwa* architrave; and **(4)** a two-level **hasami-bari kigumi igeta lattice** (`paired_beams = true`, `levels = 2`, `lap_ratio = 0.35`) clasping all four cheeks of continuous *hashira* columns over *ukegi* bolster keys.
 
 <div class="wood-card-grid cols-4">
-  <a class="wood-card" href="templates_frame_6_engawa_variations_engawa_asymmetric_wagoya.webp">
-    <img src="templates_frame_6_engawa_variations_engawa_asymmetric_wagoya.webp" alt="Asymmetric Engawa Veranda Wagoya">
-    <span class="wood-card-title">Asymmetric Engawa Wagoya</span>
+  <a class="wood-card" href="templates_frame_6_engawa_variations_engawa_veranda_wagoya.webp">
+    <img src="templates_frame_6_engawa_variations_engawa_veranda_wagoya.webp" alt="Engawa Veranda Wagoya">
+    <span class="wood-card-title">Engawa Veranda Wagoya</span>
   </a>
-  <a class="wood-card" href="templates_frame_6_engawa_variations_noyane_pitched_hanegi.webp">
-    <img src="templates_frame_6_engawa_variations_noyane_pitched_hanegi.webp" alt="Noyane Pitched Hanegi Lever Eaves">
-    <span class="wood-card-title">Noyane Pitched Hanegi</span>
+  <a class="wood-card" href="templates_frame_6_engawa_variations_single_engawa_hanegi.webp">
+    <img src="templates_frame_6_engawa_variations_single_engawa_hanegi.webp" alt="Single-Sided Engawa Hanegi Shelter">
+    <span class="wood-card-title">Single-Sided Engawa Hanegi</span>
   </a>
-  <a class="wood-card" href="templates_frame_6_engawa_variations_mitesaki_cruciform_kumimono.webp">
-    <img src="templates_frame_6_engawa_variations_mitesaki_cruciform_kumimono.webp" alt="Three-Step Mitesaki Cruciform Kumimono">
-    <span class="wood-card-title">Mitesaki Kumimono</span>
+  <a class="wood-card" href="templates_frame_6_engawa_variations_zenshuyo_tsumegumi_kumimono.webp">
+    <img src="templates_frame_6_engawa_variations_zenshuyo_tsumegumi_kumimono.webp" alt="Zenshuyo Tsume-gumi Mitesaki Kumimono">
+    <span class="wood-card-title">Zenshūyō Tsume-gumi Kumimono</span>
   </a>
-  <a class="wood-card" href="templates_frame_6_engawa_variations_watari_ago_layered_igeta.webp">
-    <img src="templates_frame_6_engawa_variations_watari_ago_layered_igeta.webp" alt="Three-Layer Watari-Ago Igeta Canopy">
-    <span class="wood-card-title">Watari-Ago Layered Igeta</span>
+  <a class="wood-card" href="templates_frame_6_engawa_variations_hasami_kigumi_igeta.webp">
+    <img src="templates_frame_6_engawa_variations_hasami_kigumi_igeta.webp" alt="Two-Level Hasami-Bari Kigumi Igeta">
+    <span class="wood-card-title">Hasami-Bari Kigumi Igeta</span>
   </a>
 </div>
 
