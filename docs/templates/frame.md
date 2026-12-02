@@ -46,7 +46,7 @@ Section-active portal, tiered, multi-panel Vierendeel, cellular slab box-frame (
     <span class="wood-card-title">10 Takenaka Museum Frames</span>
   </a>
   <a class="wood-card" href="#frame_assembly_sequence">
-    <img src="assembly_templates_frame_1_portal_frames_two_hinged_portal.gif" alt="Assembly Sequence">
+    <img src="assembly_templates_frame_10_takenaka_museum_frames_horyuji_shinbashira_pagoda.gif" alt="Assembly Sequence">
     <span class="wood-card-title">Assembly Sequence</span>
   </a>
 </div>
