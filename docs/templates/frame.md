@@ -2,7 +2,7 @@
 
 [TOC]
 
-Section-active portal, tiered, multi-panel Vierendeel, cellular slab box-frame (`Plattenrahmen`), and Japanese post-and-beam / cantilevered *engawa* frame generator: the inputs and 20 structural presets in `src/templates/frame/frame_guide.h`, the builders `Frame` and `Frames` in `src/templates/frame/frame.h`. Built on the `WoodSession` guide-and-model pattern, `wood_frame::FrameGuide` computes exact knee miters, crown hinges, sloped half-lap Gerber seats, shear-gradated Vierendeel chords/posts, cellular CLT box tubes, and traditional Japanese *wagoya* stepped roof trusses, *hanegi* lever eaves, *kumimono* corbel brackets, and *igeta* crossed-beam grillages, while `wood_frame::Frame` materializes non-overlapping timber elements, face contacts, and bottom-up `ModuleSequence` assemblies.
+Section-active portal, tiered, multi-panel Vierendeel, cellular slab box-frame (`Plattenrahmen`), traditional Japanese *wagoya* / *hanegi* / *kumimono* / *igeta*, historic European &amp; Alpine roof/barn, vernacular wall-and-roof, East Asian monumental, and contemporary CNC multi-storey skeleton generator: the inputs and 32 structural presets (36 example configurations) in `src/templates/frame/frame_guide.h`, the builders `Frame` and `Frames` in `src/templates/frame/frame.h`. Built on the `WoodSession` guide-and-model pattern, `wood_frame::FrameGuide` computes exact knee miters, crown hinges, sloped half-lap Gerber seats, shear-gradated Vierendeel chords/posts, cellular CLT box tubes, Japanese *kyōro-gumi wagoya*, *noyane hanegi*, *kiwari kumimono*, and *igeta* frames, medieval English hammerbeam, cruck, and aisled tithe barns, Baroque *liegender Dachstuhl* reclining trusses, jettied *Fachwerk* cages, Alpine *Strickbau* log chalets, Norwegian *stavkirke* mast churches, Shirakawa-go *gasshō-zukuri* A-frames, Chinese *Tailiang* + *Juzhe* palace halls, *kakezukuri* cliff stages, and Josef Kolb's contemporary biaxial cruciform and forked-column (*Gabelstütze*) skeletons, while `wood_frame::Frame` materializes clash-free timber elements, face contacts, and bottom-up `ModuleSequence` assemblies.
 
 <div class="wood-card-grid cols-4">
   <a class="wood-card" href="#frame_example_1">
@@ -29,6 +29,18 @@ Section-active portal, tiered, multi-panel Vierendeel, cellular slab box-frame (
     <img src="templates_frame_6_engawa_variations_zenshuyo_tsumegumi_kumimono.webp" alt="Parametric Engawa Timber Frame Variations">
     <span class="wood-card-title">6 Engawa Variations</span>
   </a>
+  <a class="wood-card" href="#frame_example_7">
+    <img src="templates_frame_7_historic_roof_frames_hammerbeam_hall_frame.webp" alt="Historic European and Alpine Roof and Barn Frames">
+    <span class="wood-card-title">7 Historic Roof &amp; Barn Frames</span>
+  </a>
+  <a class="wood-card" href="#frame_example_8">
+    <img src="templates_frame_8_vernacular_wall_frames_nordic_stavkirke_frame.webp" alt="Vernacular Wall-and-Roof Timber Framing Systems">
+    <span class="wood-card-title">8 Vernacular Wall Frames</span>
+  </a>
+  <a class="wood-card" href="#frame_example_9">
+    <img src="templates_frame_9_asian_and_skeleton_frames_cruciform_cluster_skeleton.webp" alt="East Asian Monumental and Contemporary CNC Skeleton Systems">
+    <span class="wood-card-title">9 Asian &amp; CNC Skeletons</span>
+  </a>
   <a class="wood-card" href="#frame_assembly_sequence">
     <img src="assembly_templates_frame_1_portal_frames_two_hinged_portal.gif" alt="Assembly Sequence">
     <span class="wood-card-title">Assembly Sequence</span>
@@ -51,6 +63,7 @@ flowchart LR
    - **Articulated T-frame &amp; three-hinged joints**: builds vertical ridge/corridor crown hinges (`Dreigelenkrahmen`) and sloped complementary half-lap seats (`InteractionFeatureSolid`) where outer L-frame rafters bear on double-cantilever `T-Rahmen` crossheads.
    - **Multi-panel Vierendeel &amp; cellular box-frame (`Plattenrahmen`) tables**: generates continuous chords (`chord_bottom`, `chord_top`), shear-gradated vertical posts (`post`), biaxial `#`-grid intersections, and tubular `FacePlanarElement` box cells (`slab_bottom`, perforated `wall` piers, skylit `slab_top`).
    - **Japanese *wagoya*, *noyane hanegi*, *kumimono* &amp; *igeta* carpentry tables**: generates dressed *soseki* stone plinths (`BlockSpec`), *chigai-nuki* through-mortises with horizontal threading vectors (`MemberSpec::ways`), *kyōro-gumi* *watari-ago* eave seats and *koya-nuki* attic lattices (`WagoyaRoofFrame`), two-tier *futatsu-daruki* (*ji-daruki* + *kioi* + *hien-daruki* + *kayaoi*) eaves lifted by concealed *hanegi* levers beneath *noyane* double roofs (`HanegiLeverFrame`), *kiwari*-proportioned *kashiranuki* / *daiwa* rings and outward-stepping *Wayō* / *Zenshūyō tsume-gumi* brackets (`KumimonoBracketFrame`), and four-pronged *igeta-shikuchi* castle joints or twin-cheek *hasami-bari* lattices (`IgetaCrossedFrame`).
+   - **Historic European, regional vernacular, East Asian monumental &amp; contemporary CNC skeleton tables**: generates medieval English hammerbeam brackets and curved cruck blades (`EdgeVariableElement`), Baroque *liegender Dachstuhl* raking *Stuhlsäulen* clasped by twin *Zangen* collars, flush skewed half-lapped *Andreaskreuz* crosses (`FachwerkFrame`, `StavkirkeFrame`), 50% *Gwätt* corner-notched Alpine *Strickbau* log courses (`AlpineBlockbauFrame`), Shirakawa-go ~58° *sasu* A-frames (`GasshoZukuriFrame`), Chinese *Tailiang* stepped beam pyramids under three-segment *Juzhe* concave rafters (`TailiangPalaceFrame`), multi-storey cliff *kakezukuri* stilt scaffolds (`KakezukuriStageFrame`), and continuous biaxial cruciform (`CruciformSkeletonFrame`) or forked *Gabelstütze* (`ForkedColumnFrame`) CNC skeleton systems.
 2. **`Frame` &amp; `Frames`** (`src/templates/frame/frame.h`) populate `NodeSupportElement`, `NodeBlockElement`, `EdgeStraightElement`, `EdgeVariableElement`, and `FacePlanarElement` solids, compute exact `InteractionContactFace` graphs, and record stage-ordered `AssemblyModule` sequences verified by `ModuleSequence`.
 
 ---
@@ -82,10 +95,31 @@ Complementing Heino Engel's *Tragsysteme* (1967) with his earlier structural-car
 
 ---
 
+## Historic European, Vernacular, East Asian Monumental and Contemporary CNC Skeleton Systems {#frame_world_taxonomy}
+
+Expanding across historical European hall carpentry (Cecil Hewett, *English Historic Carpentry*, 1980; Josef Kolb, *Holzbau mit System / Timber Construction with System*, 4th ed., Birkhäuser / Lignum, 2024, Chapters B4 &amp; B10), Nordic stave construction (Bugge &amp; Norberg-Schulz, 1969), classical Chinese palace carpentry (Li Jie, *Yingzao Fashi* `营造法式`, 1103 CE; Liang Sicheng, 1984), Japanese rural/cliff vernacular, and contemporary Swiss multi-storey CNC glulam skeletons (Kolb 2024, Chapter B6, pp. 166–207), **`wood_frame`** provides twelve additional structural framing algorithms:
+
+| Timber Framing System | Primary Reference &amp; Structural Mechanics | Wood Elements &amp; Joinery Realization |
+|---|---|---|
+| **Medieval English Hammerbeam Hall** (`HammerbeamFrame`) | Hewett (1980); Westminster Hall (Hugh Herland, 1395). Eliminates the low tie-beam to clear monumental halls: wall posts, curved lower arch braces, projecting hammerbeams, hammer posts, and upper collar arch braces step roof thrust down into buttressed walls. | Masonry plinths, outer aisle posts &amp; wall posts, projecting hammerbeams, tapered curved `EdgeVariableElement` arch braces (`ways` clear), hammer posts, upper collar &amp; king strut, wind-braced purlins, and common rafters. |
+| **Medieval Curved Cruck Barn** (`CruckFrame`) | Hewett (1980). Paired curved cruck blades spring directly from ground plinths to the ridgepole, transferring both roof gravity and wind loads directly to the foundations independent of non-loadbearing outer walls. | Multi-station curved `EdgeVariableElement` cruck blades, twin clasping collar &amp; yoke beams, outward-projecting cruck spurs supporting low wall plates, wedged back-purlins, and full-slope common rafters. |
+| **German / Alpine Liegender Dachstuhl** (`LiegenderStuhlFrame`) | Kolb (2024), Chapter B10.31, pp. 298–299, Figs. 33–34. Inclined *Stuhlsäulen* leaning just inside the rafters keep the entire central attic column-free while transferring purlin loads directly over the outer wall bearings via twin *Zangen* clamping collars. | Tie-beam *Dachbalken* floor deck, raking `EdgeStraightElement` *Stuhlsäulen*, *Spannriegel* straining beam, twin *Zangen* clamping collars, longitudinal *Stuhlpfetten* with *Kopfbänder* knee braces, and *Sparren* rafters. |
+| **Three-Aisle Medieval Tithe Barn** (`AisledBarnFrame`) | Hewett (1980); Great Coxwell &amp; Harmondsworth barns. Tall interior arcade posts divide a wide barn span into a high central nave and flanking side aisles beneath one continuous sweeping pitched roof. | Arcade posts &amp; low aisle wall posts, longitudinal arcade plates with knee braces, aisle tie-beams, nave tie-beams crowned by *crown posts* and four-way braces, collar purlin, clasped side purlins, and continuous rafters. |
+| **Jettied Half-Timbered Fachwerkbau** (`FachwerkFrame`) | Kolb (2024), Chapter B4.2, pp. 138–140, Fig. 10 &amp; B10.30, p. 297. Storey-by-storey *Stockwerkbau* wall cages braced by corner *Streben* and skewed half-lapped *Andreaskreuz* panels, with cantilevered *Balkenlage* floor joists projecting an overhanging upper storey. | Half-lapped *Schwellen* &amp; *Rähm* rings, *Pfosten* posts, *Riegel* rails, exact skewed half-lapped *Andreaskreuze* (`ways` perpendicular to wall), cantilevered floor joists, and steep *Kehlbalkendach* collar-rafter roof. |
+| **Alpine Blockbau / Strickbau Chalet** (`AlpineBlockbauFrame`) | Kolb (2024), Chapter B4.1, pp. 134–137, Figs. 1–7. Horizontally stacked squared timbers locked at corners by 50% half-lap *Gwätt* notches with projecting *Vorholz* heads act simultaneously as loadbearing wall, shear diaphragm, and thermal enclosure. | Alternating X/Y `EdgeStraightElement` log courses with *Gwätt* cross-laps, *Blockfutter* vertical door/window jambs (`ways` normal to wall), outward-corbeling gable log courses, cantilevered *Pfetten*, and wide-eave Alpine rafters. |
+| **Norwegian Type-B Mast Stavkirke** (`StavkirkeFrame`) | Bugge &amp; Norberg-Schulz (1969); Borgund &amp; Hopperstad. Half-lapped *grunnstokker* ground-sill raft supports tall continuous *staver* masts framing a lofty clerestory nave surrounded by a lower *svalgang* ambulatory and steep scissor-truss roof. | Cross-lapped *grunnstokker* sill raft, continuous *staver* masts &amp; ambulatory posts, lean-to *svalgang* pentice rafters, clerestory twin *tang* ties &amp; *andreaskors* X-braces, *stavlegje* crown ring, and *saksesperrer* scissor trusses. |
+| **Shirakawa-go Gasshō-zukuri Minka** (`GasshoZukuriFrame`) | Kawashima (1986). Rigid *ishibadate* ground post-and-*nuki* frame crowned by heavy *chōna-bari* beams from which ~58° *sasu* (`叉首`) A-frame rafters rise to shed heavy Hida snowfall while housing multi-level sericulture lofts. | *Soseki* plinths, outer &amp; central *daikoku-bashira* columns laced by *chigai-nuki*, *nokigeta* eave girders, projecting *chōna-bari* tie beams, steep *sasu* A-frame blades, multi-tier twin *yanaka-bari* collars, loft planks, and rafters. |
+| **Chinese Tailiang Hall with Juzhe Concave Roof** (`TailiangPalaceFrame`) | Li Jie (*Yingzao Fashi*, 1103); Liang Sicheng (1984). Tiered *liang* beams stacked on *tuofeng* (`驼峰`) cushions step inward without long diagonal truss webs, producing the classical *Juzhe* (`举折`) concave upward roof curve via segmented *chuan* rafters. | Outer *yan-zhu* &amp; taller inner *jin-zhu* columns laced by *lan'e* ties, *rufu* aisle ties, *sichuan-fu* &amp; *pingliang* beams on *tuofeng* blocks, *zhuru-zhu* &amp; *chashou* (`叉手`) struts, stepped purlins, and 3-segment *Juzhe* rafters. |
+| **Kakezukuri Cliff-Side Stage Scaffold** (`KakezukuriStageFrame`) | Kiyomizu-dera *Hondo* Stage (Kyoto, 1633). Tall *tsuka-bashira* stilt pillars stepped down a steep hillside are unified into a ductile 3D space frame without nails by multi-horizon orthogonal *nuki* tie-rails threading straight through all column intersections. | Stepped slope *soseki* plinths, graduated *tsuka-bashira* stilts, multi-horizon X/Y through-mortised *nuki* grid (`ways`), longitudinal *keta* girders, cantilevered *butai-bari* stage beams, spaced floorboards, and *kōran* cliff balustrade. |
+| **Four-Part Cruciform Column &amp; Two-Way Continuous Skeleton** (`CruciformSkeletonFrame`) | Kolb (2024), Chapter B6.43, pp. 182–183, Fig. 41 (*Swatch / Cité du Temps* lineage). Splitting each column into four corner stems creates open orthogonal `+` channels through which continuous X-beams and staggered continuous Y-beams pass unbroken across multi-bay cantilevers. | Four-stem cruciform column clusters, horizontal-insertion central bearing blocks (`ways = {X, -X}`), continuous X-beams (`ways = {X, -X}`), staggered continuous Y-beams (`ways = {Y, -Y}`), and secondary floor ribs. |
+| **Twin / Forked Column (Gabelstütze) Multi-Storey Skeleton** (`ForkedColumnFrame`) | Kolb (2024), Chapters B6.42 &amp; B6.47, pp. 180–181, 190–191 (*Omega Factory* &amp; *Kantonsschule Wil*). Continuous twin column cheeks clasp continuous single-piece primary floor girders, while storey-by-storey *Füllholz* blocks carry vertical reactions in pure parallel-to-grain compression. | Twin continuous column cheeks, storey-by-storey *Füllholz* spacer blocks (`ways = {X, -X}`), diagonal timber wind braces (`ways` normal to portal), continuous primary girders (`ways = {X, -X}`), and secondary floor joists. |
+
+---
+
 <!-- assembly:begin -->
 ## Assembly Sequence {#frame_assembly_sequence}
 
-Stage by stage from the foundation up: steel base shoes, tapered legs and central piers, haunched and pitched rafters down their knee miters and half-lap seats, Vierendeel bottom chords, shear posts and top chords, floor and roof purlins, cellular box-frame slabs and walls, and Japanese *hashira* columns, *masu* bearing blocks, half-lapped *hijiki* arms, *keta* girders, *wagoya* struts, *hanegi* lever beams, *taruki* rafters, and *igeta* crossed beams. Every move is a `ModuleSequence` move: the module taken apart piece by piece, each piece swept as a solid against every piece still in, the moving ones drawn brown, a GIF per kind of module and one of the whole.
+Stage by stage from the foundation up: steel base shoes, tapered legs and central piers, haunched and pitched rafters down their knee miters and half-lap seats, Vierendeel bottom chords, shear posts and top chords, floor and roof purlins, cellular box-frame slabs and walls, Japanese *hashira* columns, *masu* bearing blocks, half-lapped *hijiki* arms, *keta* girders, *wagoya* struts, *hanegi* lever beams, *taruki* rafters, and *igeta* crossed beams, historic hammerbeam, cruck, *liegender Dachstuhl*, and aisled barn bents, vernacular *Fachwerk*, Alpine *Strickbau*, Nordic *stavkirke*, and *gasshō-zukuri* frames, Chinese *Tailiang* halls, *kakezukuri* cliff stages, and contemporary cruciform and forked-column timber skeletons. Every move is a `ModuleSequence` move: the module taken apart piece by piece, each piece swept as a solid against every piece still in, the moving ones drawn brown, a GIF per kind of module and one of the whole.
 
 | assembly | | |
 |---|---|---|
@@ -107,6 +141,15 @@ Stage by stage from the foundation up: steel base shoes, tapered legs and centra
 | **Parametric Engawa timber frame variations**, 687 elements, 683 moves | | |
 | ![engawa veranda wagoya, 156 pieces](assembly/assembly_templates_frame_6_engawa_variations_engawa_veranda_wagoya.gif) engawa veranda wagoya, 156 pieces | ![hasami kigumi igeta, 104 pieces](assembly/assembly_templates_frame_6_engawa_variations_hasami_kigumi_igeta.gif) hasami kigumi igeta, 104 pieces | ![single engawa hanegi, 211 pieces](assembly/assembly_templates_frame_6_engawa_variations_single_engawa_hanegi.gif) single engawa hanegi, 211 pieces |
 | ![zenshuyo tsumegumi kumimono, 216 pieces](assembly/assembly_templates_frame_6_engawa_variations_zenshuyo_tsumegumi_kumimono.gif) zenshuyo tsumegumi kumimono, 216 pieces |  |  |
+| **Historic European and Alpine roof and barn frames**, 557 elements, 553 moves | | |
+| ![aisled tithe barn, 145 pieces](assembly/assembly_templates_frame_7_historic_roof_frames_aisled_tithe_barn.gif) aisled tithe barn, 145 pieces | ![cruck blade barn, 123 pieces](assembly/assembly_templates_frame_7_historic_roof_frames_cruck_blade_barn.gif) cruck blade barn, 123 pieces | ![hammerbeam hall frame, 145 pieces](assembly/assembly_templates_frame_7_historic_roof_frames_hammerbeam_hall_frame.gif) hammerbeam hall frame, 145 pieces |
+| ![liegender dachstuhl frame, 144 pieces](assembly/assembly_templates_frame_7_historic_roof_frames_liegender_dachstuhl_frame.gif) liegender dachstuhl frame, 144 pieces |  |  |
+| **Vernacular wall-and-roof timber framing systems**, 679 elements, 675 moves | | |
+| ![alpine strickbau chalet, 136 pieces](assembly/assembly_templates_frame_8_vernacular_wall_frames_alpine_strickbau_chalet.gif) alpine strickbau chalet, 136 pieces | ![gassho zukuri minka, 138 pieces](assembly/assembly_templates_frame_8_vernacular_wall_frames_gassho_zukuri_minka.gif) gassho zukuri minka, 138 pieces | ![jettied fachwerk frame, 271 pieces](assembly/assembly_templates_frame_8_vernacular_wall_frames_jettied_fachwerk_frame.gif) jettied fachwerk frame, 271 pieces |
+| ![nordic stavkirke frame, 134 pieces](assembly/assembly_templates_frame_8_vernacular_wall_frames_nordic_stavkirke_frame.gif) nordic stavkirke frame, 134 pieces |  |  |
+| **East Asian monumental and contemporary CNC skeleton systems**, 643 elements, 639 moves | | |
+| ![chinese tailiang hall, 259 pieces](assembly/assembly_templates_frame_9_asian_and_skeleton_frames_chinese_tailiang_hall.gif) chinese tailiang hall, 259 pieces | ![cruciform cluster skeleton, 108 pieces](assembly/assembly_templates_frame_9_asian_and_skeleton_frames_cruciform_cluster_skeleton.gif) cruciform cluster skeleton, 108 pieces | ![forked column skeleton, 132 pieces](assembly/assembly_templates_frame_9_asian_and_skeleton_frames_forked_column_skeleton.gif) forked column skeleton, 132 pieces |
+| ![kakezukuri cliff stage, 144 pieces](assembly/assembly_templates_frame_9_asian_and_skeleton_frames_kakezukuri_cliff_stage.gif) kakezukuri cliff stage, 144 pieces |  |  |
 
 <!-- assembly:end -->
 
@@ -271,3 +314,84 @@ Four parametric *Engawa* variations generated from the same four Japanese frame 
 </div>
 
 \include{lineno} templates_frame_6_engawa_variations.cpp
+
+---
+
+### 7 Historic European and Alpine Roof and Barn Frames {#frame_example_7}
+
+Four classic European hall, roof, and barn framing systems after Cecil Hewett (*English Historic Carpentry*, 1980) and Josef Kolb (*Holzbau mit System*, 2024, Chapter B10.31): **(1)** a medieval **English hammerbeam hall** (`HammerbeamFrame`) stepping roof thrust down from curved collar arch braces, hammer posts, and projecting hammerbeams through lower curved wall-post brackets; **(2)** a **full curved cruck barn** (`CruckFrame`) whose multi-station curved `EdgeVariableElement` cruck blades spring directly from stone plinths to the ridge, clasped by twin collars and yokes with outward cruck spurs; **(3)** a Baroque **liegender Dachstuhl reclining roof truss** (`LiegenderStuhlFrame`, Kolb pp. 298–299) leaning raking *Stuhlsäulen* beneath *Stuhlpfetten* and *Spannriegel* straining beams clasped by twin *Zangen* collars for an unobstructed central attic; and **(4)** a **three-aisle medieval tithe barn** (`AisledBarnFrame`) uniting tall arcade posts, knee-braced arcade plates, tie-beams, crown posts, and low side aisles beneath one sweeping roof.
+
+<div class="wood-card-grid cols-4">
+  <a class="wood-card" href="templates_frame_7_historic_roof_frames_hammerbeam_hall_frame.webp">
+    <img src="templates_frame_7_historic_roof_frames_hammerbeam_hall_frame.webp" alt="Medieval English Hammerbeam Hall">
+    <span class="wood-card-title">Hammerbeam Hall</span>
+  </a>
+  <a class="wood-card" href="templates_frame_7_historic_roof_frames_cruck_blade_barn.webp">
+    <img src="templates_frame_7_historic_roof_frames_cruck_blade_barn.webp" alt="Medieval Curved Cruck Blade Barn">
+    <span class="wood-card-title">Curved Cruck Barn</span>
+  </a>
+  <a class="wood-card" href="templates_frame_7_historic_roof_frames_liegender_dachstuhl_frame.webp">
+    <img src="templates_frame_7_historic_roof_frames_liegender_dachstuhl_frame.webp" alt="German and Alpine Liegender Dachstuhl">
+    <span class="wood-card-title">Liegender Dachstuhl</span>
+  </a>
+  <a class="wood-card" href="templates_frame_7_historic_roof_frames_aisled_tithe_barn.webp">
+    <img src="templates_frame_7_historic_roof_frames_aisled_tithe_barn.webp" alt="Three-Aisle Medieval Tithe Barn">
+    <span class="wood-card-title">Aisled Tithe Barn</span>
+  </a>
+</div>
+
+\include{lineno} templates_frame_7_historic_roof_frames.cpp
+
+---
+
+### 8 Vernacular Wall-and-Roof Timber Framing Systems {#frame_example_8}
+
+Four regional wall-and-roof timber construction traditions across Central Europe, the Alps, Scandinavia, and rural Japan (Kolb 2024, Chapter B4, pp. 134–140): **(1)** a two-storey **jettied Fachwerkbau** (`FachwerkFrame`) with *Schwelle*/*Rähm* rings, corner *Streben*, flush skewed half-lapped *Andreaskreuze* (`St. Andrew's crosses`), cantilevered *Balkenlage* jetty joists, and a steep *Kehlbalkendach* collar-rafter roof; **(2)** an **Alpine Strickbau / Blockbau log chalet** (`AlpineBlockbauFrame`) stacking 50% *Gwätt* corner-notched squared logs with *Vorholz* projections, *Blockfutter* window/door jambs, corbeled gable courses, and cantilevered *Pfetten*; **(3)** a **Norwegian Type-B raised-aisle stavkirke** (`StavkirkeFrame`) on a crossed *grunnstokker* sill raft with tall continuous *staver* masts, *svalgang* pentice rafters, clerestory *tang* ties and *andreaskors* X-braces, and *saksesperrer* scissor trusses; and **(4)** a **Shirakawa-go gasshō-zukuri minka** (`GasshoZukuriFrame`) pairing a *nuki*-laced ground *jikugumi* with monumental ~58° *sasu* (`叉首`) A-frame blades and multi-tier sericulture attic lofts.
+
+<div class="wood-card-grid cols-4">
+  <a class="wood-card" href="templates_frame_8_vernacular_wall_frames_jettied_fachwerk_frame.webp">
+    <img src="templates_frame_8_vernacular_wall_frames_jettied_fachwerk_frame.webp" alt="Jettied Two-Storey Fachwerkbau">
+    <span class="wood-card-title">Jettied Fachwerkbau</span>
+  </a>
+  <a class="wood-card" href="templates_frame_8_vernacular_wall_frames_alpine_strickbau_chalet.webp">
+    <img src="templates_frame_8_vernacular_wall_frames_alpine_strickbau_chalet.webp" alt="Alpine Strickbau Log Chalet">
+    <span class="wood-card-title">Alpine Strickbau Chalet</span>
+  </a>
+  <a class="wood-card" href="templates_frame_8_vernacular_wall_frames_nordic_stavkirke_frame.webp">
+    <img src="templates_frame_8_vernacular_wall_frames_nordic_stavkirke_frame.webp" alt="Norwegian Type-B Mast Stavkirke">
+    <span class="wood-card-title">Nordic Mast Stavkirke</span>
+  </a>
+  <a class="wood-card" href="templates_frame_8_vernacular_wall_frames_gassho_zukuri_minka.webp">
+    <img src="templates_frame_8_vernacular_wall_frames_gassho_zukuri_minka.webp" alt="Shirakawa-go Gassho-zukuri Minka">
+    <span class="wood-card-title">Gasshō-zukuri Minka</span>
+  </a>
+</div>
+
+\include{lineno} templates_frame_8_vernacular_wall_frames.cpp
+
+---
+
+### 9 East Asian Monumental and Contemporary CNC Skeleton Systems {#frame_example_9}
+
+Two monumental East Asian spatial frames and two contemporary Swiss multi-storey CNC glulam skeletons after Liang Sicheng (1984) and Josef Kolb (*Holzbau mit System*, 2024, Chapter B6, pp. 180–191): **(1)** a **Chinese Tailiang hall** (`TailiangPalaceFrame`) stacking *sichuan-fu* and *pingliang* beams on *tuofeng* (`驼峰`) camel's-hump cushions with *zhuru-zhu* and *chashou* (`叉手`) struts beneath a progressive three-segment *Juzhe* (`举折`) concave roof; **(2)** a **kakezukuri cliff-side stage** (`KakezukuriStageFrame`) lacing stepped *tsuka-bashira* hillside stilts with multi-horizon orthogonal *nuki* tie-rails under a cantilevered *butai* deck and *kōran* balustrade; **(3)** a **four-part cruciform column skeleton** (`CruciformSkeletonFrame`, Kolb B6.43 Fig. 41) threading continuous X-beams and staggered continuous Y-beams unbroken through open `+` column channels; and **(4)** a **forked-column multi-storey skeleton** (`ForkedColumnFrame`, Kolb B6.42/B6.47) clasping continuous single-piece primary girders between twin *Gabelstützen* cheeks over storey-by-storey *Füllholz* bearing blocks and diagonal wind braces.
+
+<div class="wood-card-grid cols-4">
+  <a class="wood-card" href="templates_frame_9_asian_and_skeleton_frames_chinese_tailiang_hall.webp">
+    <img src="templates_frame_9_asian_and_skeleton_frames_chinese_tailiang_hall.webp" alt="Chinese Tailiang Hall with Juzhe Roof">
+    <span class="wood-card-title">Chinese Tailiang Hall</span>
+  </a>
+  <a class="wood-card" href="templates_frame_9_asian_and_skeleton_frames_kakezukuri_cliff_stage.webp">
+    <img src="templates_frame_9_asian_and_skeleton_frames_kakezukuri_cliff_stage.webp" alt="Kakezukuri Cliff-Side Stage">
+    <span class="wood-card-title">Kakezukuri Cliff Stage</span>
+  </a>
+  <a class="wood-card" href="templates_frame_9_asian_and_skeleton_frames_cruciform_cluster_skeleton.webp">
+    <img src="templates_frame_9_asian_and_skeleton_frames_cruciform_cluster_skeleton.webp" alt="Four-Part Cruciform Column Skeleton">
+    <span class="wood-card-title">Cruciform Column Skeleton</span>
+  </a>
+  <a class="wood-card" href="templates_frame_9_asian_and_skeleton_frames_forked_column_skeleton.webp">
+    <img src="templates_frame_9_asian_and_skeleton_frames_forked_column_skeleton.webp" alt="Forked-Column Gabelstuetze Skeleton">
+    <span class="wood-card-title">Forked-Column Skeleton</span>
+  </a>
+</div>
+
+\include{lineno} templates_frame_9_asian_and_skeleton_frames.cpp

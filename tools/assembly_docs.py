@@ -145,8 +145,10 @@ PAGES = {
     "frame": (
         "Stage by stage from the foundation up: steel base shoes, tapered legs and central piers, haunched and pitched rafters down their "
         "knee miters and half-lap seats, Vierendeel bottom chords, shear posts and top chords, floor and roof purlins, cellular box-frame "
-        "slabs and walls, and Japanese *hashira* columns, *masu* bearing blocks, half-lapped *hijiki* arms, *keta* girders, *wagoya* struts, "
-        "*hanegi* lever beams, *taruki* rafters, and *igeta* crossed beams.",
+        "slabs and walls, Japanese *hashira* columns, *masu* bearing blocks, half-lapped *hijiki* arms, *keta* girders, *wagoya* struts, "
+        "*hanegi* lever beams, *taruki* rafters, and *igeta* crossed beams, historic hammerbeam, cruck, *liegender Dachstuhl*, and aisled "
+        "barn bents, vernacular *Fachwerk*, Alpine *Strickbau*, Nordic *stavkirke*, and *gasshō-zukuri* frames, Chinese *Tailiang* halls, "
+        "*kakezukuri* cliff stages, and contemporary cruciform and forked-column timber skeletons.",
         [
             ("templates_frame_1_portal_frames", "Portal, gable and articulated T-frames"),
             ("templates_frame_2_tiered_frames", "Coupled and tiered hinged frames"),
@@ -154,6 +156,9 @@ PAGES = {
             ("templates_frame_4_box_frames", "Cellular slab box frames"),
             ("templates_frame_5_japanese_frames", "Japanese timber frames: wagoya, hanegi, kumimono and igeta"),
             ("templates_frame_6_engawa_variations", "Parametric Engawa timber frame variations"),
+            ("templates_frame_7_historic_roof_frames", "Historic European and Alpine roof and barn frames"),
+            ("templates_frame_8_vernacular_wall_frames", "Vernacular wall-and-roof timber framing systems"),
+            ("templates_frame_9_asian_and_skeleton_frames", "East Asian monumental and contemporary CNC skeleton systems"),
         ],
     ),
     "vault": (

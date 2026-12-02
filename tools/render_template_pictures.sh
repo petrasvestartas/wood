@@ -230,6 +230,9 @@ if [ "$FAMILY" = all ] || [ "$FAMILY" = frame ]; then
     "${RENDER[@]}" --scene "$FRAME_SCENES/boxes.pb" --aspect 1.5 templates_frame_4_box_frames open_box_frames closed_pilotis_box cantilevered_multi_box crosswise_stacked_boxes
     "${RENDER[@]}" --scene "$FRAME_SCENES/japanese.pb" --aspect 1.5 templates_frame_5_japanese_frames wagoya_roof_frame hanegi_lever_frame kumimono_bracket_frame igeta_crossed_frame
     "${RENDER[@]}" --scene "$FRAME_SCENES/engawa.pb" --aspect 1.5 templates_frame_6_engawa_variations engawa_veranda_wagoya single_engawa_hanegi zenshuyo_tsumegumi_kumimono hasami_kigumi_igeta
+    "${RENDER[@]}" --scene "$FRAME_SCENES/historic.pb" --aspect 1.5 templates_frame_7_historic_roof_frames hammerbeam_hall_frame cruck_blade_barn liegender_dachstuhl_frame aisled_tithe_barn
+    "${RENDER[@]}" --scene "$FRAME_SCENES/vernacular.pb" --aspect 1.5 templates_frame_8_vernacular_wall_frames jettied_fachwerk_frame alpine_strickbau_chalet nordic_stavkirke_frame gassho_zukuri_minka
+    "${RENDER[@]}" --scene "$FRAME_SCENES/asian_skeleton.pb" --aspect 1.5 templates_frame_9_asian_and_skeleton_frames chinese_tailiang_hall kakezukuri_cliff_stage cruciform_cluster_skeleton forked_column_skeleton
 fi
 
 if [ "$FAMILY" = all ] || [ "$FAMILY" = vault ]; then
