@@ -258,7 +258,8 @@ def main(arguments: list) -> None:
     size = tuple(int(value) for value in library.option(arguments, "--size", "960x640").split("x"))
     scenes_only = "--scenes" in arguments
     draw_only = "--draw" in arguments
-    arguments = [argument for argument in arguments if argument not in ("--scenes", "--draw")]
+    opaque = "--opaque" in arguments
+    arguments = [argument for argument in arguments if argument not in ("--scenes", "--draw", "--opaque")]
     kept = WOOD / "build/family_scenes"
     kept.mkdir(parents=True, exist_ok=True)
     for example in arguments or examples():
@@ -299,7 +300,7 @@ def main(arguments: list) -> None:
         apart = kept / f"{example}_apart.pb"
         placed = json.loads(subprocess.run([str(library.PYTHON), "-c", OUTS, str(scene), str(assembly), str(apart)], check=True, capture_output=True, text=True).stdout.strip().splitlines()[-1])
         names = {"joints": placed["joints"], "parts": placed["parts"]}
-        for path in library.draw(apart, "-", "", placed["order"], slides, f"assembly_{example}", names, size=size):
+        for path in library.draw(apart, "-", "", placed["order"], slides, f"assembly_{example}", names, size=size, opaque=opaque):
             print(path.relative_to(WOOD), flush=True)
 
 

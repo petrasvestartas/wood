@@ -347,7 +347,9 @@ def main(arguments: list) -> None:
                 name = f"assembly_{path.stem}" if whole else f"assembly_{path.stem}_{kind}"
                 if only and not re.search(only, name):
                     continue
-                opaque = force_opaque or (not force_transparent and len(module["moves"]) > APART)
+                opaque = force_opaque or (
+                    not force_transparent and (whole or sum(len(move["elements"]) for move in module["moves"]) > APART)
+                )
                 draw(scene, module, name, size, opaque=opaque)
 
 
