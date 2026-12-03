@@ -1,11 +1,12 @@
 """The assembly GIFs of the templates, docs/images/assembly/<example>[_<assembly>][_<module>].gif and .png, drawn as the joint
-library draws its joints (tools/render_joint_library_gifs.py): see-through, one fixed isometric camera, the moving pieces in
-the strong colour. Each example is run with WOOD_ASSEMBLY, so its WoodSession::pb_dump also writes how every template in it
-goes together (a ModuleSequence: every module taken apart on its own, every move swept against what is already in). A GIF per
-kind of module, the first of its kind, and one of the whole; a module of few pieces starts with all of them apart, out along
-their ways, in a larger one every piece comes in as it is its turn. The pieces that can go at the same time move together.
+library draws its joints (tools/render_joint_library_gifs.py): one fixed isometric camera, the moving pieces in the strong
+colour; a small module is drawn see-through so its joints show, a complex one (> APART moves, or --opaque) solid with no
+transparency. Each example is run with WOOD_ASSEMBLY, so its WoodSession::pb_dump also writes how every template in it goes
+together (a ModuleSequence: every module taken apart on its own, every move swept against what is already in). A GIF per kind of
+module, the first of its kind, and one of the whole; a module of few pieces starts with all of them apart, out along their ways,
+in a larger one every piece comes in as it is its turn. The pieces that can go at the same time move together.
 
-    python3 tools/render_template_assembly.py <example> ... [--only <name part>] [--size 960x640] [--scenes | --draw]
+    python3 tools/render_template_assembly.py <example> ... [--only <name part>] [--size 960x640] [--opaque | --transparent] [--scenes | --draw]
 """
 
 import json
@@ -38,7 +39,8 @@ from laika_py.xform import Xform
 from laika_py.color import Color
 from laika_py.line import Line
 from laika_py.point import Point
-scene_path, module_path, out, strong, apart_most, frames_most = sys.argv[1:7]
+scene_path, module_path, out, strong, apart_most, frames_most, opaque_arg = sys.argv[1:8]
+opaque = opaque_arg == "1"
 strong = json.loads(strong)
 module = json.load(open(module_path))
 moves = module["moves"]
@@ -217,6 +219,15 @@ for n, f in enumerate(frames):
         mark = Line.from_points(Point(*a), Point(*b))
         mark.linecolor = Color(0.969, 0.969, 0.969, 1.0)
         shown.add_line(mark, None)
+    if opaque:
+        for k, (xform, moving) in poses.items():
+            colour = Color(*[value / 255 for value in strong], 1.0) if moving else Color(0.76, 0.76, 0.76, 1.0)
+            for guid in moves[k]["elements"]:
+                shown.set_node_color(shown.get_node(guid), colour)
+        path = "%s/frame_%03d_solid.pb" % (out, n)
+        shown.pb_dump(path)
+        paths.append({"pair": [path, path], "duration": f["duration"]})
+        continue
     pair = []
     for solid in (False, True):
         for k, (xform, moving) in poses.items():
@@ -231,11 +242,11 @@ print(json.dumps(paths))
 """
 
 
-def render(pb: str, opacity: str) -> Image.Image:
+def render(pb: str, opacity: str, thickness: str = "0.7") -> Image.Image:
     """One pass drawn isometric in the Arctic look, aimed at the origin, the outline twice its width for the halving."""
     env = dict(
         os.environ, VIEWER_SHEETS="0", VIEWER_OPACITY=opacity, VIEWER_W=str(RENDER[0]), VIEWER_H=str(RENDER[1]), VIEWER_DPR="2",
-        VIEWER_THICKNESS="0.7", VIEWER_VIEW="iso", VIEWER_PLANE_SIZE="0", VIEWER_NO_GRID="1", VIEWER_AO="1", VIEWER_OUTLINES="1",
+        VIEWER_THICKNESS=thickness, VIEWER_VIEW="iso", VIEWER_PLANE_SIZE="0", VIEWER_NO_GRID="1", VIEWER_AO="1", VIEWER_OUTLINES="1",
         VIEWER_TARGET="0.000,0.000,0.000",
     )
     with tempfile.TemporaryDirectory() as tmp:
@@ -244,8 +255,10 @@ def render(pb: str, opacity: str) -> Image.Image:
         return Image.open(ppm).convert("RGB")
 
 
-def drawing(pair: list) -> Image.Image:
-    """The see-through pass as dark as the solid one, with the solid one's strong colour laid over it where a piece moves."""
+def drawing(pair: list, opaque: bool = False) -> Image.Image:
+    """The solid pass alone when opaque; else the see-through pass as dark as the solid one, with the solid one's strong colour laid over it where a piece moves."""
+    if opaque:
+        return render(pair[1], "1.0", "0.5")
     solid = render(pair[1], "1.0")
     image = ImageChops.darker(render(pair[0], "0.45"), solid)
     red, green, blue = solid.split()
@@ -254,20 +267,20 @@ def drawing(pair: list) -> Image.Image:
     return image
 
 
-def draw(scene: pathlib.Path, module: dict, name: str, size: tuple) -> None:
+def draw(scene: pathlib.Path, module: dict, name: str, size: tuple, opaque: bool = False) -> None:
     """Saves the module's GIF, and its picture: all its pieces apart, or the whole where it starts empty."""
     # the frames on disk, not in /tmp: a large template's are gigabytes
     with tempfile.TemporaryDirectory(dir=BUILD) as tmp:
         module_path = pathlib.Path(tmp) / "module.json"
         module_path.write_text(json.dumps(module))
         listing = subprocess.run(
-            [str(library.PYTHON), "-c", SCENES, str(scene), str(module_path), tmp, json.dumps(STRONG), str(APART), str(FRAMES)],
+            [str(library.PYTHON), "-c", SCENES, str(scene), str(module_path), tmp, json.dumps(STRONG), str(APART), str(FRAMES), "1" if opaque else "0"],
             capture_output=True, text=True,
         )
         if listing.returncode:
             raise RuntimeError(listing.stderr[-3000:])
         written = json.loads(listing.stdout.strip().splitlines()[-1])
-        images = [drawing(frame["pair"]) for frame in written]
+        images = [drawing(frame["pair"], opaque=opaque) for frame in written]
 
     # cropped alike to what any frame draws with a margin, framed 3:2, scaled, the GIF on one undithered palette
     clear = images[0].getpixel((2, 2))
@@ -290,7 +303,7 @@ def draw(scene: pathlib.Path, module: dict, name: str, size: tuple) -> None:
     sample = Image.new("RGB", (size[0], size[1] * len(picked)))
     for k, image in enumerate(picked):
         sample.paste(image, (0, size[1] * k))
-    palette = sample.quantize(colors=64, method=Image.Quantize.MEDIANCUT)
+    palette = sample.quantize(colors=128 if opaque else 64, method=Image.Quantize.MEDIANCUT)
     quantized = [image.quantize(palette=palette, dither=Image.Dither.NONE) for image in framed]
     quantized[0].save(
         PICTURES / f"{name}.gif", save_all=True, append_images=quantized[1:], duration=[frame["duration"] for frame in written], loop=0, optimize=True
@@ -303,6 +316,7 @@ def main(arguments: list) -> None:
     size = tuple(int(value) for value in library.option(arguments, "--size", "960x640").split("x"))
     only = library.option(arguments, "--only", "")
     scenes_only, draw_only = "--scenes" in arguments, "--draw" in arguments
+    force_opaque, force_transparent = "--opaque" in arguments, "--transparent" in arguments
     kept = BUILD / "assembly_scenes"
     kept.mkdir(parents=True, exist_ok=True)
     for example in [argument for argument in arguments if not argument.startswith("--")]:
@@ -333,7 +347,8 @@ def main(arguments: list) -> None:
                 name = f"assembly_{path.stem}" if whole else f"assembly_{path.stem}_{kind}"
                 if only and not re.search(only, name):
                     continue
-                draw(scene, module, name, size)
+                opaque = force_opaque or (not force_transparent and len(module["moves"]) > APART)
+                draw(scene, module, name, size, opaque=opaque)
 
 
 if __name__ == "__main__":
