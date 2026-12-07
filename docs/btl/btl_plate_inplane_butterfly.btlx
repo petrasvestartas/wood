@@ -3,11 +3,11 @@
   <FileHistory>
     <InitialExportProgram CompanyName="TimberCraft" ProgramName="wood" ProgramVersion="0.1.0" FileName="btl_plate_inplane_butterfly.btlx"/>
   </FileHistory>
-  <Project Name="btl_plate_inplane_butterfly" GUID="{661A0712-2FEB-4C11-8B51-471F94D420DA}" ProcessingQuality="automatic" Recess="automatic">
+  <Project Name="btl_plate_inplane_butterfly" GUID="{BD1303D8-D769-47D3-9125-B03CF8716ECC}" ProcessingQuality="automatic" Recess="automatic">
     <Parts>
       <Part SingleMemberNumber="1" OrderNumber="1" Designation="left_plate" Annotation="FacePlanarElement" Count="1" Length="150" Height="40" Width="400" ProcessingQuality="automatic">
         <Transformations>
-          <Transformation GUID="{13A82537-F1E2-44ED-9BCE-7181FE9A482F}">
+          <Transformation GUID="{DC84BC44-E30B-4CD6-9869-A9C04D6D2C4F}">
             <Position>
               <ReferencePoint X="150" Y="0" Z="0"/>
               <XVector X="-1" Y="0" Z="0"/>
@@ -105,7 +105,7 @@
       </Part>
       <Part SingleMemberNumber="2" OrderNumber="2" Designation="right_plate" Annotation="FacePlanarElement" Count="1" Length="400" Height="40" Width="150" ProcessingQuality="automatic">
         <Transformations>
-          <Transformation GUID="{2D947631-5CC5-40D1-B413-AC0A9E56AA93}">
+          <Transformation GUID="{7A73D097-4877-4CCC-ABAF-581CBF739E3B}">
             <Position>
               <ReferencePoint X="150" Y="0" Z="0"/>
               <XVector X="0" Y="1" Z="0"/>
@@ -203,7 +203,7 @@
       </Part>
       <Part SingleMemberNumber="3" OrderNumber="3" Designation="side_side_inplane_butterfly_keys_key_0" Annotation="JointPlateKey" Count="1" Length="32" Height="40" Width="40" ProcessingQuality="automatic">
         <Transformations>
-          <Transformation GUID="{68ED36D5-A40A-49A9-8F76-6C5BF18AF978}">
+          <Transformation GUID="{7868B3C4-FAA1-488A-8F38-619956C2C5CD}">
             <Position>
               <ReferencePoint X="170" Y="84" Z="40"/>
               <XVector X="0" Y="1" Z="0"/>
@@ -214,7 +214,7 @@
         <GrainDirection X="1" Y="0" Z="0" Align="no"/>
         <ReferenceSide Side="3" Align="no"/>
         <Processings>
-          <MillContour Name="StockTrim" Process="yes" ProcessID="1" ReferencePlaneID="3" Comment="StockTrim" CounterSink="no" ToolPosition="left">
+          <MillContour Name="StockTrim" Process="yes" ProcessID="1" ReferencePlaneID="3" Comment="StockTrim" CounterSink="yes" ToolPosition="left">
             <Contour DepthBounded="no" Depth="40" Inclination="0">
               <StartPoint X="0" Y="40" Z="0"/>
               <Line FaceLimited="no">
@@ -229,7 +229,7 @@
               <MachiningLimits FaceLimitedTop="no" FaceLimitedBottom="no"/>
             </Contour>
           </MillContour>
-          <MillContour Name="StockTrim" Process="yes" ProcessID="2" ReferencePlaneID="3" Comment="StockTrim" CounterSink="no" ToolPosition="left">
+          <MillContour Name="StockTrim" Process="yes" ProcessID="2" ReferencePlaneID="3" Comment="StockTrim" CounterSink="yes" ToolPosition="left">
             <Contour DepthBounded="no" Depth="40" Inclination="0">
               <StartPoint X="20.6667" Y="20" Z="0"/>
               <Line FaceLimited="yes">
@@ -256,7 +256,7 @@
       </Part>
       <Part SingleMemberNumber="4" OrderNumber="4" Designation="side_side_inplane_butterfly_keys_key_1" Annotation="JointPlateKey" Count="1" Length="32" Height="40" Width="40" ProcessingQuality="automatic">
         <Transformations>
-          <Transformation GUID="{6F43B258-72C3-441A-8B85-FB4F830F4763}">
+          <Transformation GUID="{B023B59F-9F86-4F6D-88CB-4EE8C12793E9}">
             <Position>
               <ReferencePoint X="170" Y="284" Z="40"/>
               <XVector X="0" Y="1" Z="0"/>
@@ -267,7 +267,7 @@
         <GrainDirection X="1" Y="0" Z="0" Align="no"/>
         <ReferenceSide Side="3" Align="no"/>
         <Processings>
-          <MillContour Name="StockTrim" Process="yes" ProcessID="1" ReferencePlaneID="3" Comment="StockTrim" CounterSink="no" ToolPosition="left">
+          <MillContour Name="StockTrim" Process="yes" ProcessID="1" ReferencePlaneID="3" Comment="StockTrim" CounterSink="yes" ToolPosition="left">
             <Contour DepthBounded="no" Depth="40" Inclination="0">
               <StartPoint X="0" Y="40" Z="0"/>
               <Line FaceLimited="no">
@@ -282,7 +282,7 @@
               <MachiningLimits FaceLimitedTop="no" FaceLimitedBottom="no"/>
             </Contour>
           </MillContour>
-          <MillContour Name="StockTrim" Process="yes" ProcessID="2" ReferencePlaneID="3" Comment="StockTrim" CounterSink="no" ToolPosition="left">
+          <MillContour Name="StockTrim" Process="yes" ProcessID="2" ReferencePlaneID="3" Comment="StockTrim" CounterSink="yes" ToolPosition="left">
             <Contour DepthBounded="no" Depth="40" Inclination="0">
               <StartPoint X="20.6667" Y="20" Z="0"/>
               <Line FaceLimited="yes">

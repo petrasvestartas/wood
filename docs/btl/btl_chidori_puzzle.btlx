@@ -3,11 +3,11 @@
   <FileHistory>
     <InitialExportProgram CompanyName="TimberCraft" ProgramName="wood" ProgramVersion="0.1.0" FileName="btl_chidori_puzzle.btlx"/>
   </FileHistory>
-  <Project Name="btl_chidori_puzzle" GUID="{C09F98AE-4C58-4530-AE36-041230D4B097}" ProcessingQuality="automatic" Recess="automatic">
+  <Project Name="btl_chidori_puzzle" GUID="{0B5F9B8E-2C95-4ADB-ADD7-C5D09BCFA4FF}" ProcessingQuality="automatic" Recess="automatic">
     <Parts>
       <Part SingleMemberNumber="1" OrderNumber="1" Designation="chidori_puzzle_member" Annotation="EdgeStraightElement" Count="1" Length="300" Height="60" Width="60" ProcessingQuality="automatic">
         <Transformations>
-          <Transformation GUID="{26E96429-7687-41BB-A381-DAD0513F062D}">
+          <Transformation GUID="{FA4DC402-7BBF-4532-95C7-381C352840AB}">
             <Position>
               <ReferencePoint X="-150" Y="-30" Z="-30"/>
               <XVector X="1" Y="0" Z="0"/>
@@ -30,20 +30,20 @@
             <Depth>30</Depth>
             <MachiningLimits FaceLimitedStart="yes" FaceLimitedEnd="yes" FaceLimitedFront="no" FaceLimitedBack="no" FaceLimitedTop="no" FaceLimitedBottom="yes"/>
           </Lap>
-          <MillContour Name="chidori_puzzle" Process="yes" ProcessID="2" ReferencePlaneID="2" Comment="chidori_puzzle" CounterSink="no" ToolPosition="left">
-            <Contour DepthBounded="yes" Depth="30" Inclination="0">
-              <StartPoint X="120" Y="30" Z="0"/>
+          <MillContour Name="chidori_puzzle" Process="yes" ProcessID="2" ReferencePlaneID="3" Comment="chidori_puzzle" CounterSink="yes" ToolPosition="left">
+            <Contour DepthBounded="yes" Depth="30.5" Inclination="0">
+              <StartPoint X="120" Y="60" Z="0"/>
               <Line FaceLimited="yes">
-                <EndPoint X="120" Y="0" Z="0"/>
-              </Line>
-              <Line FaceLimited="no">
-                <EndPoint X="180" Y="0" Z="0"/>
+                <EndPoint X="120" Y="30" Z="0"/>
               </Line>
               <Line FaceLimited="yes">
                 <EndPoint X="180" Y="30" Z="0"/>
               </Line>
+              <Line FaceLimited="yes">
+                <EndPoint X="180" Y="60" Z="0"/>
+              </Line>
               <Line FaceLimited="no">
-                <EndPoint X="120" Y="30" Z="0"/>
+                <EndPoint X="120" Y="60" Z="0"/>
               </Line>
               <MachiningLimits FaceLimitedTop="no" FaceLimitedBottom="yes"/>
             </Contour>
@@ -60,7 +60,7 @@
       </Part>
       <Part SingleMemberNumber="2" OrderNumber="2" Designation="chidori_puzzle_carrier" Annotation="EdgeStraightElement" Count="1" Length="300" Height="60" Width="60" ProcessingQuality="automatic">
         <Transformations>
-          <Transformation GUID="{F6A43BDF-DE12-46E8-B1B4-CE0848326E99}">
+          <Transformation GUID="{F886D0F3-C57D-4BAB-B882-80E3414F1810}">
             <Position>
               <ReferencePoint X="-30" Y="-150" Z="-30"/>
               <XVector X="0" Y="1" Z="0"/>
@@ -71,19 +71,25 @@
         <GrainDirection X="1" Y="0" Z="0" Align="no"/>
         <ReferenceSide Side="3" Align="no"/>
         <Processings>
-          <Lap Name="chidori_puzzle" Process="yes" ProcessID="1" ReferencePlaneID="2" Comment="chidori_puzzle">
-            <Orientation>start</Orientation>
-            <StartX>120</StartX>
-            <StartY>0</StartY>
-            <Angle>90</Angle>
-            <Inclination>90</Inclination>
-            <Slope>0</Slope>
-            <Length>60</Length>
-            <Width>60</Width>
-            <Depth>30</Depth>
-            <MachiningLimits FaceLimitedStart="yes" FaceLimitedEnd="yes" FaceLimitedFront="no" FaceLimitedBack="no" FaceLimitedTop="no" FaceLimitedBottom="yes"/>
-          </Lap>
-          <MillContour Name="chidori_puzzle" Process="yes" ProcessID="2" ReferencePlaneID="4" Comment="chidori_puzzle" CounterSink="no" ToolPosition="left">
+          <MillContour Name="chidori_puzzle" Process="yes" ProcessID="1" ReferencePlaneID="1" Comment="chidori_puzzle" CounterSink="yes" ToolPosition="left">
+            <Contour DepthBounded="no" Depth="60" Inclination="0">
+              <StartPoint X="120" Y="0" Z="0"/>
+              <Line Recess="noPassOver" FaceLimited="no">
+                <EndPoint X="180" Y="0" Z="0"/>
+              </Line>
+              <Line Recess="noPassOver" FaceLimited="yes">
+                <EndPoint X="180" Y="30" Z="0"/>
+              </Line>
+              <Line Recess="noPassOver" FaceLimited="no">
+                <EndPoint X="120" Y="30" Z="0"/>
+              </Line>
+              <Line Recess="noPassOver" FaceLimited="yes">
+                <EndPoint X="120" Y="0" Z="0"/>
+              </Line>
+              <MachiningLimits FaceLimitedTop="no" FaceLimitedBottom="no"/>
+            </Contour>
+          </MillContour>
+          <MillContour Name="chidori_puzzle" Process="yes" ProcessID="2" ReferencePlaneID="4" Comment="chidori_puzzle" CounterSink="yes" ToolPosition="left">
             <Contour DepthBounded="yes" Depth="30.5" Inclination="0">
               <StartPoint X="131.4546" Y="30" Z="0"/>
               <Line Recess="noPassOver" FaceLimited="yes">
@@ -129,7 +135,7 @@
       </Part>
       <Part SingleMemberNumber="3" OrderNumber="3" Designation="chidori_puzzle_c" Annotation="EdgeStraightElement" Count="1" Length="300" Height="60" Width="60" ProcessingQuality="automatic">
         <Transformations>
-          <Transformation GUID="{E6762116-021A-422B-B38C-613AC3608ED3}">
+          <Transformation GUID="{72713FD8-E5C9-4384-937F-E5040723421E}">
             <Position>
               <ReferencePoint X="-30" Y="-30" Z="-150"/>
               <XVector X="0" Y="0" Z="1"/>
@@ -140,7 +146,7 @@
         <GrainDirection X="1" Y="0" Z="0" Align="no"/>
         <ReferenceSide Side="3" Align="no"/>
         <Processings>
-          <FreeContour Name="chidori_puzzle" Process="yes" ProcessID="1" ReferencePlaneID="1" Recess="manual" Comment="chidori_puzzle" CounterSink="no" ToolPosition="left">
+          <FreeContour Name="chidori_puzzle" Process="yes" ProcessID="1" ReferencePlaneID="1" Recess="manual" Comment="chidori_puzzle" CounterSink="yes" ToolPosition="left">
             <Contour DepthBounded="yes" Depth="60" Inclination="0">
               <StartPoint X="120" Y="0" Z="0"/>
               <Line>
@@ -166,7 +172,7 @@
             <Angle>90</Angle>
             <Inclination>90</Inclination>
           </JackRafterCut>
-          <FreeContour Name="StockTrim" Process="yes" ProcessID="3" ReferencePlaneID="5" Recess="manual" Comment="StockTrim" CounterSink="no" ToolPosition="left">
+          <FreeContour Name="StockTrim" Process="yes" ProcessID="3" ReferencePlaneID="5" Recess="manual" Comment="StockTrim" CounterSink="yes" ToolPosition="left">
             <Contour DepthBounded="yes" Depth="181" Inclination="0">
               <StartPoint X="0" Y="0" Z="-120"/>
               <Line>

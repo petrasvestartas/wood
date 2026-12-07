@@ -3,11 +3,11 @@
   <FileHistory>
     <InitialExportProgram CompanyName="TimberCraft" ProgramName="wood" ProgramVersion="0.1.0" FileName="btl_plate_outplane_fingers.btlx"/>
   </FileHistory>
-  <Project Name="btl_plate_outplane_fingers" GUID="{CFFAB7C5-56E0-479C-B692-1628CC60DD0C}" ProcessingQuality="automatic" Recess="automatic">
+  <Project Name="btl_plate_outplane_fingers" GUID="{533BD37E-CF7B-44F8-932A-C0608B44D8D2}" ProcessingQuality="automatic" Recess="automatic">
     <Parts>
       <Part SingleMemberNumber="1" OrderNumber="1" Designation="floor_plate" Annotation="FacePlanarElement" Count="1" Length="400" Height="40" Width="150" ProcessingQuality="automatic">
         <Transformations>
-          <Transformation GUID="{CDA06789-A7A0-4B23-959F-DE5D3E437154}">
+          <Transformation GUID="{01709576-9BB8-4196-9FFD-CC58C15E00E8}">
             <Position>
               <ReferencePoint X="0" Y="0" Z="0"/>
               <XVector X="0" Y="1" Z="0"/>
@@ -77,7 +77,7 @@
       </Part>
       <Part SingleMemberNumber="2" OrderNumber="2" Designation="wall_plate" Annotation="FacePlanarElement" Count="1" Length="400" Height="40" Width="150" ProcessingQuality="automatic">
         <Transformations>
-          <Transformation GUID="{8691AB0E-FB98-4586-A10A-AD082FDAD301}">
+          <Transformation GUID="{F5BD1B86-BA78-47E2-8F8E-9EE8EFB48D53}">
             <Position>
               <ReferencePoint X="150" Y="0" Z="0"/>
               <XVector X="0" Y="1" Z="0"/>

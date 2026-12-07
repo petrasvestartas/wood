@@ -3,11 +3,11 @@
   <FileHistory>
     <InitialExportProgram CompanyName="TimberCraft" ProgramName="wood" ProgramVersion="0.1.0" FileName="btl_plate_top_side_90.btlx"/>
   </FileHistory>
-  <Project Name="btl_plate_top_side_90" GUID="{C94D9728-BD41-4831-BC3F-05406F391D53}" ProcessingQuality="automatic" Recess="automatic">
+  <Project Name="btl_plate_top_side_90" GUID="{7FAE41B4-4BB7-4F1B-9334-033D7775AF55}" ProcessingQuality="automatic" Recess="automatic">
     <Parts>
       <Part SingleMemberNumber="1" OrderNumber="1" Designation="base" Annotation="FacePlanarElement" Count="1" Length="300" Height="40" Width="300" ProcessingQuality="automatic">
         <Transformations>
-          <Transformation GUID="{A78F2CC0-F663-4493-A1ED-783281F7F469}">
+          <Transformation GUID="{C906C716-80A6-4ADA-B405-199C3930C040}">
             <Position>
               <ReferencePoint X="0" Y="0" Z="0"/>
               <XVector X="0" Y="1" Z="0"/>
@@ -198,7 +198,7 @@
       </Part>
       <Part SingleMemberNumber="2" OrderNumber="2" Designation="upright" Annotation="FacePlanarElement" Count="1" Length="290" Height="40" Width="250" ProcessingQuality="automatic">
         <Transformations>
-          <Transformation GUID="{EE678C5C-A2C5-4E1D-85D9-E3EB2777724B}">
+          <Transformation GUID="{F5FEE2FC-4507-40A3-BB41-49EE23B32ED3}">
             <Position>
               <ReferencePoint X="130" Y="25" Z="0"/>
               <XVector X="0" Y="0" Z="1"/>

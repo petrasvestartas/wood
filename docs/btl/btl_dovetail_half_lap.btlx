@@ -3,11 +3,11 @@
   <FileHistory>
     <InitialExportProgram CompanyName="TimberCraft" ProgramName="wood" ProgramVersion="0.1.0" FileName="btl_dovetail_half_lap.btlx"/>
   </FileHistory>
-  <Project Name="btl_dovetail_half_lap" GUID="{0C7B4A66-E065-4E6C-A84E-59CDE1CC4F38}" ProcessingQuality="automatic" Recess="automatic">
+  <Project Name="btl_dovetail_half_lap" GUID="{17CA0156-8BF8-4786-ABAF-2489ED1BA758}" ProcessingQuality="automatic" Recess="automatic">
     <Parts>
       <Part SingleMemberNumber="1" OrderNumber="1" Designation="stopped_dovetail_half_lap_member" Annotation="EdgeStraightElement" Count="1" Length="540" Height="120" Width="120" ProcessingQuality="automatic">
         <Transformations>
-          <Transformation GUID="{E4777C38-3DE5-4129-A5C0-EB3C992C31C8}">
+          <Transformation GUID="{A54D6FA9-66E6-4FFE-A215-9BB6ED2C5B4F}">
             <Position>
               <ReferencePoint X="60" Y="-60" Z="-180"/>
               <XVector X="0" Y="0" Z="1"/>
@@ -38,7 +38,7 @@
             <Depth>60</Depth>
             <MachiningLimits FaceLimitedStart="yes" FaceLimitedEnd="yes" FaceLimitedFront="no" FaceLimitedBack="no" FaceLimitedTop="no" FaceLimitedBottom="yes"/>
           </Lap>
-          <MillContour Name="stopped_dovetail_half_lap" Process="yes" ProcessID="3" ReferencePlaneID="1" Comment="stopped_dovetail_half_lap" CounterSink="no" ToolPosition="left">
+          <MillContour Name="stopped_dovetail_half_lap" Process="yes" ProcessID="3" ReferencePlaneID="1" Comment="stopped_dovetail_half_lap" CounterSink="yes" ToolPosition="left">
             <Contour DepthBounded="yes" Depth="107.4" Inclination="0">
               <StartPoint X="144" Y="0" Z="0"/>
               <Line FaceLimited="no">
@@ -53,7 +53,7 @@
               <MachiningLimits FaceLimitedTop="no" FaceLimitedBottom="yes"/>
             </Contour>
           </MillContour>
-          <MillContour Name="stopped_dovetail_half_lap" Process="yes" ProcessID="4" ReferencePlaneID="1" Comment="stopped_dovetail_half_lap" CounterSink="no" ToolPosition="left">
+          <MillContour Name="stopped_dovetail_half_lap" Process="yes" ProcessID="4" ReferencePlaneID="1" Comment="stopped_dovetail_half_lap" CounterSink="yes" ToolPosition="left">
             <Contour DepthBounded="yes" Depth="60" Inclination="0">
               <StartPoint X="144" Y="120" Z="0"/>
               <Line FaceLimited="yes">
@@ -80,7 +80,7 @@
       </Part>
       <Part SingleMemberNumber="2" OrderNumber="2" Designation="stopped_dovetail_half_lap_carrier" Annotation="EdgeStraightElement" Count="1" Length="300" Height="120" Width="120" ProcessingQuality="automatic">
         <Transformations>
-          <Transformation GUID="{14B6F9EC-0730-427B-ACAF-B76BEC98EA18}">
+          <Transformation GUID="{DC0AD736-A7E0-474A-ABE8-F42FE9E1208F}">
             <Position>
               <ReferencePoint X="-150" Y="-60" Z="-60"/>
               <XVector X="1" Y="0" Z="0"/>
@@ -91,7 +91,7 @@
         <GrainDirection X="1" Y="0" Z="0" Align="no"/>
         <ReferenceSide Side="3" Align="no"/>
         <Processings>
-          <MillContour Name="stopped_dovetail_half_lap" Process="yes" ProcessID="1" ReferencePlaneID="1" Comment="stopped_dovetail_half_lap" CounterSink="no" ToolPosition="left">
+          <MillContour Name="stopped_dovetail_half_lap" Process="yes" ProcessID="1" ReferencePlaneID="1" Comment="stopped_dovetail_half_lap" CounterSink="yes" ToolPosition="left">
             <Contour DepthBounded="yes" Depth="60" Inclination="0">
               <StartPoint X="105.5971" Y="24" Z="0"/>
               <Line Recess="noPassOver" FaceLimited="yes">

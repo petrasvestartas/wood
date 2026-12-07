@@ -3,11 +3,11 @@
   <FileHistory>
     <InitialExportProgram CompanyName="TimberCraft" ProgramName="wood" ProgramVersion="0.1.0" FileName="btl_half_lap_splice.btlx"/>
   </FileHistory>
-  <Project Name="btl_half_lap_splice" GUID="{802DF5D1-1933-4EE8-8A7D-D121515A37EF}" ProcessingQuality="automatic" Recess="automatic">
+  <Project Name="btl_half_lap_splice" GUID="{295967EB-2741-40F4-84EB-26636C9334D0}" ProcessingQuality="automatic" Recess="automatic">
     <Parts>
       <Part SingleMemberNumber="1" OrderNumber="1" Designation="half_lap_splice_member" Annotation="EdgeStraightElement" Count="1" Length="300" Height="120" Width="120" ProcessingQuality="automatic">
         <Transformations>
-          <Transformation GUID="{A2D867E4-D46D-49B5-B91B-BD1F0FBA30AC}">
+          <Transformation GUID="{C5FD0F40-089E-4F88-862E-B6CA5296E8F0}">
             <Position>
               <ReferencePoint X="-60" Y="60" Z="-60"/>
               <XVector X="1" Y="0" Z="0"/>
@@ -42,7 +42,7 @@
       </Part>
       <Part SingleMemberNumber="2" OrderNumber="2" Designation="half_lap_splice_carrier" Annotation="EdgeStraightElement" Count="1" Length="300" Height="120" Width="120" ProcessingQuality="automatic">
         <Transformations>
-          <Transformation GUID="{7AE6F9F1-3536-41C2-8FAB-70ADB35C7960}">
+          <Transformation GUID="{7EB09533-7664-4E2A-A0A7-0D426540DA5B}">
             <Position>
               <ReferencePoint X="-240" Y="60" Z="-60"/>
               <XVector X="1" Y="0" Z="0"/>

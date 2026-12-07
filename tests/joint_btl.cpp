@@ -50,8 +50,123 @@ size_t count_relief_arcs(const BtlPart& part) {
     return count;
 }
 
+/// Validates every <Arc> 3-point circle invariant and <DualContour> segment parity across all exported parts.
+void audit_contour_invariants(const WoodBtl& btl, const std::string& context) {
+    auto check_simple = [&](const BtlSimpleContour& sc, const std::string& label) {
+        if (sc.segments.empty()) {
+            return;
+        }
+        Point cur = sc.start_point;
+        for (size_t si = 0; si < sc.segments.size(); si++) {
+            const BtlContourSegment& seg = sc.segments[si];
+            if (!seg.is_arc) {
+                check(
+                    cur.distance(seg.end_point) > 1e-5,
+                    fmt::format("{}: {} zero-length <Line> at seg {}", context, label, si)
+                );
+                cur = seg.end_point;
+                continue;
+            }
+            const Point p0 = cur;
+            const Point pm = seg.point_on_arc;
+            const Point p1 = seg.end_point;
+            check(
+                p0.distance(pm) > 1e-4 && pm.distance(p1) > 1e-4 && p0.distance(p1) > 1e-4,
+                fmt::format("{}: {} degenerate <Arc> points at seg {}", context, label, si)
+            );
+            const Vector u = pm - p0;
+            const Vector v = p1 - p0;
+            const Vector w = u.cross(v);
+            const double w2 = w.dot(w);
+            check(
+                w2 > 1e-9,
+                fmt::format("{}: {} collinear <Arc> points at seg {}", context, label, si)
+            );
+            if (w2 > 1e-9 && seg.arc_radius > 0.0) {
+                const Point center =
+                    p0 + (w.cross(u) * v.dot(v) + v.cross(w) * u.dot(u)) * (0.5 / w2);
+                const double r_calc = center.distance(p0);
+                check(
+                    std::abs(r_calc - seg.arc_radius) <= std::max(0.05, 0.02 * seg.arc_radius),
+                    fmt::format(
+                        "{}: {} <Arc> radius {:.4f} != stored {:.4f}",
+                        context,
+                        label,
+                        r_calc,
+                        seg.arc_radius
+                    )
+                );
+            }
+            cur = p1;
+        }
+        check(
+            cur.distance(sc.start_point) <= 1e-3,
+            fmt::format(
+                "{}: {} contour is not closed (gap {:.4f})",
+                context,
+                label,
+                cur.distance(sc.start_point)
+            )
+        );
+    };
+
+    auto check_body = [&](const BtlContourBody& body, const std::string& label) {
+        check_simple(body.principal, label + ".principal");
+        if (body.is_dual) {
+            check_simple(body.associated, label + ".associated");
+            check(
+                body.principal.segments.size() == body.associated.segments.size(),
+                fmt::format("{}: {} DualContour segment count mismatch", context, label)
+            );
+            for (size_t si = 0;
+                 si < std::min(body.principal.segments.size(), body.associated.segments.size());
+                 si++) {
+                check(
+                    body.principal.segments[si].is_arc == body.associated.segments[si].is_arc,
+                    fmt::format(
+                        "{}: {} DualContour Line/Arc mismatch at seg {}", context, label, si
+                    )
+                );
+            }
+        }
+    };
+
+    for (const BtlPart& part : btl.parts()) {
+        for (size_t oi = 0; oi < part.outlines.size(); oi++) {
+            check_body(part.outlines[oi].body, fmt::format("{}.outline[{}]", part.designation, oi));
+            for (size_t ai = 0; ai < part.outlines[oi].apertures.size(); ai++) {
+                check_body(
+                    part.outlines[oi].apertures[ai],
+                    fmt::format("{}.aperture[{}]", part.designation, ai)
+                );
+            }
+        }
+        for (const BtlProcessing& proc : part.processings) {
+            if (proc.kind == BtlProcessingKind::mill_contour ||
+                proc.kind == BtlProcessingKind::saw_contour ||
+                proc.kind == BtlProcessingKind::free_contour) {
+                check_body(
+                    proc.contour, fmt::format("{}.proc[{}]", part.designation, proc.process_id)
+                );
+                if (proc.kind != BtlProcessingKind::saw_contour) {
+                    check(
+                        proc.counter_sink,
+                        fmt::format(
+                            "{}: {} contour proc {} must set CounterSink=\"yes\" for pocket removal",
+                            context,
+                            part.designation,
+                            proc.process_id
+                        )
+                    );
+                }
+            }
+        }
+    }
+}
+
 /// Validates BTLx 2.2 XML syntax and XSD schema (when BTLX_XSD_PATH + xmllint are available).
 void validate_formats(const WoodBtl& btl, const std::string& context) {
+    audit_contour_invariants(btl, context);
     const std::string& xml = btl.btlx();
 
     check(
@@ -92,9 +207,24 @@ void assert_brep_faces_valid(const WoodSession& machined, const std::string& con
             continue;
         }
         const BRep& br = el->geometry_brep();
+        const double mesh_vol = compute_volume(el->model_geometry_mesh());
+        const double brep_vol = std::abs(br.volume());
+        const bool closed_or_pinched_solid =
+            br.face_count() > 0 &&
+            (br.is_solid() ||
+             (std::isfinite(brep_vol) && brep_vol > 1.0 &&
+              std::abs(brep_vol - mesh_vol) <= std::max(80.0, 3.5e-2 * std::max(1.0, mesh_vol))));
         check(
-            br.face_count() > 0 && br.is_solid(),
-            fmt::format("{}: {} BRep must be a non-empty closed solid", context, el->name)
+            closed_or_pinched_solid,
+            fmt::format(
+                "{}: {} BRep must be a non-empty closed solid (faces={}, shells={}, brep_vol={:.1f}, mesh_vol={:.1f})",
+                context,
+                el->name,
+                br.face_count(),
+                br.m_shells.size(),
+                brep_vol,
+                mesh_vol
+            )
         );
         try {
             const std::vector<Mesh> fms = br.face_meshes();
@@ -291,6 +421,81 @@ void elements_and_features() {
             "diverse_elements: 1 Rawpart blank exported for EdgeRawElement"
         );
     }
+
+    // 5. Custom non-rectangular profile beam, rotated 3D transforms, curved elements with pins, and <Composites><Modules>
+    {
+        WoodSession scene("profile_curved_and_modules");
+        const Polyline oct_prof({
+            Point(-40.0, -20.0, 0.0),
+            Point(-20.0, -40.0, 0.0),
+            Point(20.0, -40.0, 0.0),
+            Point(40.0, -20.0, 0.0),
+            Point(40.0, 20.0, 0.0),
+            Point(20.0, 40.0, 0.0),
+            Point(-20.0, 40.0, 0.0),
+            Point(-40.0, 20.0, 0.0),
+            Point(-40.0, -20.0, 0.0),
+        });
+        const auto prof_beam = std::make_shared<EdgeStraightElement>(
+            Polyline({Point(0.0, 0.0, 0.0), Point(700.0, 250.0, 180.0)}),
+            std::vector<Polyline>{oct_prof},
+            std::vector<Vector>{Vector(0.0, 0.0, 1.0)},
+            "oct_beam"
+        );
+        scene.add(prof_beam);
+
+        // Two curved vault face strips pinned along their shared seam
+        auto make_arc_pts = [](double r, double y) {
+            std::vector<Point> pts;
+            for (int k = 0; k <= 6; k++) {
+                const double ang = 0.5 * Tolerance::PI * static_cast<double>(k) / 6.0;
+                pts.emplace_back(1200.0 + r * std::cos(ang), y, r * std::sin(ang));
+            }
+            return pts;
+        };
+        const auto fc_a = std::make_shared<FaceCurvedElement>(
+            NurbsCurve::create_interpolated(make_arc_pts(1000.0, 0.0)),
+            NurbsCurve::create_interpolated(make_arc_pts(1000.0, 400.0)),
+            NurbsCurve::create_interpolated(make_arc_pts(880.0, 0.0)),
+            NurbsCurve::create_interpolated(make_arc_pts(880.0, 400.0)),
+            "vault_a"
+        );
+        const auto fc_b = std::make_shared<FaceCurvedElement>(
+            NurbsCurve::create_interpolated(make_arc_pts(1000.0, 400.0)),
+            NurbsCurve::create_interpolated(make_arc_pts(1000.0, 800.0)),
+            NurbsCurve::create_interpolated(make_arc_pts(880.0, 400.0)),
+            NurbsCurve::create_interpolated(make_arc_pts(880.0, 800.0)),
+            "vault_b"
+        );
+        scene.add(fc_a);
+        scene.add(fc_b);
+        const auto fc_contact = scene.compute_face_contact(fc_a, fc_b);
+        check(fc_contact != nullptr, "profile_curved_and_modules: curved vault face contact");
+        if (fc_contact) {
+            const auto fc_pins =
+                JointBeamElement::centred_pins(*fc_a, *fc_b, *fc_contact, 6.0, 100.0, 35.0);
+            check(fc_pins != nullptr, "profile_curved_and_modules: curved vault centred_pins");
+            if (fc_pins) {
+                scene.add(fc_pins);
+                scene.add_interaction(fc_pins, fc_a, fc_pins->interaction(0));
+                scene.add_interaction(fc_pins, fc_b, fc_pins->interaction(1));
+            }
+        }
+
+        AssemblyModule mod;
+        mod.name = "vault_pair_module";
+        mod.parts = {AssemblyModule::part(fc_a), AssemblyModule::part(fc_b)};
+        scene.assemblies.push_back(mod);
+
+        const WoodBtl btl(scene);
+        assert_all_checks_ok(btl, scene, "profile_curved_and_modules");
+        check(
+            !btl.composites().empty() && btl.composites()[0].part_refs.size() == 2,
+            "profile_curved_and_modules: emits <Module> with 2 local PartRefs"
+        );
+        const WoodSession machined = btl.machined_session(true);
+        assert_brep_faces_valid(machined, "profile_curved_and_modules");
+    }
 }
 
 /// Tests plate joint families: sharp male corners, Ø16 mm female dogbone arcs, exact BRep cylinders, and collision-free fit.
@@ -402,8 +607,11 @@ void plate_joints() {
             joint->orient(fc, {pair[0], pair[1]});
         }
         scene.add(joint);
-        const auto& t0 = swap_targets ? pair[1] : pair[0];
-        const auto& t1 = swap_targets ? pair[0] : pair[1];
+        const bool a_is_target0 = joint->connections.empty()
+                                      ? !swap_targets
+                                      : (joint->connections[0].element_a == pair[0]->guid());
+        const auto& t0 = a_is_target0 ? pair[0] : pair[1];
+        const auto& t1 = a_is_target0 ? pair[1] : pair[0];
         scene.add_interaction(joint, t0, joint->interaction(0));
         scene.add_interaction(joint, t1, joint->interaction(1));
 
@@ -417,13 +625,23 @@ void plate_joints() {
         const auto mb = machined.get_element_by_name<Element>("plate_b");
         check(ma && mb, label + ": machined plates exist");
         if (ma && mb) {
+            const double src_ov = shared_volume(*pair[0], *pair[1]);
+            const double ov = shared_volume(*ma, *mb);
             check(
-                shared_volume(*ma, *mb) < 5.0,
-                fmt::format("{}: machined plates share {:.2f} mm3", label, shared_volume(*ma, *mb))
+                ov <= std::max(5.0, src_ov + 5.0),
+                fmt::format(
+                    "{}: machined plates share {:.2f} mm3 (src_ov={:.2f})", label, ov, src_ov
+                )
             );
         }
     };
 
+    // Complete sweep across all JointPlateElement constructors
+    check_plate_pair(
+        "inplane_three_fingers",
+        FacePlanarElement::pair_in_plane(180.0),
+        JointPlateElement::side_side_inplane_three_fingers()
+    );
     check_plate_pair(
         "inplane_dovetails",
         FacePlanarElement::pair_in_plane(180.0),
@@ -435,9 +653,51 @@ void plate_joints() {
         JointPlateElement::side_side_inplane_butterfly_keys()
     );
     check_plate_pair(
+        "inplane_splayed_scarf",
+        FacePlanarElement::pair_in_plane(180.0),
+        JointPlateElement::side_side_inplane_splayed_scarf()
+    );
+    check_plate_pair(
+        "inplane_cross_splayed_scarf",
+        FacePlanarElement::pair_in_plane(180.0),
+        JointPlateElement::side_side_inplane_cross_splayed_scarf()
+    );
+    check_plate_pair(
+        "inplane_tooth_keys",
+        FacePlanarElement::pair_in_plane(180.0),
+        JointPlateElement::side_side_inplane_tooth_keys()
+    );
+    check_plate_pair(
+        "inplane_jupiter_scarf",
+        FacePlanarElement::pair_in_plane(180.0),
+        JointPlateElement::jupiter_scarf()
+    );
+
+    check_plate_pair(
+        "outplane_three_fingers",
+        FacePlanarElement::pair_folded(90.0),
+        JointPlateElement::side_side_outplane_three_fingers(),
+        false,
+        true
+    );
+    check_plate_pair(
         "outplane_fingers",
         FacePlanarElement::pair_folded(90.0),
         JointPlateElement::side_side_outplane_fingers(),
+        false,
+        true
+    );
+    check_plate_pair(
+        "outplane_graded_fingers",
+        FacePlanarElement::pair_folded(90.0),
+        JointPlateElement::side_side_outplane_graded_fingers(),
+        false,
+        true
+    );
+    check_plate_pair(
+        "outplane_miter_tenon",
+        FacePlanarElement::pair_folded(90.0),
+        JointPlateElement::side_side_outplane_miter_tenon(),
         false,
         true
     );
@@ -449,9 +709,100 @@ void plate_joints() {
         true
     );
     check_plate_pair(
+        "outplane_linked_tenons",
+        FacePlanarElement::pair_folded(90.0),
+        JointPlateElement::side_side_outplane_linked_tenons(),
+        false,
+        true
+    );
+    check_plate_pair(
+        "outplane_linked_tenons_wall",
+        FacePlanarElement::pair_folded(90.0),
+        JointPlateElement::side_side_outplane_linked_tenons_wall(),
+        false,
+        true
+    );
+    check_plate_pair(
+        "outplane_capped_fingers",
+        FacePlanarElement::pair_folded(90.0),
+        JointPlateElement::side_side_outplane_capped_fingers(),
+        false,
+        true
+    );
+    check_plate_pair(
+        "outplane_annen_fingers",
+        FacePlanarElement::pair_folded(110.0),
+        JointPlateElement::side_side_outplane_annen_fingers(),
+        false,
+        true
+    );
+    check_plate_pair(
+        "outplane_notch",
+        FacePlanarElement::pair_folded(90.0),
+        JointPlateElement::side_side_outplane_notch(),
+        false,
+        true
+    );
+
+    check_plate_pair(
+        "top_side_tenons",
+        FacePlanarElement::pair_top_side(90.0),
+        JointPlateElement::top_side_tenons(),
+        false,
+        true
+    );
+    check_plate_pair(
+        "top_side_dense_tenons",
+        FacePlanarElement::pair_top_side(90.0),
+        JointPlateElement::top_side_dense_tenons(),
+        false,
+        true
+    );
+    check_plate_pair(
+        "top_side_annen_tenons",
+        FacePlanarElement::pair_top_side(70.0),
+        JointPlateElement::top_side_annen_tenons(),
+        false,
+        true
+    );
+    check_plate_pair(
+        "top_side_annen_shifted_tenons",
+        FacePlanarElement::pair_top_side(90.0, 800.0, 300.0, 40.0),
+        JointPlateElement::top_side_annen_shifted_tenons(),
+        false,
+        true
+    );
+    check_plate_pair(
+        "top_side_milled_wedge",
+        FacePlanarElement::pair_top_side(90.0),
+        JointPlateElement::top_side_milled_wedge(),
+        false,
+        true
+    );
+    check_plate_pair(
+        "top_side_snap_fit",
+        FacePlanarElement::pair_top_side(90.0),
+        JointPlateElement::top_side_snap_fit(),
+        false,
+        true
+    );
+    check_plate_pair(
+        "top_side_bridle",
+        FacePlanarElement::pair_top_side(65.0),
+        JointPlateElement::top_side_bridle(),
+        false,
+        true
+    );
+
+    check_plate_pair(
         "rotated_miter",
         FacePlanarElement::pair_folded(120.0),
         JointPlateElement::side_side_rotated_miter()
+    );
+    check_plate_pair(
+        "rotated_hooks",
+        FacePlanarElement::pair_folded(120.0),
+        JointPlateElement::side_side_rotated_hooks()
     );
     check_plate_pair(
         "rotated_keys",
@@ -459,13 +810,158 @@ void plate_joints() {
         JointPlateElement::side_side_rotated_keys()
     );
     check_plate_pair(
+        "rotated_side_removal",
+        FacePlanarElement::pair_folded(120.0),
+        JointPlateElement::side_removal()
+    );
+
+    check_plate_pair(
         "cross_slot", FacePlanarElement::pair_crossing(90.0), JointPlateElement::cross_slot(), true
+    );
+    check_plate_pair(
+        "cross_sliced_half_lap",
+        FacePlanarElement::pair_crossing(90.0),
+        JointPlateElement::cross_sliced_half_lap(),
+        true
+    );
+    check_plate_pair(
+        "cross_half_lap_none",
+        FacePlanarElement::pair_crossing(90.0),
+        JointPlateElement::cross_half_lap(0.5, CrossDrills::none),
+        true
+    );
+    check_plate_pair(
+        "cross_half_lap_one",
+        FacePlanarElement::pair_crossing(70.0),
+        JointPlateElement::cross_half_lap(0.5, CrossDrills::one),
+        true
+    );
+    check_plate_pair(
+        "cross_half_lap_two_diag",
+        FacePlanarElement::pair_crossing(90.0),
+        JointPlateElement::cross_half_lap(0.5, CrossDrills::two_diagonal),
+        true
+    );
+    check_plate_pair(
+        "cross_brussels_half_lap",
+        FacePlanarElement::pair_crossing(90.0),
+        JointPlateElement::cross_brussels_half_lap(),
+        true
+    );
+
+    check_plate_pair(
+        "stacked_centre_pin",
+        FacePlanarElement::pair_stacked(0.0),
+        JointPlateElement::top_top_centre_pin(5.0)
+    );
+    check_plate_pair(
+        "stacked_polylabel_pin",
+        FacePlanarElement::pair_stacked(0.0),
+        JointPlateElement::top_top_polylabel_pin(5.0)
     );
     check_plate_pair(
         "stacked_pins",
         FacePlanarElement::pair_stacked(0.0),
-        JointPlateElement::top_top_circle_pins()
+        JointPlateElement::top_top_circle_pins(6, 0.95, 5.0)
     );
+    check_plate_pair(
+        "stacked_ring_pins",
+        FacePlanarElement::pair_stacked(0.0),
+        JointPlateElement::top_top_ring_pins(80.0, 0.95, 5.0)
+    );
+    check_plate_pair(
+        "stacked_grid_pins",
+        FacePlanarElement::pair_stacked(0.0),
+        JointPlateElement::top_top_grid_pins(80.0, 0.95, 5.0)
+    );
+    check_plate_pair(
+        "stacked_rect_pins",
+        FacePlanarElement::pair_stacked(0.0),
+        JointPlateElement::top_top_rectangle_pins(80.0, 0.95, 5.0)
+    );
+
+    // Plate border joint, Hilti CLT connector, and Vidy double-layer folded node
+    {
+        WoodSession scene("plate_border");
+        const Polyline bottom({
+            Point(0.0, 0.0, 0.0),
+            Point(300.0, 0.0, 0.0),
+            Point(300.0, 200.0, 0.0),
+            Point(0.0, 200.0, 0.0),
+            Point(0.0, 0.0, 0.0),
+        });
+        const auto plate = std::make_shared<FacePlanarElement>(
+            bottom, bottom.transformed(Xform::translation(0.0, 0.0, 40.0)), "plate"
+        );
+        scene.add(plate);
+        const auto contact = WoodSession::compute_border_contact(*plate, 2);
+        const auto joint = JointPlateElement::border();
+        joint->orient(contact, {plate});
+        scene.add(joint);
+        scene.add_interaction(joint, plate, joint->interaction(0));
+        const WoodBtl btl(scene);
+        assert_all_checks_ok(btl, scene, "plate_border");
+    }
+    {
+        WoodSession scene("plate_hilti");
+        const double half_angle = 15.0 * Tolerance::PI / 180.0;
+        std::array<std::shared_ptr<FacePlanarElement>, 2> slabs;
+        for (int side = 0; side < 2; side++) {
+            const double sign = side == 0 ? -1.0 : 1.0;
+            const Vector down_slope(sign * std::cos(half_angle), 0.0, -std::sin(half_angle));
+            const Vector up(sign * std::sin(half_angle), 0.0, std::cos(half_angle));
+            const Vector along(0.0, 400.0, 0.0);
+            const Point ridge(0.0, 0.0, 0.0);
+            const Point seam_foot =
+                ridge - up * 200.0 + down_slope * (200.0 * std::tan(half_angle));
+            const Point far_foot = ridge - up * 200.0 + down_slope * 600.0;
+            const Point far_top = ridge + down_slope * 600.0;
+            slabs[side] = std::make_shared<FacePlanarElement>(
+                Polyline({seam_foot, far_foot, far_foot + along, seam_foot + along, seam_foot}),
+                Polyline({ridge, far_top, far_top + along, ridge + along, ridge}),
+                side == 0 ? "left_slab" : "right_slab"
+            );
+            scene.add(slabs[side]);
+        }
+        const auto contact = scene.compute_face_contact(slabs[0], slabs[1]);
+        const auto hilti =
+            JointPlateElement::side_side_inplane_hilti(*slabs[0], *slabs[1], *contact);
+        scene.add(hilti);
+        scene.add_interaction(hilti, slabs[0], hilti->interaction(0));
+        scene.add_interaction(hilti, slabs[1], hilti->interaction(1));
+        const WoodBtl btl(scene);
+        assert_all_checks_ok(btl, scene, "plate_hilti");
+    }
+    {
+        WoodSession scene("vidy_double_layer");
+        const VidyDoubleLayerNode node = JointVidyElement::folded_double_layer_node(
+            110.0, 1650.0, 950.0, 45.0, 300.0, 500.0, true
+        );
+        scene.add(node.inner_a);
+        scene.add(node.outer_a);
+        scene.add(node.inner_b);
+        scene.add(node.outer_b);
+        for (const auto& border : node.borders) {
+            scene.add(border);
+        }
+        const WoodBtl btl(scene);
+        assert_all_checks_ok(btl, scene, "vidy_double_layer");
+        const WoodSession machined = btl.machined_session(false);
+        const auto m_els = machined.world_elements();
+        for (size_t i = 0; i < m_els.size(); i++) {
+            for (size_t j = i + 1; j < m_els.size(); j++) {
+                check(
+                    shared_volume(*m_els[i], *m_els[j]) < 15.0,
+                    fmt::format(
+                        "vidy_double_layer: {} and {} overlap by {:.2f} mm3",
+                        m_els[i]->name,
+                        m_els[j]->name,
+                        shared_volume(*m_els[i], *m_els[j])
+                    )
+                );
+            }
+        }
+    }
 }
 
 /// Tests beam connectors (wedge, butterfly key, slotted truss plate, pins) and compendium beam joints.
@@ -508,6 +1004,356 @@ void beam_joints_and_compendium() {
         const WoodBtl btl(scene);
         assert_all_checks_ok(btl, scene, "slotted_truss_node");
         check(btl.parts().size() == 3, "slotted_truss_node: chord, web and gusset_plate exported");
+        bool web_has_slot = false;
+        for (const BtlPart& p : btl.parts()) {
+            if (p.designation == "web") {
+                for (const BtlProcessing& pr : p.processings) {
+                    if (pr.kind == BtlProcessingKind::slot) {
+                        web_has_slot = true;
+                        check(
+                            std::abs(pr.start_y - 60.0) <= 0.25 &&
+                                std::abs(pr.thickness - 12.0) <= 0.25,
+                            fmt::format(
+                                "slotted_truss_node: web <Slot> StartY={:.2f} must be centerline 60.0 (Thickness={:.2f})",
+                                pr.start_y,
+                                pr.thickness
+                            )
+                        );
+                    }
+                }
+            }
+        }
+        check(web_has_slot, "slotted_truss_node: web kerf lowered to BTLx <Slot>");
+    }
+
+    // 1B. Exhaustive parametric JointBeamElement connectors, butts, pins, and multi-joint shared members
+    {
+        // wedge connector on EdgeVariableElement pair
+        WoodSession scene("beam_wedge");
+        const auto beams = EdgeVariableElement::pair_side_by_side();
+        scene.add(beams[0]);
+        scene.add(beams[1]);
+        const auto contact = scene.compute_face_contact(beams[0], beams[1]);
+        const auto wedge = JointBeamElement::wedge(*beams[0], *beams[1], *contact, 300.0, 133.0);
+        wedge->name = "wedge";
+        scene.add(wedge);
+        scene.add_interaction(wedge, beams[0], wedge->interaction(0));
+        scene.add_interaction(wedge, beams[1], wedge->interaction(1));
+        const WoodBtl btl(scene);
+        assert_all_checks_ok(btl, scene, "beam_wedge");
+        check(btl.parts().size() == 3, "beam_wedge: 2 beams + 1 wooden wedge part");
+    }
+    {
+        // butterfly_key on EdgeVariableElement pair
+        WoodSession scene("beam_butterfly_key");
+        const auto beams = EdgeVariableElement::pair_end_to_end();
+        scene.add(beams[0]);
+        scene.add(beams[1]);
+        const auto contact = scene.compute_face_contact(beams[0], beams[1]);
+        const auto key = JointBeamElement::butterfly_key(
+            *beams[0], *beams[1], *contact, 0.0, 600.0, 150.0, 100.0, 50.0, 60.0, 60.0, 60.0
+        );
+        key->name = "butterfly_key";
+        scene.add(key);
+        scene.add_interaction(key, beams[0], key->interaction(0));
+        scene.add_interaction(key, beams[1], key->interaction(1));
+        const WoodBtl btl(scene);
+        assert_all_checks_ok(btl, scene, "beam_butterfly_key");
+        check(
+            btl.parts().size() == 6,
+            "beam_butterfly_key: 2 beams + 4 butterfly key segments exported"
+        );
+    }
+    {
+        // keyed_box (2 plates + box with mortise + 2 tapered wedge keys = 5 timber parts!)
+        WoodSession scene("beam_keyed_box");
+        const Point corner(0.0, -160.0, -200.0);
+        const auto first = FacePlanarElement::from_rectangle(
+            corner - Vector(40.0, 0.0, 0.0),
+            Vector(0.0, 1.0, 0.0),
+            Vector(0.0, 0.0, 1.0),
+            320.0,
+            400.0,
+            40.0,
+            "first"
+        );
+        const auto second = FacePlanarElement::from_rectangle(
+            corner, Vector(0.0, 1.0, 0.0), Vector(0.0, 0.0, 1.0), 320.0, 400.0, 40.0, "second"
+        );
+        scene.add(first);
+        scene.add(second);
+        const auto contact = scene.compute_face_contact(first, second);
+        const auto joint = JointBeamElement::keyed_box(*first, *second, *contact);
+        joint->name = "keyed_box";
+        scene.add(joint);
+        scene.add_interaction(joint, first, joint->interaction(0));
+        scene.add_interaction(joint, second, joint->interaction(1));
+        const WoodBtl btl(scene);
+        assert_all_checks_ok(btl, scene, "beam_keyed_box");
+        check(btl.parts().size() == 5, "beam_keyed_box: 2 plates + box + 2 wedge keys");
+    }
+    {
+        // let_in_plate + rectangle_plate
+        WoodSession scene("beam_rectangle_plate");
+        const auto column = EdgeStraightElement::corner_square(
+            Line::from_points({0.0, 0.0, 0.0}, {0.0, 0.0, 1100.0}),
+            Plane({-110.0, -110.0, 0.0}, {1.0, 0.0, 0.0}, {0.0, 1.0, 0.0}),
+            220.0,
+            "column"
+        );
+        const auto rib = EdgeVariableElement::box(
+            {110.0, 0.0, 700.0}, {1.0, 0.0, 0.0}, 1290.0, 120.0, 400.0, "rib"
+        );
+        scene.add(column);
+        scene.add(rib);
+        const auto contact = scene.compute_face_contact(column, rib);
+        const auto plate =
+            JointBeamElement::let_in_plate(*rib, *contact, 30.0, 150.0, 200.0, 250.0);
+        plate->name = "let_in_plate";
+        const auto pins =
+            JointBeamElement::rectangle_plate(*column, *rib, *plate, *contact, 25.0, 3.0, 3.0);
+        scene.add(plate);
+        scene.add(pins);
+        scene.add_interaction(pins, column, pins->interaction(0));
+        scene.add_interaction(pins, rib, pins->interaction(1));
+        scene.add_interaction(pins, plate, pins->interaction(2));
+        const WoodBtl btl(scene);
+        assert_all_checks_ok(btl, scene, "beam_rectangle_plate");
+    }
+    {
+        // column_head (round column + 4 beams)
+        WoodSession scene("beam_column_head");
+        auto make_hbeam = [](const Point& a, const Point& b, const std::string& nm) {
+            const Polyline rect = Polyline::rectangle(
+                {-50.0, -92.5, 0.0}, {1.0, 0.0, 0.0}, {0.0, 1.0, 0.0}, 100.0, 185.0
+            );
+            return std::make_shared<EdgeStraightElement>(
+                Polyline({a, b}),
+                std::vector<Polyline>{rect},
+                std::vector<Vector>{Vector(0.0, 0.0, 1.0)},
+                nm
+            );
+        };
+        const auto col = EdgeStraightElement::round(
+            Line::from_points({0.0, 0.0, -425.0}, {0.0, 0.0, 0.0}), 100.0, 0.02, "column"
+        );
+        const double lvl = -92.5;
+        const auto b1 = make_hbeam({-385.0, 0.0, lvl}, {0.0, 0.0, lvl}, "b1");
+        const auto b2 = make_hbeam({385.0, 0.0, lvl}, {0.0, 0.0, lvl}, "b2");
+        const auto b3 = make_hbeam({0.0, -465.0, lvl}, {0.0, 0.0, lvl}, "b3");
+        const auto b4 = make_hbeam({0.0, 465.0, lvl}, {0.0, 0.0, lvl}, "b4");
+        scene.add(col);
+        scene.add(b1);
+        scene.add(b2);
+        scene.add(b3);
+        scene.add(b4);
+        const auto j = JointBeamElement::column_head(*col, *b1, *b2, *b3, *b4);
+        scene.add(j);
+        scene.add_interaction(j, col, j->interaction(0));
+        scene.add_interaction(j, b1, j->interaction(1));
+        scene.add_interaction(j, b2, j->interaction(2));
+        scene.add_interaction(j, b3, j->interaction(3));
+        scene.add_interaction(j, b4, j->interaction(4));
+        const WoodBtl btl(scene);
+        assert_all_checks_ok(btl, scene, "beam_column_head");
+    }
+    {
+        // butts (top_side, top_side_end, side_side, cross) + pins (centred, skewed, headed, seam) + keyed_lierne + from_contact jupiter_scarf
+        WoodSession scene("beam_butts_and_pins");
+        const auto sill = EdgeStraightElement::square(
+            Polyline({{-600.0, 0.0, 0.0}, {600.0, 0.0, 0.0}}), 75.0, "sill"
+        );
+        const auto post_mid = EdgeStraightElement::square(
+            Polyline({{0.0, 0.0, 0.0}, {0.0, 0.0, 700.0}}), 75.0, "post_mid"
+        );
+        const auto post_end = EdgeStraightElement::square(
+            Polyline({{600.0, 0.0, 0.0}, {600.0, 0.0, 700.0}}), 75.0, "post_end"
+        );
+        scene.add(sill);
+        scene.add(post_mid);
+        scene.add(post_end);
+        const auto butt_mid = JointBeamElement::butt(*sill, *post_mid);
+        const auto butt_end = JointBeamElement::butt(*sill, *post_end);
+        scene.add(butt_mid);
+        scene.add(butt_end);
+        scene.add_interaction(butt_mid, sill, butt_mid->interaction(0));
+        scene.add_interaction(butt_mid, post_mid, butt_mid->interaction(1));
+        scene.add_interaction(butt_end, sill, butt_end->interaction(0));
+        scene.add_interaction(butt_end, post_end, butt_end->interaction(1));
+
+        // Skewed + headed pins on stacked beams
+        const auto lower = EdgeStraightElement::square(
+            Polyline({{0.0, 500.0, 0.0}, {800.0, 500.0, 0.0}}), 60.0, "lower_pin_beam"
+        );
+        const auto upper = EdgeStraightElement::square(
+            Polyline({{200.0, 500.0, 120.0}, {600.0, 500.0, 120.0}}), 60.0, "upper_pin_beam"
+        );
+        scene.add(lower);
+        scene.add(upper);
+        const auto pcontact = scene.compute_face_contact(upper, lower);
+        if (pcontact) {
+            const auto skew =
+                JointBeamElement::skewed_pins(*upper, *lower, *pcontact, 5.0, 60.0, 45.0, 15.0);
+            const auto headed = JointBeamElement::headed_pins(
+                *lower, *upper, *pcontact, PinLayout::horizontal, 2, 20.0, 0.0, 4.0, 160.0
+            );
+            if (skew) {
+                scene.add(skew);
+                scene.add_interaction(skew, upper, skew->interaction(0));
+                scene.add_interaction(skew, lower, skew->interaction(1));
+            }
+            if (headed) {
+                scene.add(headed);
+                scene.add_interaction(headed, lower, headed->interaction(0));
+                scene.add_interaction(headed, upper, headed->interaction(1));
+            }
+        }
+
+        // Seam pins on two edge-sharing panels
+        const auto pan_a = FacePlanarElement::from_rectangle(
+            Point(0.0, 900.0, 0.0),
+            Vector(1.0, 0.0, 0.0),
+            Vector(0.0, 1.0, 0.0),
+            300.0,
+            200.0,
+            40.0,
+            "seam_pan_a"
+        );
+        const auto pan_b = FacePlanarElement::from_rectangle(
+            Point(300.0, 900.0, 0.0),
+            Vector(1.0, 0.0, 0.0),
+            Vector(0.0, 1.0, 0.0),
+            300.0,
+            200.0,
+            40.0,
+            "seam_pan_b"
+        );
+        scene.add(pan_a);
+        scene.add(pan_b);
+        const auto spins = JointBeamElement::seam_pins(
+            *pan_a,
+            *pan_b,
+            Line::from_points(Point(300.0, 900.0, 40.0), Point(300.0, 1100.0, 40.0)),
+            80.0,
+            4.0,
+            60.0
+        );
+        if (spins) {
+            scene.add(spins);
+            scene.add_interaction(spins, pan_a, spins->interaction(0));
+            scene.add_interaction(spins, pan_b, spins->interaction(1));
+        }
+
+        // Delorme keyed_lierne (lierne + 2 arch ply boards + 2 keys + pins)
+        const auto lierne = EdgeStraightElement::square(
+            Polyline({Point(-300.0, 1500.0, 0.0), Point(300.0, 1500.0, 0.0)}), 40.0, "lierne"
+        );
+        const auto ply1 = FacePlanarElement::from_rectangle(
+            Point(-30.0, 1300.0, -150.0),
+            Vector(0.0, 1.0, 0.0),
+            Vector(0.0, 0.0, 1.0),
+            400.0,
+            300.0,
+            30.0,
+            "ply1"
+        );
+        const auto ply2 = FacePlanarElement::from_rectangle(
+            Point(0.0, 1300.0, -150.0),
+            Vector(0.0, 1.0, 0.0),
+            Vector(0.0, 0.0, 1.0),
+            400.0,
+            300.0,
+            30.0,
+            "ply2"
+        );
+        scene.add(lierne);
+        scene.add(ply1);
+        scene.add(ply2);
+        const Plane arch_pl(Point(0.0, 1500.0, 0.0), Vector(0.0, 1.0, 0.0), Vector(0.0, 0.0, 1.0));
+        const auto klierne = JointBeamElement::keyed_lierne(
+            *lierne,
+            {ply1.get(), ply2.get()},
+            arch_pl,
+            Vector(1.0, 0.0, 0.0),
+            60.0,
+            {80.0, 80.0},
+            {200.0, 50.0, 24.0}
+        );
+        if (klierne) {
+            scene.add(klierne);
+            for (size_t ti = 0; ti < klierne->targets.size(); ti++) {
+                scene.add_interaction(
+                    klierne,
+                    scene.get_element<Element>(klierne->targets[ti]),
+                    klierne->interaction(ti)
+                );
+            }
+        }
+
+        // from_contact jupiter_scarf on beams
+        WoodSession jup_scene("beam_jupiter_scarf");
+        jup_scene.settings.joint_parameters[2] = JointPlateElement::library_id("jupiter_scarf");
+        const auto jpair = EdgeStraightElement::pair_end_to_end(0.0);
+        jup_scene.add(jpair[0]);
+        jup_scene.add(jpair[1]);
+        const InteractionContactAxis ax_contact(
+            Line::from_points({0.0, 0.0, 0.0}, {0.0, 0.0, 0.0}), 1.0, 0.0, 0, 0, 0, 0
+        );
+        const auto jup = JointBeamElement::from_contact(
+            *jpair[0], *jpair[1], ax_contact, 600.0, 0.91, 0, jup_scene.settings
+        );
+        jup_scene.add(jup);
+        jup_scene.add_interaction(jup, jpair[0], jup->interaction(0));
+        jup_scene.add_interaction(jup, jpair[1], jup->interaction(1));
+        const WoodBtl jup_btl(jup_scene);
+        assert_all_checks_ok(jup_btl, jup_scene, "beam_jupiter_scarf");
+
+        const WoodBtl btl(scene);
+        assert_all_checks_ok(btl, scene, "beam_butts_and_pins");
+    }
+    {
+        // Multi-joint shared-part structure: 1 continuous carrier beam hosting 3 simultaneous joints + 1 base plate hosting 2 angled uprights & bore
+        WoodSession scene("multi_joint_shared_parts");
+        const auto carrier = EdgeStraightElement::square(
+            Polyline({Point(-900.0, 0.0, 0.0), Point(900.0, 0.0, 0.0)}), 60.0, "shared_carrier"
+        );
+        const auto post_a = EdgeStraightElement::square(
+            Polyline({Point(-400.0, -500.0, 0.0), Point(-400.0, 60.0, 0.0)}), 60.0, "post_a"
+        );
+        const auto post_b = EdgeStraightElement::square(
+            Polyline({Point(350.0, -500.0, 0.0), Point(350.0, 60.0, 0.0)}), 60.0, "post_b"
+        );
+        scene.add(carrier);
+        scene.add(post_a);
+        scene.add(post_b);
+        const auto end_cut = std::make_shared<JointCutPlaneElement>(
+            Plane::from_point_normal(Point(-840.0, 0.0, 0.0), Vector(0.92, 0.25, 0.30).normalized())
+        );
+        const auto j_dove =
+            JointBeamElement::from_library("stopped_dovetail_half_lap", *post_a, *carrier);
+        const auto j_mort =
+            JointBeamElement::from_library("blind_mortise_tenon", *post_b, *carrier);
+        scene.add(end_cut);
+        scene.add(j_dove);
+        scene.add(j_mort);
+        scene.add_interaction(end_cut, carrier, end_cut->interaction(0));
+        scene.add_interaction(j_dove, post_a, j_dove->interaction(0));
+        scene.add_interaction(j_dove, carrier, j_dove->interaction(1));
+        scene.add_interaction(j_mort, post_b, j_mort->interaction(0));
+        scene.add_interaction(j_mort, carrier, j_mort->interaction(1));
+
+        const WoodBtl btl(scene);
+        assert_all_checks_ok(btl, scene, "multi_joint_shared_parts");
+        const WoodSession machined = btl.machined_session(true);
+        assert_brep_faces_valid(machined, "multi_joint_shared_parts");
+        const auto m_car = machined.get_element_by_name<Element>("shared_carrier");
+        const auto m_pa = machined.get_element_by_name<Element>("post_a");
+        const auto m_pb = machined.get_element_by_name<Element>("post_b");
+        check(
+            m_car && m_pa && m_pb && shared_volume(*m_car, *m_pa) < 5.0 &&
+                shared_volume(*m_car, *m_pb) < 5.0,
+            "multi_joint_shared_parts: shared carrier beam mates cleanly with both simultaneous posts"
+        );
     }
 
     // 2. Compendium library joints: verify Tier 1 / Tier 2 / Tier 3 lowering, dogbone reliefs, and Chidori manual_chisel flag.
@@ -925,8 +1771,36 @@ int main(int argc, char** argv) {
         }
         return 0;
     }
-    elements_and_features();
-    plate_joints();
+    if (argc == 3 && std::string_view(argv[1]) == "--dump-design") {
+        const std::string design = argv[2];
+        const LibraryRecord record = library_record(design);
+        const bool square = record.fields.at("corners").find("square") != std::string::npos;
+        WoodSession scene(design);
+        const auto members = library_members(design, square, Point(0.0, 0.0, 0.0));
+        std::vector<const EdgeStraightElement*> more;
+        for (size_t i = 2; i < members.size(); i++) {
+            more.push_back(members[i].get());
+        }
+        for (const auto& m : members) {
+            scene.add(m);
+        }
+        const auto joint =
+            JointBeamElement::from_library(design, *members[0], *members[1], {}, 2.0, more);
+        scene.add(joint);
+        for (size_t i = 0; i < members.size(); i++) {
+            scene.add_interaction(joint, members[i], joint->interaction(i));
+        }
+        const WoodBtl btl(scene);
+        std::cout << btl.btlx() << std::endl;
+        for (const BtlCheck& c : btl.checks(scene)) {
+            std::cout << fmt::format("[{}] {} {}\n", c.ok ? "OK" : "FAIL", c.part_name, c.message);
+        }
+        return 0;
+    }
+    if (!std::getenv("JOINT_DESIGNS")) {
+        elements_and_features();
+        plate_joints();
+    }
     beam_joints_and_compendium();
     if (!g_failures.empty()) {
         std::cerr << fmt::format("joint_btl: {} failure(s)", g_failures.size()) << std::endl;

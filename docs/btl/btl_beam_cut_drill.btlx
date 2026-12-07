@@ -3,11 +3,11 @@
   <FileHistory>
     <InitialExportProgram CompanyName="TimberCraft" ProgramName="wood" ProgramVersion="0.1.0" FileName="btl_beam_cut_drill.btlx"/>
   </FileHistory>
-  <Project Name="btl_beam_cut_drill" GUID="{E176E141-6006-42E5-9D3D-1472D9D51A8B}" ProcessingQuality="automatic" Recess="automatic">
+  <Project Name="btl_beam_cut_drill" GUID="{64A795CE-5177-4290-BC05-768098BE84B5}" ProcessingQuality="automatic" Recess="automatic">
     <Parts>
       <Part SingleMemberNumber="1" OrderNumber="1" Designation="beam" Annotation="EdgeStraightElement" Count="1" Length="600" Height="240" Width="240" ProcessingQuality="automatic">
         <Transformations>
-          <Transformation GUID="{A4599AD1-6ACA-4656-A9BA-D21ECA4BA0D3}">
+          <Transformation GUID="{19D3BD45-F177-4EF9-A4A5-485F67DA4A43}">
             <Position>
               <ReferencePoint X="0" Y="120" Z="-120"/>
               <XVector X="1" Y="0" Z="0"/>
@@ -17,6 +17,15 @@
         </Transformations>
         <GrainDirection X="1" Y="0" Z="0" Align="no"/>
         <ReferenceSide Side="3" Align="no"/>
+        <UserReferencePlanes>
+          <UserReferencePlane ID="100">
+            <Position>
+              <ReferencePoint X="220" Y="210" Z="155"/>
+              <XVector X="0.9035" Y="0.4066" Z="0.1355"/>
+              <YVector X="0" Y="0.3162" Z="-0.9487"/>
+            </Position>
+          </UserReferencePlane>
+        </UserReferencePlanes>
         <Processings>
           <JackRafterCut Name="JackRafterCut" Process="yes" ProcessID="1" ReferencePlaneID="3" Comment="PlaneCut">
             <Orientation>end</Orientation>
@@ -26,13 +35,13 @@
             <Angle>106.3895</Angle>
             <Inclination>117.4377</Inclination>
           </JackRafterCut>
-          <Drilling Name="Drilling" Process="yes" ProcessID="2" ReferencePlaneID="3" Comment="Drillings">
-            <StartX>205</StartX>
-            <StartY>75</StartY>
-            <Angle>146.3099</Angle>
-            <Inclination>58.9973</Inclination>
-            <DepthLimited>no</DepthLimited>
-            <Depth>240</Depth>
+          <Drilling Name="Drilling" Process="yes" ProcessID="2" ReferencePlaneID="100" Comment="Drillings">
+            <StartX>0</StartX>
+            <StartY>0</StartY>
+            <Angle>0</Angle>
+            <Inclination>90</Inclination>
+            <DepthLimited>yes</DepthLimited>
+            <Depth>210</Depth>
             <Diameter>36</Diameter>
           </Drilling>
           <Text Name="PartLabel" Process="yes" ProcessID="3" ReferencePlaneID="3">

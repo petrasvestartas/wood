@@ -173,7 +173,7 @@ struct BtlProcessing {
     bool end_limited = false;
     bool length_limited_top = true;
     bool length_limited_bottom = true;
-    bool counter_sink = false;
+    bool counter_sink = true;
     std::string shape =
         "square"; // TenonShapeType / StepShapeType / ScarfShapeType / MarkingStyleType.
     std::string text_value;
@@ -234,6 +234,9 @@ struct BtlRawPart {
 struct BtlComposite {
     std::string name;
     std::string guid;
+    double length = 100.0;
+    double height = 100.0;
+    double width = 100.0;
     BtlFrame position;
     std::vector<BtlPlacement> part_refs;
 };

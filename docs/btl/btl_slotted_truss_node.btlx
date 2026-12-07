@@ -3,11 +3,11 @@
   <FileHistory>
     <InitialExportProgram CompanyName="TimberCraft" ProgramName="wood" ProgramVersion="0.1.0" FileName="btl_slotted_truss_node.btlx"/>
   </FileHistory>
-  <Project Name="btl_slotted_truss_node" GUID="{AE132D2C-CA78-422E-9BE9-7C95DE9FA7BF}" ProcessingQuality="automatic" Recess="automatic">
+  <Project Name="btl_slotted_truss_node" GUID="{0289A81B-FAD5-413D-90E9-EF324BF371E9}" ProcessingQuality="automatic" Recess="automatic">
     <Parts>
       <Part SingleMemberNumber="1" OrderNumber="1" Designation="chord" Annotation="EdgeStraightElement" Count="1" Length="900" Height="160" Width="160" ProcessingQuality="automatic">
         <Transformations>
-          <Transformation GUID="{153606BE-B33A-4282-BC00-571436B4EF24}">
+          <Transformation GUID="{9FEC0843-9684-4989-803D-26E16164AD1C}">
             <Position>
               <ReferencePoint X="-450" Y="80" Z="-80"/>
               <XVector X="1" Y="0" Z="0"/>
@@ -63,7 +63,7 @@
             <Depth>160</Depth>
             <Diameter>14</Diameter>
           </Drilling>
-          <MillContour Name="connector_gusset_pins" Process="yes" ProcessID="5" ReferencePlaneID="100" Comment="connector_gusset_pins" CounterSink="no" ToolPosition="left">
+          <MillContour Name="connector_gusset_pins" Process="yes" ProcessID="5" ReferencePlaneID="100" Comment="connector_gusset_pins" CounterSink="yes" ToolPosition="left">
             <Contour DepthBounded="yes" Depth="14" Inclination="0">
               <StartPoint X="0" Y="0" Z="0"/>
               <Line Recess="noPassOver" FaceLimited="no">
@@ -115,7 +115,7 @@
       </Part>
       <Part SingleMemberNumber="2" OrderNumber="2" Designation="web" Annotation="EdgeStraightElement" Count="1" Length="410" Height="160" Width="160" ProcessingQuality="automatic">
         <Transformations>
-          <Transformation GUID="{DCE1F4AA-E2FE-4091-BE94-0F892F7700DA}">
+          <Transformation GUID="{FC3DEB2C-C326-4BBD-A5C2-667F9F2241B1}">
             <Position>
               <ReferencePoint X="-80" Y="110" Z="-80"/>
               <XVector X="0" Y="1" Z="0"/>
@@ -144,40 +144,20 @@
             <Depth>160</Depth>
             <Diameter>14</Diameter>
           </Drilling>
-          <MillContour Name="connector_gusset_pins" Process="yes" ProcessID="3" ReferencePlaneID="2" Comment="connector_gusset_pins" CounterSink="no" ToolPosition="left">
-            <Contour DepthBounded="no" Depth="160" Inclination="0">
-              <StartPoint X="0" Y="87" Z="0"/>
-              <Line Recess="noPassOver" FaceLimited="no">
-                <EndPoint X="0" Y="73" Z="0"/>
-              </Line>
-              <Line Recess="noPassOver" FaceLimited="yes">
-                <EndPoint X="145.7249" Y="73" Z="0"/>
-              </Line>
-              <Arc Recess="noPassOver" FaceLimited="yes">
-                <EndPoint X="150.0321" Y="72.9679" Z="0"/>
-                <PointOnArc X="147.8718" Y="72.0825" Z="0"/>
-              </Arc>
-              <Arc Recess="noPassOver" FaceLimited="yes">
-                <EndPoint X="150" Y="77.2751" Z="0"/>
-                <PointOnArc X="150.9175" Y="75.1282" Z="0"/>
-              </Arc>
-              <Line Recess="noPassOver" FaceLimited="yes">
-                <EndPoint X="150" Y="82.7249" Z="0"/>
-              </Line>
-              <Arc Recess="noPassOver" FaceLimited="yes">
-                <EndPoint X="150.0321" Y="87.0321" Z="0"/>
-                <PointOnArc X="150.9175" Y="84.8718" Z="0"/>
-              </Arc>
-              <Arc Recess="noPassOver" FaceLimited="yes">
-                <EndPoint X="145.7249" Y="87" Z="0"/>
-                <PointOnArc X="147.8718" Y="87.9175" Z="0"/>
-              </Arc>
-              <Line Recess="noPassOver" FaceLimited="yes">
-                <EndPoint X="0" Y="87" Z="0"/>
-              </Line>
-              <MachiningLimits FaceLimitedTop="no" FaceLimitedBottom="no"/>
-            </Contour>
-          </MillContour>
+          <Slot Name="connector_gusset_pins" Process="yes" ProcessID="3" ReferencePlaneID="2" Comment="connector_gusset_pins">
+            <Orientation>start</Orientation>
+            <StartX>0</StartX>
+            <StartY>80</StartY>
+            <StartDepth>0</StartDepth>
+            <Angle>0</Angle>
+            <Inclination>90</Inclination>
+            <Length>150</Length>
+            <Depth>160</Depth>
+            <Thickness>14</Thickness>
+            <AngleRefPoint>90</AngleRefPoint>
+            <AngleOppPoint>90</AngleOppPoint>
+            <MachiningLimits FaceLimitedStart="no" FaceLimitedEnd="yes" FaceLimitedFront="yes" FaceLimitedBack="yes" FaceLimitedTop="no" FaceLimitedBottom="no"/>
+          </Slot>
           <Text Name="PartLabel" Process="yes" ProcessID="4" ReferencePlaneID="3">
             <StartX>20</StartX>
             <StartY>20</StartY>
@@ -190,7 +170,7 @@
       </Part>
       <Part SingleMemberNumber="3" OrderNumber="3" Designation="connector_gusset" Annotation="FacePlanarElement" Count="1" Length="341.6693" Height="14" Width="372.1614" ProcessingQuality="automatic">
         <Transformations>
-          <Transformation GUID="{2ED62C6F-F70B-44CD-A343-BD57D4B344F9}">
+          <Transformation GUID="{54AE4FFE-DE09-4364-A07B-B3E2CAF52DD3}">
             <Position>
               <ReferencePoint X="-38.2834" Y="-243.6861" Z="-7"/>
               <XVector X="-0.6214" Y="0.7835" Z="0"/>

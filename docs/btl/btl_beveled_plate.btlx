@@ -3,11 +3,11 @@
   <FileHistory>
     <InitialExportProgram CompanyName="TimberCraft" ProgramName="wood" ProgramVersion="0.1.0" FileName="btl_beveled_plate.btlx"/>
   </FileHistory>
-  <Project Name="btl_beveled_plate" GUID="{96018C5B-E34F-4003-B281-5D5176F403E8}" ProcessingQuality="automatic" Recess="automatic">
+  <Project Name="btl_beveled_plate" GUID="{4ED93D6D-1F7B-4C14-AD81-3651159D8DC5}" ProcessingQuality="automatic" Recess="automatic">
     <Parts>
       <Part SingleMemberNumber="1" OrderNumber="1" Designation="plate" Annotation="FacePlanarElement" Count="1" Length="300" Height="40" Width="400" ProcessingQuality="automatic">
         <Transformations>
-          <Transformation GUID="{FEC249EB-D52E-4EFD-B3FE-9ABD6ADD7D64}">
+          <Transformation GUID="{4CDF9A30-7A06-4234-A4B9-F63B6FE70D0C}">
             <Position>
               <ReferencePoint X="0" Y="0" Z="0"/>
               <XVector X="0" Y="1" Z="0"/>
@@ -63,7 +63,7 @@
             <Depth>40</Depth>
             <Diameter>28</Diameter>
           </Drilling>
-          <MillContour Name="JointProfileCutter" Process="yes" ProcessID="2" ReferencePlaneID="3" Comment="JointProfileCutter" CounterSink="no" ToolPosition="left">
+          <MillContour Name="JointProfileCutter" Process="yes" ProcessID="2" ReferencePlaneID="3" Comment="JointProfileCutter" CounterSink="yes" ToolPosition="left">
             <Contour DepthBounded="no" Depth="40" Inclination="0">
               <StartPoint X="90" Y="282.7883" Z="0"/>
               <Line Recess="noPassOver" FaceLimited="yes">

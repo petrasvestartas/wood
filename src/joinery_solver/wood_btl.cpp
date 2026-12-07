@@ -161,6 +161,48 @@ double signed_area_xy(const std::vector<Point>& ring) {
     return 0.5 * area;
 }
 
+/// Returns interior XY sample points inset slightly inward from each edge of a CCW polygon (safe on concave U/L shapes).
+std::vector<Point> interior_samples_of_ccw_ring(const std::vector<Point>& ring) {
+    std::vector<Point> samples;
+    const size_t n = ring.size();
+    if (n < 3) {
+        return samples;
+    }
+    samples.reserve(n);
+    for (size_t i = 0; i < n; i++) {
+        const Point& a = ring[i];
+        const Point& b = ring[(i + 1) % n];
+        const Vector e(b[0] - a[0], b[1] - a[1], 0.0);
+        const double elen = e.magnitude();
+        if (elen <= 1e-3) {
+            continue;
+        }
+        const Vector n_in = Vector(-e[1], e[0], 0.0) / elen;
+        const double inset = std::min(0.25, 0.08 * elen);
+        samples.emplace_back(
+            0.5 * (a[0] + b[0]) + inset * n_in[0], 0.5 * (a[1] + b[1]) + inset * n_in[1], 0.0
+        );
+    }
+    if (samples.empty()) {
+        samples.push_back(Point::centroid(ring));
+    }
+    return samples;
+}
+
+bool any_loop_sample_has_wood(
+    const std::function<bool(const Point&)>& is_wood_fn,
+    const BtlFrame& frame,
+    const std::vector<Point>& ccw_ring,
+    double z_probe
+) {
+    for (const Point& sp : interior_samples_of_ccw_ring(ccw_ring)) {
+        if (is_wood_fn(from_local(frame, Point(sp[0], sp[1], z_probe)))) {
+            return true;
+        }
+    }
+    return false;
+}
+
 /// Strips duplicate closing point and near-collinear/duplicate vertices from a closed ring iteratively.
 std::vector<Point> clean_closed_ring(const std::vector<Point>& raw, double tol = 1e-4) {
     std::vector<Point> pts;
@@ -848,7 +890,6 @@ bool detect_right_prism(
     const BtlPart* part_hint = nullptr,
     const std::function<bool(const Point&)>* is_wood_fn = nullptr
 ) {
-    (void)is_wood_fn;
     if (faces.size() < 5) {
         return false;
     }
@@ -937,9 +978,23 @@ bool detect_right_prism(
             return true;
         }
 
-        // Strongly prefer standard 3-axis PartRef axes (±X, ±Y, ±Z) over slanted faces!
+        // Strongly prefer open-air entry faces and standard 3-axis PartRef axes (±X, ±Y, ±Z)!
         double score =
             -1e-4 * static_cast<double>(i); // Preserve deterministic original order on ties.
+        if (is_wood_fn && proj.size() >= 3) {
+            const bool open_top = !any_loop_sample_has_wood(*is_wood_fn, cand_frame, proj, 0.5);
+            const bool open_bot =
+                !any_loop_sample_has_wood(*is_wood_fn, cand_frame, proj, -depth - 0.5);
+            if (open_top || open_bot) {
+                score += 2000.0;
+                if (open_top) {
+                    score += 100.0;
+                }
+                if (open_top && open_bot) {
+                    score += 80.0;
+                }
+            }
+        }
         const bool is_x = std::abs(cand[0]) > 1.0 - 1e-5;
         const bool is_y = std::abs(cand[1]) > 1.0 - 1e-5;
         const bool is_z = std::abs(cand[2]) > 1.0 - 1e-5;
@@ -955,7 +1010,7 @@ bool detect_right_prism(
                 (cand[1] > 0.999 && std::abs(max_py - part_hint->height) <= 0.25 && min_py > 0.5) ||
                 (cand[1] < -0.999 && std::abs(min_py) <= 0.25 && max_py < part_hint->height - 0.5);
             if (full_width && flush_y) {
-                score += 50.0;
+                score += 250.0;
             }
         }
 
@@ -1086,12 +1141,16 @@ bool detect_ruled_dual_prism(
 
                 double score = 0.0;
                 if (is_wood_fn) {
-                    const Point c_top_w = Point::centroid(cap_top.points);
-                    const Point c_bot_w = Point::centroid(cap_bot.points);
-                    if (!is_wood_fn(c_top_w + z_dir * 1.0)) {
+                    const double z_t = top_pts.front()[2];
+                    const double z_b = aligned_bot.front()[2];
+                    const bool open_t =
+                        !any_loop_sample_has_wood(is_wood_fn, frame, top_pts, z_t + 0.5);
+                    const bool open_b =
+                        !any_loop_sample_has_wood(is_wood_fn, frame, aligned_bot, z_b - 0.5);
+                    if (open_t) {
                         score += 100.0;
                     }
-                    if (!is_wood_fn(c_bot_w - z_dir * 1.0)) {
+                    if (open_b) {
                         score += 50.0;
                     }
                 }
@@ -2381,13 +2440,15 @@ void WoodBtl::compute_joint_processings(
             }
             const Vector d_unit = dr.axis.to_vector() / line_len;
             for (const std::array<double, 2>& iv : intervals) {
-                if (iv[1] - iv[0] <= 0.2) {
+                const double t0 = std::max(iv[0], 0.0);
+                const double t1 = std::min(iv[1], line_len);
+                if (t1 - t0 <= 0.2) {
                     continue;
                 }
-                const Point p0 = dr.axis.start() + d_unit * iv[0];
-                const Point p1 = dr.axis.start() + d_unit * iv[1];
-                // Through-bore if both ends lie on outer faces of working_stock_part (within 0.5 mm of interval ends or outside).
-                const bool exits = !is_wood_at(p1 + d_unit * 1.0) && !is_wood_at(p0 - d_unit * 1.0);
+                const Point p0 = dr.axis.start() + d_unit * t0;
+                const Point p1 = dr.axis.start() + d_unit * t1;
+                // Through-bore only when BOTH clipped endpoints exit the remaining timber.
+                const bool exits = !is_wood_at(p1 + d_unit * 0.5) && !is_wood_at(p0 - d_unit * 0.5);
                 BtlProcessing dproc;
                 if (drill_to_btl(
                         part,
@@ -2409,11 +2470,13 @@ void WoodBtl::compute_joint_processings(
         // -------------------------------------------------------------------
         // 3D. Solid Cuts -> Tier 1 Macros, Tier 2 DualContours (with Female Dogbones), Tier 3 Multi-Plane / Manual
         // -------------------------------------------------------------------
-        auto emit_cut_piece = [&](const Mesh& piece_part,
-                                  const std::string& group_name,
-                                  bool is_female,
-                                  bool has_posts,
-                                  bool prefer_saw) {
+        std::function<void(const Mesh&, const std::string&, bool, bool, bool, int)> emit_cut_piece;
+        emit_cut_piece = [&](const Mesh& piece_part,
+                             const std::string& group_name,
+                             bool is_female,
+                             bool has_posts,
+                             bool prefer_saw,
+                             int split_depth) {
             if (piece_part.number_of_faces() == 0 || compute_volume(piece_part) <= 1.0) {
                 return;
             }
@@ -2482,12 +2545,8 @@ void WoodBtl::compute_joint_processings(
                 holes_xy.empty() && !has_posts) {
                 // Orient prism frame so +z points OUTWARD toward the nearest open face of the stock!
                 BtlFrame frame_pos = desired_frame;
-                const Point center_top =
-                    from_local(frame_pos, Point(loop_xy[0][0], loop_xy[0][1], 0.0));
-                const Point center_bot =
-                    from_local(frame_pos, Point(loop_xy[0][0], loop_xy[0][1], -depth));
-                if (is_wood_at(center_top + frame_pos.z_axis * 1.5) &&
-                    !is_wood_at(center_bot - frame_pos.z_axis * 1.5)) {
+                if (any_loop_sample_has_wood(is_wood_fn, frame_pos, loop_xy, 0.5) &&
+                    !any_loop_sample_has_wood(is_wood_fn, frame_pos, loop_xy, -depth - 0.5)) {
                     // Flip so entry is from the open face!
                     frame_pos = make_frame_from_normal(
                         frame_pos.origin - frame_pos.z_axis * depth,
@@ -2611,8 +2670,86 @@ void WoodBtl::compute_joint_processings(
                     }
                 }
 
+                // If both ends of this right-prism axis are buried inside wood, first try decomposing stepped concave cross-laps into open 3-axis prisms, or check for an open-air ruled <DualContour>!
+                if (top_bounded && bot_bounded && !has_posts && n >= 6 && split_depth < 4) {
+                    for (size_t ci = 0; ci < n; ci++) {
+                        const Point& prev = loop_xy[(ci + n - 1) % n];
+                        const Point& curr = loop_xy[ci];
+                        const Point& next = loop_xy[(ci + 1) % n];
+                        const Vector e_in(curr[0] - prev[0], curr[1] - prev[1], 0.0);
+                        const Vector e_out(next[0] - curr[0], next[1] - curr[1], 0.0);
+                        if (e_in.magnitude() <= EPS || e_out.magnitude() <= EPS) {
+                            continue;
+                        }
+                        const Vector u_in = e_in.normalized();
+                        const Vector u_out = e_out.normalized();
+                        // Right turn of CCW void loop = concave wood tongue protruding into void!
+                        const double turn = u_in[0] * u_out[1] - u_in[1] * u_out[0];
+                        if (turn >= -1e-4) {
+                            continue;
+                        }
+                        for (const Vector& dir_xy : {u_in, u_out}) {
+                            const Vector n_split_rp(-dir_xy[1], dir_xy[0], 0.0);
+                            const Point p_split_part =
+                                from_local(bound_frame, Point(curr[0], curr[1], -0.5 * depth));
+                            const Vector n_split_part =
+                                from_local_vec(bound_frame, n_split_rp).normalized();
+                            const Plane pl_pos =
+                                Plane::from_point_normal(p_split_part, n_split_part);
+                            const Plane pl_neg =
+                                Plane::from_point_normal(p_split_part, -n_split_part);
+                            const Mesh half_a = cut_mesh(piece_part, {pl_pos});
+                            const Mesh half_b = cut_mesh(piece_part, {pl_neg});
+                            const double va =
+                                half_a.number_of_faces() > 0 ? compute_volume(half_a) : 0.0;
+                            const double vb =
+                                half_b.number_of_faces() > 0 ? compute_volume(half_b) : 0.0;
+                            if (va > 10.0 && vb > 10.0 &&
+                                std::abs((va + vb) - v_piece) <= std::max(10.0, 2e-3 * v_piece)) {
+                                for (const Mesh& pa : solid_pieces(half_a)) {
+                                    emit_cut_piece(
+                                        pa,
+                                        group_name,
+                                        is_female,
+                                        has_posts,
+                                        prefer_saw,
+                                        split_depth + 1
+                                    );
+                                }
+                                for (const Mesh& pb : solid_pieces(half_b)) {
+                                    emit_cut_piece(
+                                        pb,
+                                        group_name,
+                                        is_female,
+                                        has_posts,
+                                        prefer_saw,
+                                        split_depth + 1
+                                    );
+                                }
+                                return;
+                            }
+                        }
+                    }
+                }
+
+                bool prefer_open_dual = false;
+                if (top_bounded && bot_bounded && !has_posts) {
+                    BtlFrame df_test;
+                    std::vector<Point> tl_test;
+                    std::vector<Point> bl_test;
+                    if (detect_ruled_dual_prism(
+                            piece_part, pfaces, &part, is_wood_at, df_test, tl_test, bl_test
+                        ) &&
+                        !tl_test.empty() &&
+                        !any_loop_sample_has_wood(
+                            is_wood_fn, df_test, tl_test, tl_test.front()[2] + 0.5
+                        )) {
+                        prefer_open_dual = true;
+                    }
+                }
+
                 // Recognize a circular right prism (e.g. round counterbore / circular pocket) as an exact <Drilling>!
-                if (n >= 16 && !top_bounded) {
+                if (!prefer_open_dual && n >= 16 && !top_bounded) {
                     const double cx = 0.5 * (min_lx + max_lx);
                     const double cy = 0.5 * (min_ly + max_ly);
                     double r_sum = 0.0;
@@ -2653,189 +2790,194 @@ void WoodBtl::compute_joint_processings(
                     }
                 }
 
-                std::vector<bool> edge_limited(n, false);
+                if (!prefer_open_dual) {
+                    std::vector<bool> edge_limited(n, false);
 
-                // If BOTH top and bottom along this prism axis are blocked by remaining wood and ALL walls are blocked, it's a blind internal cavity!
-                int open_edges = 0;
-                for (size_t ei = 0; ei < n; ei++) {
-                    const Point& a = loop_xy[ei];
-                    const Point& b = loop_xy[(ei + 1) % n];
-                    const Vector edge(b[0] - a[0], b[1] - a[1], 0.0);
-                    if (edge.magnitude() <= EPS) {
-                        continue;
-                    }
-                    // For CCW void loop, outward normal into wood is (edge_y, -edge_x).
-                    // Probe at 3 stations along the wall so a perpendicular crossing slot at the midpoint never masks a bounded wall!
-                    const Vector n_out = Vector(edge[1], -edge[0], 0.0).normalized();
-                    bool wall_has_wood = false;
-                    for (const double ts : {0.15, 0.50, 0.85}) {
-                        const Point sample_xy(
-                            a[0] + ts * (b[0] - a[0]), a[1] + ts * (b[1] - a[1]), -0.5 * depth
-                        );
-                        if (is_wood_at(from_local(bound_frame, sample_xy + n_out * 0.35))) {
-                            wall_has_wood = true;
-                            break;
+                    // If BOTH top and bottom along this prism axis are blocked by remaining wood and ALL walls are blocked, it's a blind internal cavity!
+                    int open_edges = 0;
+                    for (size_t ei = 0; ei < n; ei++) {
+                        const Point& a = loop_xy[ei];
+                        const Point& b = loop_xy[(ei + 1) % n];
+                        const Vector edge(b[0] - a[0], b[1] - a[1], 0.0);
+                        if (edge.magnitude() <= EPS) {
+                            continue;
+                        }
+                        // For CCW void loop, outward normal into wood is (edge_y, -edge_x).
+                        // Probe at 3 stations along the wall so a perpendicular crossing slot at the midpoint never masks a bounded wall!
+                        const Vector n_out = Vector(edge[1], -edge[0], 0.0).normalized();
+                        bool wall_has_wood = false;
+                        for (const double ts : {0.15, 0.50, 0.85}) {
+                            const Point sample_xy(
+                                a[0] + ts * (b[0] - a[0]), a[1] + ts * (b[1] - a[1]), -0.5 * depth
+                            );
+                            if (is_wood_at(from_local(bound_frame, sample_xy + n_out * 0.35))) {
+                                wall_has_wood = true;
+                                break;
+                            }
+                        }
+                        edge_limited[ei] = wall_has_wood;
+                        if (!edge_limited[ei]) {
+                            open_edges++;
                         }
                     }
-                    edge_limited[ei] = wall_has_wood;
-                    if (!edge_limited[ei]) {
-                        open_edges++;
+
+                    if (top_bounded && bot_bounded && open_edges == 0) {
+                        manual_recess = true;
                     }
-                }
 
-                if (top_bounded && bot_bounded && open_edges == 0) {
-                    manual_recess = true;
-                }
-
-                // An unobstructed open through-kerf with at most 2 bounded planar walls (e.g. an L-step lap or 2-plane V-notch thrust heel)
-                // has zero opposing cheeks and is machined razor-sharp by <Lap>, saw or 5-axis tilted endmill without a dogbone trough.
-                const bool open_two_plane_notch =
-                    (!top_bounded && !bot_bounded && static_cast<int>(n) - open_edges <= 2);
-                std::vector<bool> corner_trapped(n, false);
-                if (!open_two_plane_notch) {
-                    for (size_t ci = 0; ci < n; ci++) {
-                        const size_t prev_edge = (ci + n - 1) % n;
-                        const size_t next_edge = ci;
-                        // A corner needs relief ONLY when BOTH adjacent walls bound remaining wood!
-                        corner_trapped[ci] = edge_limited[prev_edge] && edge_limited[next_edge];
-                    }
-                }
-
-                // Tier 1 Rectangular Macro Recognition on standard longitudinal ReferenceSides 1..4:
-                // Recognize axis-aligned Lap (open across full width or >= 2 open sides) and Pocket / Mortise!
-                if (plane_id >= 1 && plane_id <= 4 && n == 4 && !top_bounded && !prefer_saw) {
-                    double min_rx = 1e30, max_rx = -1e30, min_ry = 1e30, max_ry = -1e30;
-                    for (const Point& pt : loop_xy) {
-                        min_rx = std::min(min_rx, pt[0]);
-                        max_rx = std::max(max_rx, pt[0]);
-                        min_ry = std::min(min_ry, pt[1]);
-                        max_ry = std::max(max_ry, pt[1]);
-                    }
-                    const double dx = max_rx - min_rx;
-                    const double dy = max_ry - min_ry;
-                    const double rect_area = dx * dy;
-                    const double poly_area = std::abs(signed_area_xy(loop_xy));
-                    const bool is_axis_rect =
-                        rect_area > 1.0 && std::abs(poly_area - rect_area) <= 1e-3 * rect_area;
-                    if (is_axis_rect && dx > 0.5 && dy > 0.5) {
-                        const double wrs =
-                            (plane_id == 1 || plane_id == 3) ? part.width : part.height;
-                        const bool any_trapped = corner_trapped[0] || corner_trapped[1] ||
-                                                 corner_trapped[2] || corner_trapped[3];
-                        const bool full_across = (min_ry <= 0.2 && max_ry >= wrs - 0.2);
-
-                        // Full-width through-lap (e.g. half-lap, cross-lap, rabbet): ZERO trapped vertical corners!
-                        if (full_across && !any_trapped && bot_bounded) {
-                            BtlProcessing lap;
-                            lap.kind = BtlProcessingKind::lap;
-                            lap.name = group_name.empty() ? "Lap" : group_name;
-                            lap.group_name = group_name;
-                            lap.process_id = next_pid++;
-                            lap.reference_plane_id = plane_id;
-                            lap.orientation_start = true;
-                            lap.start_x = min_rx;
-                            lap.start_y = std::max(0.0, min_ry);
-                            lap.angle = 90.0;
-                            lap.inclination = 90.0;
-                            lap.slope = 0.0;
-                            lap.length = dx;
-                            lap.width = std::min(wrs, max_ry) - std::max(0.0, min_ry);
-                            lap.depth = depth;
-                            lap.has_limits = true;
-                            lap.limits.start =
-                                (min_rx > 0.25) ||
-                                is_wood_at(from_local(
-                                    bound_frame,
-                                    Point(min_rx - 0.35, 0.5 * (min_ry + max_ry), -0.5 * depth)
-                                ));
-                            lap.limits.end =
-                                (max_rx < part.length - 0.25) ||
-                                is_wood_at(from_local(
-                                    bound_frame,
-                                    Point(max_rx + 0.35, 0.5 * (min_ry + max_ry), -0.5 * depth)
-                                ));
-                            lap.limits.front = false;
-                            lap.limits.back = false;
-                            lap.limits.top = false;
-                            lap.limits.bottom = true;
-                            part.processings.push_back(std::move(lap));
-                            return;
-                        }
-
-                        // Thin end/through slot (Thickness <= 40 mm, no female dogbone needed when running through):
-                        if (dy <= 40.0 && !any_trapped && !bot_bounded) {
-                            BtlProcessing slot;
-                            slot.kind = BtlProcessingKind::slot;
-                            slot.name = group_name.empty() ? "Slot" : group_name;
-                            slot.group_name = group_name;
-                            slot.process_id = next_pid++;
-                            slot.reference_plane_id = plane_id;
-                            slot.orientation_start = true;
-                            slot.start_x = min_rx;
-                            slot.start_y = min_ry;
-                            slot.start_depth = 0.0;
-                            slot.angle = 0.0;
-                            slot.inclination = 90.0;
-                            slot.length = dx;
-                            slot.depth = depth;
-                            slot.thickness = dy;
-                            slot.angle_ref_point = 90.0;
-                            slot.angle_opp_point = 90.0;
-                            slot.has_limits = true;
-                            slot.limits.start =
-                                (min_rx > 0.25) ||
-                                is_wood_at(from_local(
-                                    bound_frame,
-                                    Point(min_rx - 0.35, 0.5 * (min_ry + max_ry), -0.5 * depth)
-                                ));
-                            slot.limits.end =
-                                (max_rx < part.length - 0.25) ||
-                                is_wood_at(from_local(
-                                    bound_frame,
-                                    Point(max_rx + 0.35, 0.5 * (min_ry + max_ry), -0.5 * depth)
-                                ));
-                            slot.limits.front = true;
-                            slot.limits.back = true;
-                            slot.limits.top = false;
-                            slot.limits.bottom = false;
-                            part.processings.push_back(std::move(slot));
-                            return;
+                    // An unobstructed open through-kerf with at most 2 bounded planar walls (e.g. an L-step lap or 2-plane V-notch thrust heel)
+                    // has zero opposing cheeks and is machined razor-sharp by <Lap>, saw or 5-axis tilted endmill without a dogbone trough.
+                    const bool open_two_plane_notch =
+                        (!top_bounded && !bot_bounded && static_cast<int>(n) - open_edges <= 2);
+                    std::vector<bool> corner_trapped(n, false);
+                    if (!open_two_plane_notch) {
+                        for (size_t ci = 0; ci < n; ci++) {
+                            const size_t prev_edge = (ci + n - 1) % n;
+                            const size_t next_edge = ci;
+                            // A corner needs relief ONLY when BOTH adjacent walls bound remaining wood!
+                            corner_trapped[ci] = edge_limited[prev_edge] && edge_limited[next_edge];
                         }
                     }
-                }
 
-                // Tier 2 Contour (<MillContour> or <SawContour>) with baked female dogbone/T-bone <Arc>s!
-                BtlProcessing cproc;
-                cproc.kind =
-                    prefer_saw ? BtlProcessingKind::saw_contour : BtlProcessingKind::mill_contour;
-                cproc.name =
-                    group_name.empty() ? (prefer_saw ? "SawContour" : "MillContour") : group_name;
-                cproc.group_name = group_name;
-                cproc.process_id = next_pid++;
-                cproc.reference_plane_id = plane_id;
-                cproc.tool_position = "left";
-                if (manual_recess && top_bounded && bot_bounded) {
-                    cproc.recess = "manual";
-                    if (part.shape_mesh.number_of_faces() == 0) {
-                        part.shape_mesh = cut_part_mesh;
+                    // Tier 1 Rectangular Macro Recognition on standard longitudinal ReferenceSides 1..4:
+                    // Recognize axis-aligned Lap (open across full width) and narrow kerf Slot!
+                    if (plane_id >= 1 && plane_id <= 4 && n == 4 && !top_bounded && !prefer_saw) {
+                        double min_rx = 1e30, max_rx = -1e30, min_ry = 1e30, max_ry = -1e30;
+                        for (const Point& pt : loop_xy) {
+                            min_rx = std::min(min_rx, pt[0]);
+                            max_rx = std::max(max_rx, pt[0]);
+                            min_ry = std::min(min_ry, pt[1]);
+                            max_ry = std::max(max_ry, pt[1]);
+                        }
+                        const double dx = max_rx - min_rx;
+                        const double dy = max_ry - min_ry;
+                        const double rect_area = dx * dy;
+                        const double poly_area = std::abs(signed_area_xy(loop_xy));
+                        const bool is_axis_rect =
+                            rect_area > 1.0 && std::abs(poly_area - rect_area) <= 1e-3 * rect_area;
+                        if (is_axis_rect && dx > 0.5 && dy > 0.5) {
+                            const double wrs =
+                                (plane_id == 1 || plane_id == 3) ? part.width : part.height;
+                            const bool any_trapped = corner_trapped[0] || corner_trapped[1] ||
+                                                     corner_trapped[2] || corner_trapped[3];
+                            const bool full_across = (min_ry <= 0.2 && max_ry >= wrs - 0.2);
+
+                            // Full-width through-lap (e.g. half-lap, cross-lap, rabbet): ZERO trapped vertical corners!
+                            if (full_across && !any_trapped && bot_bounded) {
+                                BtlProcessing lap;
+                                lap.kind = BtlProcessingKind::lap;
+                                lap.name = group_name.empty() ? "Lap" : group_name;
+                                lap.group_name = group_name;
+                                lap.process_id = next_pid++;
+                                lap.reference_plane_id = plane_id;
+                                lap.orientation_start = true;
+                                lap.start_x = min_rx;
+                                lap.start_y = std::max(0.0, min_ry);
+                                lap.angle = 90.0;
+                                lap.inclination = 90.0;
+                                lap.slope = 0.0;
+                                lap.length = dx;
+                                lap.width = std::min(wrs, max_ry) - std::max(0.0, min_ry);
+                                lap.depth = depth;
+                                lap.has_limits = true;
+                                lap.limits.start =
+                                    (min_rx > 0.25) ||
+                                    is_wood_at(from_local(
+                                        bound_frame,
+                                        Point(min_rx - 0.35, 0.5 * (min_ry + max_ry), -0.5 * depth)
+                                    ));
+                                lap.limits.end =
+                                    (max_rx < part.length - 0.25) ||
+                                    is_wood_at(from_local(
+                                        bound_frame,
+                                        Point(max_rx + 0.35, 0.5 * (min_ry + max_ry), -0.5 * depth)
+                                    ));
+                                lap.limits.front = false;
+                                lap.limits.back = false;
+                                lap.limits.top = false;
+                                lap.limits.bottom = true;
+                                part.processings.push_back(std::move(lap));
+                                return;
+                            }
+
+                            // Narrow longitudinal slot on a beam (e.g. gusset plate kerf): StartY in BTLx 2.2 is the slot centerline!
+                            const bool narrow_kerf_slot =
+                                !part.is_plate && dy <= 30.0 && dy < 0.45 * wrs && dx >= 1.2 * dy &&
+                                !bot_bounded && (!any_trapped || dy <= 2.0 * relief_rad);
+                            if (narrow_kerf_slot) {
+                                BtlProcessing slot;
+                                slot.kind = BtlProcessingKind::slot;
+                                slot.name = group_name.empty() ? "Slot" : group_name;
+                                slot.group_name = group_name;
+                                slot.process_id = next_pid++;
+                                slot.reference_plane_id = plane_id;
+                                slot.orientation_start = true;
+                                slot.start_x = min_rx;
+                                slot.start_y = 0.5 * (min_ry + max_ry);
+                                slot.start_depth = 0.0;
+                                slot.angle = 0.0;
+                                slot.inclination = 90.0;
+                                slot.length = dx;
+                                slot.depth = depth;
+                                slot.thickness = dy;
+                                slot.angle_ref_point = 90.0;
+                                slot.angle_opp_point = 90.0;
+                                slot.has_limits = true;
+                                slot.limits.start =
+                                    (min_rx > 0.25) ||
+                                    is_wood_at(from_local(
+                                        bound_frame,
+                                        Point(min_rx - 0.35, 0.5 * (min_ry + max_ry), -0.5 * depth)
+                                    ));
+                                slot.limits.end =
+                                    (max_rx < part.length - 0.25) ||
+                                    is_wood_at(from_local(
+                                        bound_frame,
+                                        Point(max_rx + 0.35, 0.5 * (min_ry + max_ry), -0.5 * depth)
+                                    ));
+                                slot.limits.front = true;
+                                slot.limits.back = true;
+                                slot.limits.top = false;
+                                slot.limits.bottom = false;
+                                part.processings.push_back(std::move(slot));
+                                return;
+                            }
+                        }
                     }
+
+                    // Tier 2 Contour (<MillContour> or <SawContour>) with baked female dogbone/T-bone <Arc>s!
+                    BtlProcessing cproc;
+                    cproc.kind = prefer_saw ? BtlProcessingKind::saw_contour
+                                            : BtlProcessingKind::mill_contour;
+                    cproc.name = group_name.empty() ? (prefer_saw ? "SawContour" : "MillContour")
+                                                    : group_name;
+                    cproc.group_name = group_name;
+                    cproc.process_id = next_pid++;
+                    cproc.reference_plane_id = plane_id;
+                    cproc.tool_position = "left";
+                    if (manual_recess && top_bounded && bot_bounded) {
+                        cproc.recess = "manual";
+                        if (part.shape_mesh.number_of_faces() == 0) {
+                            part.shape_mesh = cut_part_mesh;
+                        }
+                    }
+                    cproc.contour.is_dual = false;
+                    cproc.contour.depth = depth;
+                    cproc.contour.depth_bounded = bot_bounded;
+                    cproc.contour.inclination = 0.0;
+                    cproc.contour.face_limited_top = top_bounded;
+                    cproc.contour.face_limited_bottom = bot_bounded;
+                    cproc.contour.principal = build_contour_with_relief(
+                        loop_xy,
+                        0.0,
+                        is_female && !prefer_saw && relief_rad > 0.1,
+                        relief_rad,
+                        corner_trapped,
+                        edge_limited
+                    );
+                    part.processings.push_back(std::move(cproc));
+                    return;
                 }
-                cproc.contour.is_dual = false;
-                cproc.contour.depth = depth;
-                cproc.contour.depth_bounded = bot_bounded;
-                cproc.contour.inclination = 0.0;
-                cproc.contour.face_limited_top = top_bounded;
-                cproc.contour.face_limited_bottom = bot_bounded;
-                cproc.contour.principal = build_contour_with_relief(
-                    loop_xy,
-                    0.0,
-                    is_female && !prefer_saw && relief_rad > 0.1,
-                    relief_rad,
-                    corner_trapped,
-                    edge_limited
-                );
-                part.processings.push_back(std::move(cproc));
-                return;
             }
 
             // Case 2: Ruled tapered / inclined DualContour prism!
@@ -2899,12 +3041,10 @@ void WoodBtl::compute_joint_processings(
                 cproc.contour.is_dual = true;
                 const double z_top = top_loop.front()[2];
                 const double z_bot = bot_loop.front()[2];
-                cproc.contour.face_limited_top = is_wood_at(
-                    from_local(bound_frame, Point(top_loop[0][0], top_loop[0][1], z_top + 0.5))
-                );
-                cproc.contour.face_limited_bottom = is_wood_at(
-                    from_local(bound_frame, Point(bot_loop[0][0], bot_loop[0][1], z_bot - 0.5))
-                );
+                cproc.contour.face_limited_top =
+                    any_loop_sample_has_wood(is_wood_fn, bound_frame, top_loop, z_top + 0.25);
+                cproc.contour.face_limited_bottom =
+                    any_loop_sample_has_wood(is_wood_fn, bound_frame, bot_loop, z_bot - 0.25);
                 BtlSimpleContour p_rel = build_contour_with_relief(
                     top_loop,
                     z_top,
@@ -3113,7 +3253,7 @@ void WoodBtl::compute_joint_processings(
                         continue;
                     }
                     for (const Mesh& piece : solid_pieces(taken)) {
-                        emit_cut_piece(piece, gname, is_female, has_posts, prefer_saw);
+                        emit_cut_piece(piece, gname, is_female, has_posts, prefer_saw, 0);
                         working_stock_part =
                             solid_boolean(working_stock_part, piece, SolidOperation::subtract);
                     }
@@ -3178,7 +3318,7 @@ void WoodBtl::compute_joint_processings(
                 solid_boolean(stock_less_drills, cut_part_mesh, SolidOperation::subtract);
             if (diff.number_of_faces() > 0 && compute_volume(diff) > 15.0) {
                 for (const Mesh& piece : solid_pieces(diff)) {
-                    emit_cut_piece(piece, "StockTrim", false, false, false);
+                    emit_cut_piece(piece, "StockTrim", false, false, false, 0);
                     working_stock_part =
                         solid_boolean(working_stock_part, piece, SolidOperation::subtract);
                 }
@@ -3220,6 +3360,19 @@ void WoodBtl::compute_joint_processings(
             label.text_value = text_str;
             part.processings.push_back(std::move(label));
         }
+
+        if (!part.user_planes.empty()) {
+            std::unordered_set<int> used_planes;
+            for (const BtlOutline& outl : part.outlines) {
+                used_planes.insert(outl.reference_plane_id);
+            }
+            for (const BtlProcessing& pr : part.processings) {
+                used_planes.insert(pr.reference_plane_id);
+            }
+            std::erase_if(part.user_planes, [&](const BtlUserPlane& up) {
+                return !used_planes.contains(up.id);
+            });
+        }
     }
 }
 
@@ -3242,13 +3395,52 @@ WoodBtl::compute_composites(const WoodSession& scene, const std::vector<BtlPart>
         BtlComposite comp;
         comp.name = mod.name.empty() ? fmt::format("module_{}", i) : mod.name;
         comp.guid = braced_guid(scene.guid(), 500 + i);
+        std::vector<const BtlPart*> mod_parts;
+        double min_x = 1e30, min_y = 1e30, min_z = 1e30;
+        double max_x = -1e30, max_y = -1e30, max_z = -1e30;
         for (const std::string& eguid : mod.every_element()) {
             const auto it = by_guid.find(eguid);
             if (it != by_guid.end() && !it->second->transformations.empty()) {
-                comp.part_refs.push_back(it->second->transformations.front());
+                const BtlPart* mp = it->second;
+                mod_parts.push_back(mp);
+                const BtlFrame& pf = mp->transformations.front().position;
+                for (int ix = 0; ix < 2; ix++) {
+                    for (int iy = 0; iy < 2; iy++) {
+                        for (int iz = 0; iz < 2; iz++) {
+                            const Point wc = from_local(
+                                pf,
+                                Point(
+                                    ix ? mp->length : 0.0,
+                                    iy ? mp->height : 0.0,
+                                    iz ? mp->width : 0.0
+                                )
+                            );
+                            min_x = std::min(min_x, wc[0]);
+                            min_y = std::min(min_y, wc[1]);
+                            min_z = std::min(min_z, wc[2]);
+                            max_x = std::max(max_x, wc[0]);
+                            max_y = std::max(max_y, wc[1]);
+                            max_z = std::max(max_z, wc[2]);
+                        }
+                    }
+                }
             }
         }
-        if (!comp.part_refs.empty()) {
+        if (!mod_parts.empty()) {
+            comp.position = BtlFrame{
+                Point(min_x, min_y, min_z),
+                Vector(1.0, 0.0, 0.0),
+                Vector(0.0, 1.0, 0.0),
+                Vector(0.0, 0.0, 1.0)
+            };
+            comp.length = std::max(1.0, max_x - min_x);
+            comp.height = std::max(1.0, max_y - min_y);
+            comp.width = std::max(1.0, max_z - min_z);
+            for (const BtlPart* mp : mod_parts) {
+                BtlPlacement pref = mp->transformations.front();
+                pref.position.origin = to_local(comp.position, pref.position.origin);
+                comp.part_refs.push_back(std::move(pref));
+            }
             out.push_back(std::move(comp));
         }
     }
@@ -3785,7 +3977,8 @@ std::string WoodBtl::compute_btlx_xml() const {
         os << "      <Modules>\n";
         for (const BtlComposite& comp : _composites) {
             os << "        <Module Designation=\"" << xml_escape(comp.name)
-               << "\" Count=\"1\" Length=\"1000\" Height=\"100\" Width=\"100\">\n";
+               << "\" Count=\"1\" Length=\"" << fmt_num(comp.length) << "\" Height=\""
+               << fmt_num(comp.height) << "\" Width=\"" << fmt_num(comp.width) << "\">\n";
             os << "          <Transformations>\n";
             os << "            <Transformation GUID=\"" << comp.guid << "\">\n";
             write_position(comp.position, "              ");
@@ -4495,19 +4688,151 @@ BRep solid_brep_from_mesh(const Mesh& world_mesh, double expected_vol) {
     if (is_renderable_solid_brep(cand, expected_vol)) {
         return cand;
     }
-    std::vector<Polyline> all_rings;
-    all_rings.reserve(world_mesh.face.size());
+
+    // Triangulate world_mesh and heal any zero-area T-junction needle triangles while preserving 2-manifold closedness.
+    std::vector<Point> pts;
+    std::unordered_map<size_t, int> v_to_idx;
+    pts.reserve(world_mesh.vertex.size());
+    for (const auto& kv : world_mesh.vertex) {
+        const Point p = kv.second.position();
+        int found = -1;
+        for (size_t i = 0; i < pts.size(); i++) {
+            if (pts[i].distance(p) <= 1e-4) {
+                found = static_cast<int>(i);
+                break;
+            }
+        }
+        if (found < 0) {
+            found = static_cast<int>(pts.size());
+            pts.push_back(p);
+        }
+        v_to_idx[kv.first] = found;
+    }
+
+    std::vector<std::array<int, 3>> tris;
+    tris.reserve(world_mesh.face.size() * 2);
     for (const auto& fkv : world_mesh.face) {
-        if (fkv.second.size() < 3) {
+        if (world_mesh.get_triangulation().count(fkv.first)) {
+            for (const auto& t : world_mesh.get_triangulation().at(fkv.first)) {
+                const int a = v_to_idx.at(t[0]);
+                const int b = v_to_idx.at(t[1]);
+                const int c = v_to_idx.at(t[2]);
+                if (a != b && b != c && c != a) {
+                    tris.push_back({a, b, c});
+                }
+            }
             continue;
         }
-        std::vector<Point> pts;
-        pts.reserve(fkv.second.size() + 1);
-        for (const size_t vk : fkv.second) {
-            pts.push_back(world_mesh.vertex.at(vk).position());
+        const auto& ring = fkv.second;
+        for (size_t i = 1; i + 1 < ring.size(); i++) {
+            const int a = v_to_idx.at(ring[0]);
+            const int b = v_to_idx.at(ring[i]);
+            const int c = v_to_idx.at(ring[i + 1]);
+            if (a != b && b != c && c != a) {
+                tris.push_back({a, b, c});
+            }
         }
-        pts.push_back(pts.front());
-        all_rings.emplace_back(std::move(pts));
+    }
+
+    for (int iter = 0; iter < 128; iter++) {
+        bool changed = false;
+        for (size_t ti = 0; ti < tris.size(); ti++) {
+            const auto [i0, i1, i2] = tris[ti];
+            const Point& p0 = pts[i0];
+            const Point& p1 = pts[i1];
+            const Point& p2 = pts[i2];
+            const double d01 = p0.distance(p1);
+            const double d12 = p1.distance(p2);
+            const double d20 = p2.distance(p0);
+            int u = i0, v = i1, w = i2;
+            double L = d01;
+            if (d12 >= d01 && d12 >= d20) {
+                u = i1;
+                v = i2;
+                w = i0;
+                L = d12;
+            } else if (d20 >= d01 && d20 >= d12) {
+                u = i2;
+                v = i0;
+                w = i1;
+                L = d20;
+            }
+            const double area2 = (pts[v] - pts[u]).cross(pts[w] - pts[u]).magnitude();
+            if (L > 1e-3 && area2 >= 2e-3 * L) {
+                continue; // Non-degenerate triangle.
+            }
+            // Collapse short edge if w is close to u or v; otherwise split opposite triangle sharing (v, u) at T-vertex w!
+            if (L <= 1e-3 || pts[w].distance(pts[u]) <= 2e-3) {
+                const int from = (L <= 1e-3) ? v : w;
+                const int into = u;
+                for (auto& t : tris) {
+                    for (int& vid : t) {
+                        if (vid == from) {
+                            vid = into;
+                        }
+                    }
+                }
+                changed = true;
+                break;
+            }
+            if (pts[w].distance(pts[v]) <= 2e-3) {
+                for (auto& t : tris) {
+                    for (int& vid : t) {
+                        if (vid == w) {
+                            vid = v;
+                        }
+                    }
+                }
+                changed = true;
+                break;
+            }
+            // Find opposite triangle containing directed edge (v -> u).
+            bool split_done = false;
+            for (size_t oj = 0; oj < tris.size(); oj++) {
+                if (oj == ti) {
+                    continue;
+                }
+                const auto [a, b, c] = tris[oj];
+                int d = -1;
+                if (a == v && b == u) {
+                    d = c;
+                } else if (b == v && c == u) {
+                    d = a;
+                } else if (c == v && a == u) {
+                    d = b;
+                }
+                if (d >= 0 && d != w) {
+                    tris[oj] = {v, w, d};
+                    tris[ti] = {w, u, d};
+                    split_done = true;
+                    changed = true;
+                    break;
+                }
+            }
+            if (split_done) {
+                break;
+            }
+        }
+        if (!changed) {
+            break;
+        }
+        std::vector<std::array<int, 3>> kept;
+        kept.reserve(tris.size());
+        for (const auto& t : tris) {
+            if (t[0] != t[1] && t[1] != t[2] && t[2] != t[0]) {
+                kept.push_back(t);
+            }
+        }
+        tris = std::move(kept);
+    }
+
+    std::vector<Polyline> all_rings;
+    all_rings.reserve(tris.size());
+    for (const auto& [a, b, c] : tris) {
+        if (a == b || b == c || c == a) {
+            continue;
+        }
+        all_rings.emplace_back(std::vector<Point>{pts[a], pts[b], pts[c], pts[a]});
     }
     return BRep::from_polylines(all_rings);
 }
@@ -5017,13 +5342,17 @@ WoodSession WoodBtl::stored_session(bool build_exact_breps) const {
                             seg.arc_radius,
                             0.008
                         );
-                        raw_part = raw_part.number_of_faces() > 0
-                                       ? solid_boolean(raw_part, ear_m, SolidOperation::add)
-                                       : ear_m;
+                        if (raw_part.number_of_faces() > 0 && manifold_solid(raw_part) &&
+                            manifold_solid(ear_m)) {
+                            raw_part = solid_boolean(raw_part, ear_m, SolidOperation::add);
+                        } else if (raw_part.number_of_faces() == 0) {
+                            raw_part = ear_m;
+                        }
                     }
                 }
 
-                if (raw_part.number_of_faces() == 0) {
+                if (raw_part.number_of_faces() == 0 || !manifold_solid(raw_part) ||
+                    !manifold_solid(stock_only_part)) {
                     return;
                 }
                 const Mesh clipped_part =
@@ -5059,18 +5388,40 @@ WoodSession WoodBtl::stored_session(bool build_exact_breps) const {
                     const Polyline bt = straight_base_contour(o_top);
                     const Polyline bb = straight_base_contour(o_bot);
                     if (bt.point_count() >= 4 && bt.point_count() == bb.point_count()) {
-                        std::vector<Point> pt_part;
-                        std::vector<Point> pb_part;
-                        for (size_t ki = 0; ki < bt.point_count(); ki++) {
-                            const Point pt_rp = bt.get_point(ki);
-                            const Point pb_rp = bb.get_point(ki);
-                            const Vector ruled = pb_rp - pt_rp;
-                            const double rdz = std::max(1e-3, std::abs(ruled[2]));
-                            const double pad = 1.5 / rdz;
-                            pt_part.push_back(from_local(rp, pt_rp - ruled * pad));
-                            pb_part.push_back(from_local(rp, pb_rp + ruled * pad));
+                        auto build_outline_loft = [&](double z_pad_mm) {
+                            std::vector<Point> pt_part;
+                            std::vector<Point> pb_part;
+                            pt_part.reserve(bt.point_count());
+                            pb_part.reserve(bt.point_count());
+                            for (size_t ki = 0; ki < bt.point_count(); ki++) {
+                                const Point pt_rp = bt.get_point(ki);
+                                const Point pb_rp = bb.get_point(ki);
+                                const Vector ruled = pb_rp - pt_rp;
+                                const double rdz = std::max(1e-3, std::abs(ruled[2]));
+                                const double pad = z_pad_mm / rdz;
+                                pt_part.push_back(from_local(rp, pt_rp - ruled * pad));
+                                pb_part.push_back(from_local(rp, pb_rp + ruled * pad));
+                            }
+                            return loft_stations({Polyline(pb_part), Polyline(pt_part)});
+                        };
+                        Mesh kept_part = build_outline_loft(0.05);
+                        if (!manifold_solid(kept_part)) {
+                            kept_part = build_outline_loft(0.0);
                         }
-                        Mesh kept_part = loft_stations({Polyline(pb_part), Polyline(pt_part)});
+                        if (!manifold_solid(kept_part)) {
+                            // Vertical-only pad avoids crossing oblique miter rulings on short tenon shoulders.
+                            std::vector<Point> pt_v;
+                            std::vector<Point> pb_v;
+                            for (size_t ki = 0; ki < bt.point_count(); ki++) {
+                                pt_v.push_back(
+                                    from_local(rp, bt.get_point(ki) + Vector(0.0, 0.0, 0.05))
+                                );
+                                pb_v.push_back(
+                                    from_local(rp, bb.get_point(ki) - Vector(0.0, 0.0, 0.05))
+                                );
+                            }
+                            kept_part = loft_stations({Polyline(pb_v), Polyline(pt_v)});
+                        }
                         std::vector<Mesh> o_reliefs;
                         for (size_t si = 0; si < o_top.segments.size(); si++) {
                             const BtlContourSegment& seg = o_top.segments[si];
@@ -5096,11 +5447,15 @@ WoodSession WoodBtl::stored_session(bool build_exact_breps) const {
                                 0.008
                             ));
                         }
-                        if (!o_reliefs.empty()) {
+                        if (!o_reliefs.empty() && manifold_solid(kept_part)) {
                             kept_part = solid_difference(kept_part, o_reliefs);
                         }
                         const Mesh waste_part =
-                            solid_boolean(stock_only_part, kept_part, SolidOperation::subtract);
+                            (manifold_solid(stock_only_part) && manifold_solid(kept_part))
+                                ? solid_boolean(
+                                      stock_only_part, kept_part, SolidOperation::subtract
+                                  )
+                                : Mesh();
                         if (waste_part.number_of_faces() > 0 && compute_volume(waste_part) > 5.0) {
                             std::optional<BRep> outline_brep_w;
                             if (build_exact_breps && !use_raw_mesh && !part.is_round) {
@@ -5253,8 +5608,8 @@ WoodSession WoodBtl::stored_session(bool build_exact_breps) const {
                     const BtlFrame rp = resolve_plane(part, proc.reference_plane_id);
                     const double x0 = proc.start_x;
                     const double x1 = proc.start_x + proc.length;
-                    const double y0 = proc.start_y;
-                    const double y1 = proc.start_y + proc.thickness;
+                    const double y0 = proc.start_y - 0.5 * proc.thickness;
+                    const double y1 = proc.start_y + 0.5 * proc.thickness;
                     const Polyline top({
                         from_local(rp, Point(x0, y0, 0.0)),
                         from_local(rp, Point(x1, y0, 0.0)),
@@ -5520,8 +5875,8 @@ WoodSession WoodBtl::machined_session(bool build_exact_breps) const {
                     proc.start_x - (proc.has_limits && !proc.limits.start ? 2.0 : 0.0);
                 const double x1 =
                     proc.start_x + proc.length + (proc.has_limits && !proc.limits.end ? 2.0 : 0.0);
-                const double y0 = proc.start_y;
-                const double y1 = proc.start_y + proc.thickness;
+                const double y0 = proc.start_y - 0.5 * proc.thickness;
+                const double y1 = proc.start_y + 0.5 * proc.thickness;
                 const double z0 = 2.0;
                 const double z1 =
                     -proc.depth - (proc.has_limits && !proc.limits.bottom ? 2.0 : 0.0);
@@ -5646,6 +6001,8 @@ WoodSession WoodBtl::machined_session(bool build_exact_breps) const {
                 solid_subtracts_part.clear();
                 base_subtracts_no_relieved_part.clear();
                 relieved_pockets.clear();
+                all_drills_part.clear();
+                interior_drills_part.clear();
             } else {
                 const Polyline bot({
                     Point(0.0, 0.0, 0.0),
@@ -5903,8 +6260,25 @@ std::vector<BtlCheck> WoodBtl::checks(const WoodSession& scene) const {
             0.5 * (part.is_plate ? options.plate_tool_diameter : options.beam_tool_diameter) +
             options.relief_margin;
         const double max_thick = std::max({part.length, part.height, part.width});
+        double predrill_vol = 0.0;
+        const std::vector<Line> pd_lines = scene.pre_drill_lines(part.element_guid);
+        if (!pd_lines.empty()) {
+            double pd_r = 2.0;
+            for (const std::shared_ptr<JointBeamElement>& jb :
+                 scene.get_elements<JointBeamElement>()) {
+                if (jb && jb->pre_drill &&
+                    std::find(jb->targets.begin(), jb->targets.end(), part.element_guid) !=
+                        jb->targets.end()) {
+                    pd_r = std::max(pd_r, jb->line_radius > 0.0 ? jb->line_radius : 2.0);
+                }
+            }
+            for (const Line& pdl : pd_lines) {
+                predrill_vol += PI * pd_r * pd_r * pdl.to_vector().magnitude();
+            }
+        }
         const double max_relief_vol =
-            static_cast<double>(num_dogbones) * (0.55 * PI * tool_r * tool_r * max_thick);
+            static_cast<double>(num_dogbones) * (0.55 * PI * tool_r * tool_r * max_thick) +
+            predrill_vol;
         const double tol = std::max(50.0, 5e-3 * v_expected);
 
         BtlCheck chk;

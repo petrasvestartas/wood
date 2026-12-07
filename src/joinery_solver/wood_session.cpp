@@ -1437,6 +1437,9 @@ std::string WoodSession::repr() const {
 // ═══════════════════════════════════════════════════════════════════════════
 std::shared_ptr<TreeNode>
 WoodSession::add(std::shared_ptr<Element> element, std::shared_ptr<TreeNode> parent) {
+    if (!element) {
+        return nullptr;
+    }
 
     const bool member = !std::dynamic_pointer_cast<JointElement>(element) ||
                         std::dynamic_pointer_cast<JointCutPlaneElement>(element);
