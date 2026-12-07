@@ -3,11 +3,11 @@
   <FileHistory>
     <InitialExportProgram CompanyName="TimberCraft" ProgramName="wood" ProgramVersion="0.1.0" FileName="btl_dovetail_half_lap.btlx"/>
   </FileHistory>
-  <Project Name="btl_dovetail_half_lap" GUID="{512C4B05-8E6B-4D1C-BF46-B7A065EC5185}" ProcessingQuality="automatic" Recess="automatic">
+  <Project Name="btl_dovetail_half_lap" GUID="{0C7B4A66-E065-4E6C-A84E-59CDE1CC4F38}" ProcessingQuality="automatic" Recess="automatic">
     <Parts>
-      <Part SingleMemberNumber="1" OrderNumber="1" Designation="stopped_dovetail_half_lap_member" Annotation="EdgeStraightElement" Count="1" Length="540" Height="120" Width="120" StartOffset="180" EndOffset="180" ProcessingQuality="automatic">
+      <Part SingleMemberNumber="1" OrderNumber="1" Designation="stopped_dovetail_half_lap_member" Annotation="EdgeStraightElement" Count="1" Length="540" Height="120" Width="120" ProcessingQuality="automatic">
         <Transformations>
-          <Transformation GUID="{DA254598-D66A-4851-9941-3F25AC1D84B6}">
+          <Transformation GUID="{E4777C38-3DE5-4129-A5C0-EB3C992C31C8}">
             <Position>
               <ReferencePoint X="60" Y="-60" Z="-180"/>
               <XVector X="0" Y="0" Z="1"/>
@@ -15,9 +15,6 @@
             </Position>
           </Transformation>
         </Transformations>
-        <UserAttributes>
-          <UserAttribute Name="Fabricability" Value="three_axis" Type="string"/>
-        </UserAttributes>
         <GrainDirection X="1" Y="0" Z="0" Align="no"/>
         <ReferenceSide Side="3" Align="no"/>
         <Processings>
@@ -72,18 +69,18 @@
             </Contour>
           </MillContour>
           <Text Name="PartLabel" Process="yes" ProcessID="5" ReferencePlaneID="3">
-            <StartX>20</StartX>
+            <StartX>164</StartX>
             <StartY>20</StartY>
             <Angle>0</Angle>
             <TextHeightAuto>no</TextHeightAuto>
-            <TextHeight>18</TextHeight>
+            <TextHeight>13.3571</TextHeight>
             <Text>#1 stopped_dovetail_half_lap_member</Text>
           </Text>
         </Processings>
       </Part>
       <Part SingleMemberNumber="2" OrderNumber="2" Designation="stopped_dovetail_half_lap_carrier" Annotation="EdgeStraightElement" Count="1" Length="300" Height="120" Width="120" ProcessingQuality="automatic">
         <Transformations>
-          <Transformation GUID="{448360C2-052B-4434-8DC3-D97CDF6A583C}">
+          <Transformation GUID="{14B6F9EC-0730-427B-ACAF-B76BEC98EA18}">
             <Position>
               <ReferencePoint X="-150" Y="-60" Z="-60"/>
               <XVector X="1" Y="0" Z="0"/>
@@ -91,9 +88,6 @@
             </Position>
           </Transformation>
         </Transformations>
-        <UserAttributes>
-          <UserAttribute Name="Fabricability" Value="three_axis" Type="string"/>
-        </UserAttributes>
         <GrainDirection X="1" Y="0" Z="0" Align="no"/>
         <ReferenceSide Side="3" Align="no"/>
         <Processings>
@@ -136,7 +130,7 @@
             <StartY>20</StartY>
             <Angle>0</Angle>
             <TextHeightAuto>no</TextHeightAuto>
-            <TextHeight>18</TextHeight>
+            <TextHeight>9.838</TextHeight>
             <Text>#2 stopped_dovetail_half_lap_carrier</Text>
           </Text>
         </Processings>

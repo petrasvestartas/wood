@@ -3,11 +3,11 @@
   <FileHistory>
     <InitialExportProgram CompanyName="TimberCraft" ProgramName="wood" ProgramVersion="0.1.0" FileName="btl_beveled_plate.btlx"/>
   </FileHistory>
-  <Project Name="btl_beveled_plate" GUID="{D54ABBE8-FA3A-49A8-A699-4614D6141B7B}" ProcessingQuality="automatic" Recess="automatic">
+  <Project Name="btl_beveled_plate" GUID="{96018C5B-E34F-4003-B281-5D5176F403E8}" ProcessingQuality="automatic" Recess="automatic">
     <Parts>
       <Part SingleMemberNumber="1" OrderNumber="1" Designation="plate" Annotation="FacePlanarElement" Count="1" Length="300" Height="40" Width="400" ProcessingQuality="automatic">
         <Transformations>
-          <Transformation GUID="{17FC5401-7794-40E0-9787-C0E9627A6951}">
+          <Transformation GUID="{FEC249EB-D52E-4EFD-B3FE-9ABD6ADD7D64}">
             <Position>
               <ReferencePoint X="0" Y="0" Z="0"/>
               <XVector X="0" Y="1" Z="0"/>
@@ -51,9 +51,6 @@
             </DualContour>
           </Outline>
         </Outlines>
-        <UserAttributes>
-          <UserAttribute Name="Fabricability" Value="five_axis" Type="string"/>
-        </UserAttributes>
         <GrainDirection X="1" Y="0" Z="0" Align="no"/>
         <ReferenceSide Side="3" Align="no"/>
         <Processings>
@@ -121,7 +118,7 @@
             <StartY>20</StartY>
             <Angle>0</Angle>
             <TextHeightAuto>no</TextHeightAuto>
-            <TextHeight>25</TextHeight>
+            <TextHeight>22</TextHeight>
             <Text>#1 plate</Text>
           </Text>
         </Processings>

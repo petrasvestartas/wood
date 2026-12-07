@@ -3,11 +3,11 @@
   <FileHistory>
     <InitialExportProgram CompanyName="TimberCraft" ProgramName="wood" ProgramVersion="0.1.0" FileName="btl_column_support.btlx"/>
   </FileHistory>
-  <Project Name="btl_column_support" GUID="{9B6D30B4-5FC2-4C6D-B364-9ADAEC2BFF7B}" ProcessingQuality="automatic" Recess="automatic">
+  <Project Name="btl_column_support" GUID="{ECDF4B21-168C-45CF-B2D1-06A85A2A1260}" ProcessingQuality="automatic" Recess="automatic">
     <Parts>
       <Part SingleMemberNumber="1" OrderNumber="1" Designation="column" Annotation="EdgeStraightElement" Count="1" Length="412" Height="220" Width="220" ProcessingQuality="automatic">
         <Transformations>
-          <Transformation GUID="{A07D214E-375F-4719-88F2-0419CF665E2C}">
+          <Transformation GUID="{A4A68B26-C7A0-45B5-A178-07E01CA2BA6B}">
             <Position>
               <ReferencePoint X="110" Y="-110" Z="138"/>
               <XVector X="0" Y="0" Z="1"/>
@@ -15,9 +15,6 @@
             </Position>
           </Transformation>
         </Transformations>
-        <UserAttributes>
-          <UserAttribute Name="Fabricability" Value="five_axis" Type="string"/>
-        </UserAttributes>
         <GrainDirection X="1" Y="0" Z="0" Align="no"/>
         <ReferenceSide Side="3" Align="no"/>
         <Processings>
@@ -62,7 +59,7 @@
             <StartY>20</StartY>
             <Angle>0</Angle>
             <TextHeightAuto>no</TextHeightAuto>
-            <TextHeight>25</TextHeight>
+            <TextHeight>22</TextHeight>
             <Text>#1 column</Text>
           </Text>
         </Processings>

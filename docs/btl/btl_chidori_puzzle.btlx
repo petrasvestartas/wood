@@ -3,11 +3,11 @@
   <FileHistory>
     <InitialExportProgram CompanyName="TimberCraft" ProgramName="wood" ProgramVersion="0.1.0" FileName="btl_chidori_puzzle.btlx"/>
   </FileHistory>
-  <Project Name="btl_chidori_puzzle" GUID="{90A11E61-BB89-4681-AEB1-CD3E1B7C2401}" ProcessingQuality="automatic" Recess="automatic">
+  <Project Name="btl_chidori_puzzle" GUID="{C09F98AE-4C58-4530-AE36-041230D4B097}" ProcessingQuality="automatic" Recess="automatic">
     <Parts>
       <Part SingleMemberNumber="1" OrderNumber="1" Designation="chidori_puzzle_member" Annotation="EdgeStraightElement" Count="1" Length="300" Height="60" Width="60" ProcessingQuality="automatic">
         <Transformations>
-          <Transformation GUID="{79D85AD9-B50B-4870-AD40-7D3AEA4D076E}">
+          <Transformation GUID="{26E96429-7687-41BB-A381-DAD0513F062D}">
             <Position>
               <ReferencePoint X="-150" Y="-30" Z="-30"/>
               <XVector X="1" Y="0" Z="0"/>
@@ -15,9 +15,6 @@
             </Position>
           </Transformation>
         </Transformations>
-        <UserAttributes>
-          <UserAttribute Name="Fabricability" Value="three_axis" Type="string"/>
-        </UserAttributes>
         <GrainDirection X="1" Y="0" Z="0" Align="no"/>
         <ReferenceSide Side="3" Align="no"/>
         <Processings>
@@ -63,7 +60,7 @@
       </Part>
       <Part SingleMemberNumber="2" OrderNumber="2" Designation="chidori_puzzle_carrier" Annotation="EdgeStraightElement" Count="1" Length="300" Height="60" Width="60" ProcessingQuality="automatic">
         <Transformations>
-          <Transformation GUID="{2CB8FA27-7CB1-4932-A2F7-3E0F008DE5D0}">
+          <Transformation GUID="{F6A43BDF-DE12-46E8-B1B4-CE0848326E99}">
             <Position>
               <ReferencePoint X="-30" Y="-150" Z="-30"/>
               <XVector X="0" Y="1" Z="0"/>
@@ -71,9 +68,6 @@
             </Position>
           </Transformation>
         </Transformations>
-        <UserAttributes>
-          <UserAttribute Name="Fabricability" Value="three_axis" Type="string"/>
-        </UserAttributes>
         <GrainDirection X="1" Y="0" Z="0" Align="no"/>
         <ReferenceSide Side="3" Align="no"/>
         <Processings>
@@ -135,7 +129,7 @@
       </Part>
       <Part SingleMemberNumber="3" OrderNumber="3" Designation="chidori_puzzle_c" Annotation="EdgeStraightElement" Count="1" Length="300" Height="60" Width="60" ProcessingQuality="automatic">
         <Transformations>
-          <Transformation GUID="{DD4AEFAE-BAFD-4E62-93FF-92BE7C65AACC}">
+          <Transformation GUID="{E6762116-021A-422B-B38C-613AC3608ED3}">
             <Position>
               <ReferencePoint X="-30" Y="-30" Z="-150"/>
               <XVector X="0" Y="0" Z="1"/>
@@ -143,9 +137,6 @@
             </Position>
           </Transformation>
         </Transformations>
-        <UserAttributes>
-          <UserAttribute Name="Fabricability" Value="manual_chisel" Type="string"/>
-        </UserAttributes>
         <GrainDirection X="1" Y="0" Z="0" Align="no"/>
         <ReferenceSide Side="3" Align="no"/>
         <Processings>
@@ -194,7 +185,7 @@
             </Contour>
           </FreeContour>
           <Text Name="PartLabel" Process="yes" ProcessID="4" ReferencePlaneID="3">
-            <StartX>20</StartX>
+            <StartX>18.1</StartX>
             <StartY>15</StartY>
             <Angle>0</Angle>
             <TextHeightAuto>no</TextHeightAuto>

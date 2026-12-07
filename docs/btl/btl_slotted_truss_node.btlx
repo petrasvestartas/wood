@@ -3,11 +3,11 @@
   <FileHistory>
     <InitialExportProgram CompanyName="TimberCraft" ProgramName="wood" ProgramVersion="0.1.0" FileName="btl_slotted_truss_node.btlx"/>
   </FileHistory>
-  <Project Name="btl_slotted_truss_node" GUID="{CEC28CCA-E4C4-4B8C-8244-7FBC283DBDCD}" ProcessingQuality="automatic" Recess="automatic">
+  <Project Name="btl_slotted_truss_node" GUID="{AE132D2C-CA78-422E-9BE9-7C95DE9FA7BF}" ProcessingQuality="automatic" Recess="automatic">
     <Parts>
       <Part SingleMemberNumber="1" OrderNumber="1" Designation="chord" Annotation="EdgeStraightElement" Count="1" Length="900" Height="160" Width="160" ProcessingQuality="automatic">
         <Transformations>
-          <Transformation GUID="{28121909-EE53-498A-A255-2BBC35B63C2E}">
+          <Transformation GUID="{153606BE-B33A-4282-BC00-571436B4EF24}">
             <Position>
               <ReferencePoint X="-450" Y="80" Z="-80"/>
               <XVector X="1" Y="0" Z="0"/>
@@ -15,9 +15,6 @@
             </Position>
           </Transformation>
         </Transformations>
-        <UserAttributes>
-          <UserAttribute Name="Fabricability" Value="five_axis" Type="string"/>
-        </UserAttributes>
         <GrainDirection X="1" Y="0" Z="0" Align="no"/>
         <ReferenceSide Side="3" Align="no"/>
         <UserReferencePlanes>
@@ -111,14 +108,14 @@
             <StartY>20</StartY>
             <Angle>0</Angle>
             <TextHeightAuto>no</TextHeightAuto>
-            <TextHeight>24</TextHeight>
+            <TextHeight>22</TextHeight>
             <Text>#1 chord</Text>
           </Text>
         </Processings>
       </Part>
       <Part SingleMemberNumber="2" OrderNumber="2" Designation="web" Annotation="EdgeStraightElement" Count="1" Length="410" Height="160" Width="160" ProcessingQuality="automatic">
         <Transformations>
-          <Transformation GUID="{DCEEA08E-B343-4BB3-958D-4958EF74A456}">
+          <Transformation GUID="{DCE1F4AA-E2FE-4091-BE94-0F892F7700DA}">
             <Position>
               <ReferencePoint X="-80" Y="110" Z="-80"/>
               <XVector X="0" Y="1" Z="0"/>
@@ -126,9 +123,6 @@
             </Position>
           </Transformation>
         </Transformations>
-        <UserAttributes>
-          <UserAttribute Name="Fabricability" Value="three_axis" Type="string"/>
-        </UserAttributes>
         <GrainDirection X="1" Y="0" Z="0" Align="no"/>
         <ReferenceSide Side="3" Align="no"/>
         <Processings>
@@ -189,14 +183,14 @@
             <StartY>20</StartY>
             <Angle>0</Angle>
             <TextHeightAuto>no</TextHeightAuto>
-            <TextHeight>24</TextHeight>
+            <TextHeight>22</TextHeight>
             <Text>#2 web</Text>
           </Text>
         </Processings>
       </Part>
       <Part SingleMemberNumber="3" OrderNumber="3" Designation="connector_gusset" Annotation="FacePlanarElement" Count="1" Length="341.6693" Height="14" Width="372.1614" ProcessingQuality="automatic">
         <Transformations>
-          <Transformation GUID="{8BFC48A5-20FC-4B66-A5ED-4DCACA4EA931}">
+          <Transformation GUID="{2ED62C6F-F70B-44CD-A343-BD57D4B344F9}">
             <Position>
               <ReferencePoint X="-38.2834" Y="-243.6861" Z="-7"/>
               <XVector X="-0.6214" Y="0.7835" Z="0"/>
@@ -229,9 +223,6 @@
             </Contour>
           </Outline>
         </Outlines>
-        <UserAttributes>
-          <UserAttribute Name="Fabricability" Value="three_axis" Type="string"/>
-        </UserAttributes>
         <GrainDirection X="1" Y="0" Z="0" Align="no"/>
         <ReferenceSide Side="3" Align="no"/>
         <Processings>
@@ -276,7 +267,7 @@
             <StartY>20</StartY>
             <Angle>0</Angle>
             <TextHeightAuto>no</TextHeightAuto>
-            <TextHeight>25</TextHeight>
+            <TextHeight>21.2295</TextHeight>
             <Text>#3 connector_gusset</Text>
           </Text>
         </Processings>

@@ -3,11 +3,11 @@
   <FileHistory>
     <InitialExportProgram CompanyName="TimberCraft" ProgramName="wood" ProgramVersion="0.1.0" FileName="btl_beam_cut_drill.btlx"/>
   </FileHistory>
-  <Project Name="btl_beam_cut_drill" GUID="{C6790CA3-1514-444B-8F4F-9E7DB250FAB1}" ProcessingQuality="automatic" Recess="automatic">
+  <Project Name="btl_beam_cut_drill" GUID="{E176E141-6006-42E5-9D3D-1472D9D51A8B}" ProcessingQuality="automatic" Recess="automatic">
     <Parts>
       <Part SingleMemberNumber="1" OrderNumber="1" Designation="beam" Annotation="EdgeStraightElement" Count="1" Length="600" Height="240" Width="240" ProcessingQuality="automatic">
         <Transformations>
-          <Transformation GUID="{041EA54D-71A5-4C00-85D3-3B8824E2E864}">
+          <Transformation GUID="{A4599AD1-6ACA-4656-A9BA-D21ECA4BA0D3}">
             <Position>
               <ReferencePoint X="0" Y="120" Z="-120"/>
               <XVector X="1" Y="0" Z="0"/>
@@ -15,9 +15,6 @@
             </Position>
           </Transformation>
         </Transformations>
-        <UserAttributes>
-          <UserAttribute Name="Fabricability" Value="five_axis" Type="string"/>
-        </UserAttributes>
         <GrainDirection X="1" Y="0" Z="0" Align="no"/>
         <ReferenceSide Side="3" Align="no"/>
         <Processings>
@@ -43,7 +40,7 @@
             <StartY>20</StartY>
             <Angle>0</Angle>
             <TextHeightAuto>no</TextHeightAuto>
-            <TextHeight>25</TextHeight>
+            <TextHeight>22</TextHeight>
             <Text>#1 beam</Text>
           </Text>
         </Processings>

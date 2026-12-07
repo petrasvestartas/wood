@@ -5,7 +5,7 @@
 using namespace laika_cpp;
 using namespace wood_session;
 
-/// BTLx 2.2 and BTL 10.6 CNC export of a stopped dovetail half-lap beam joint, drawn as exact machined BReps with sharp male dovetail flanks, Ø16 mm cylindrical female corner reliefs, and 3D CNC toolpaths.
+/// BTLx 2.2 and BTL 10.6 export of a stopped dovetail half-lap beam joint, reconstructed from the stored stock boxes and BTLx processings as exact NURBS BReps.
 int main() {
 
     WoodSession scene("element_joint_beam_btl");
@@ -31,7 +31,6 @@ int main() {
             machined.get_element_by_name<Element>(members[0]->name)) {
         male->place(Xform::translation(0.0, 0.0, 160.0));
     }
-    btl.add_toolpaths_to_session(machined, true);
     std::cout << machined << std::endl;
     machined.pb_dump(pb_path("live"));
     return 0;
@@ -39,7 +38,7 @@ int main() {
 
 /*
 |||||||| DESCRIPTION ||||||||
-element_joint_beam_btl: exports a stopped beam dovetail half-lap T-joint to BTLx 2.2 (.btlx) and BTL 10.6 (.btl), then reconstructs the post-CNC exact BReps with sharp male dovetail flanks, Ø16 mm cylindrical female corner reliefs, and 3D CNC toolpaths.
+element_joint_beam_btl: exports a stopped beam dovetail half-lap T-joint to BTLx 2.2 (.btlx) and BTL 10.6 (.btl), then reconstructs the exact machined BReps from the stored stock boxes and cutting processings with sharp male dovetail flanks and cylindrical Ø16 mm female corner-relief <Arc>s.
 
 |||||||| DIRECTORY ||||||||
 cd wood_research/wood

@@ -188,8 +188,9 @@ void elements_and_features() {
         assert_all_checks_ok(btl, scene, "beam_cut_drill");
         check(btl.parts().size() == 1, "beam_cut_drill: one exported part");
         check(
-            btl.fabricability() == Fabricability::five_axis,
-            "beam_cut_drill: compound cut + inclined drill is five_axis"
+            btl.btlx().find("UserAttributes") == std::string::npos &&
+                btl.btl().find("USERATTRIBUTE") == std::string::npos,
+            "beam_cut_drill: emits strictly standard BTLx/BTL tags without custom UserAttributes"
         );
         bool has_jack = false;
         bool has_drill = false;
@@ -198,11 +199,13 @@ void elements_and_features() {
             has_drill = has_drill || (p.kind == BtlProcessingKind::drilling);
         }
         check(has_jack && has_drill, "beam_cut_drill: emits JackRafterCut and Drilling");
-        check(!btl.toolpaths().empty(), "beam_cut_drill: generates CNC toolpaths");
-        const WoodSession m_tp = btl.machined_session(true, true);
-        assert_brep_faces_valid(m_tp, "beam_cut_drill");
+        const WoodSession stored = btl.stored_session(true);
+        const WoodSession machined = btl.machined_session(true);
+        assert_brep_faces_valid(stored, "beam_cut_drill_stored");
+        assert_brep_faces_valid(machined, "beam_cut_drill");
         check(
-            !m_tp.objects.polylines->empty(), "beam_cut_drill: toolpath polylines added to session"
+            stored.world_elements().size() >= 3,
+            "beam_cut_drill: stored_session contains stock blank and cutting volumes"
         );
     }
 
@@ -362,19 +365,28 @@ void plate_joints() {
                 count_relief_arcs(female_part)
             )
         );
+        bool has_dual_mortise = false;
+        for (const BtlOutline& outl : female_part.outlines) {
+            for (const BtlContourBody& ap : outl.apertures) {
+                has_dual_mortise = has_dual_mortise || ap.is_dual;
+            }
+        }
+        for (const BtlProcessing& p : female_part.processings) {
+            if (p.kind == BtlProcessingKind::mill_contour ||
+                p.kind == BtlProcessingKind::free_contour) {
+                has_dual_mortise = has_dual_mortise || p.contour.is_dual;
+            }
+        }
         check(
-            female_part.fabricability ==
-                (angle == 90.0 ? Fabricability::three_axis : Fabricability::five_axis),
-            scene.name + ": expected fabricability classification"
+            has_dual_mortise == (angle != 90.0),
+            scene.name + ": 90 deg uses single Contour, 60 deg uses ruled DualContour"
         );
 
-        // Verify post-CNC machined BReps have exact cylindrical surfaces on the 12 dogbones, zero missing faces, and assemble with ZERO overlap!
-        const WoodSession machined = btl.machined_session(true, true);
+        // Verify stored and post-CNC machined BReps have exact cylindrical surfaces on the 12 dogbones, zero missing faces, and assemble with ZERO overlap!
+        const WoodSession stored = btl.stored_session(true);
+        const WoodSession machined = btl.machined_session(true);
+        assert_brep_faces_valid(stored, scene.name + "_stored");
         assert_brep_faces_valid(machined, scene.name);
-        check(
-            !btl.toolpaths().empty() && !machined.objects.polylines->empty(),
-            scene.name + ": CNC toolpaths generated"
-        );
         const auto m_base = machined.get_element_by_name<Element>("base");
         const auto m_upright = machined.get_element_by_name<Element>("upright");
         check(m_base && m_upright, scene.name + ": machined parts present");
@@ -430,7 +442,9 @@ void plate_joints() {
 
         const WoodBtl btl(scene);
         assert_all_checks_ok(btl, scene, label);
-        const WoodSession machined = btl.machined_session(true, true);
+        const WoodSession stored = btl.stored_session(true);
+        const WoodSession machined = btl.machined_session(true);
+        assert_brep_faces_valid(stored, label + "_stored");
         assert_brep_faces_valid(machined, label);
         const auto ma = machined.get_element_by_name<Element>("plate_a");
         const auto mb = machined.get_element_by_name<Element>("plate_b");
@@ -556,10 +570,9 @@ void beam_joints_and_compendium() {
     std::unordered_set<std::string> curated_set(curated.begin(), curated.end());
 
     size_t tested = 0;
-    size_t count_3ax = 0;
-    size_t count_5ax = 0;
-    size_t count_manual = 0;
-    std::unordered_map<std::string, Fabricability> fab_by_design;
+    size_t count_macro = 0;
+    size_t count_contour = 0;
+    size_t count_manual_recess = 0;
 
     for (const std::string& design : all_designs) {
         if (only && ("," + std::string(only) + ",").find("," + design + ",") == std::string::npos) {
@@ -624,26 +637,43 @@ void beam_joints_and_compendium() {
             }
         }
 
+        bool any_lap_or_slot = false;
+        bool any_contour = false;
+        bool any_manual_recess = false;
+        bool any_shape = false;
+        for (const BtlPart& p : btl.parts()) {
+            any_shape = any_shape || (p.shape_mesh.number_of_faces() > 0);
+            for (const BtlProcessing& pr : p.processings) {
+                if (pr.kind == BtlProcessingKind::lap || pr.kind == BtlProcessingKind::slot) {
+                    any_lap_or_slot = true;
+                }
+                if (pr.kind == BtlProcessingKind::mill_contour ||
+                    pr.kind == BtlProcessingKind::saw_contour ||
+                    pr.kind == BtlProcessingKind::free_contour) {
+                    any_contour = true;
+                }
+                if (pr.recess == "manual") {
+                    any_manual_recess = true;
+                }
+            }
+        }
+
         if (design == "half_lap_splice") {
-            check(
-                btl.fabricability() == Fabricability::three_axis,
-                "half_lap_splice: classified three_axis"
-            );
+            check(any_lap_or_slot, "half_lap_splice: lowered to standard BTL <Lap>");
         }
         if (design == "chidori_puzzle") {
             check(
-                btl.fabricability() == Fabricability::manual_chisel,
-                "chidori_puzzle: internal round post classified manual_chisel"
+                any_manual_recess && any_shape,
+                "chidori_puzzle: emits standard BTLx Recess=\"manual\" and <Shape>"
             );
         }
 
-        fab_by_design[design] = btl.fabricability();
-        if (btl.fabricability() == Fabricability::three_axis) {
-            count_3ax++;
-        } else if (btl.fabricability() == Fabricability::five_axis) {
-            count_5ax++;
+        if (any_manual_recess) {
+            count_manual_recess++;
+        } else if (any_contour) {
+            count_contour++;
         } else {
-            count_manual++;
+            count_macro++;
         }
         tested++;
     }
@@ -651,60 +681,30 @@ void beam_joints_and_compendium() {
     check(tested > 0, "compendium: tested designs");
     std::cout
         << fmt::format(
-               "joint_btl: {} compendium designs verified (3-axis: {}, 5-axis: {}, manual chisel: {})",
+               "joint_btl: {} compendium designs verified (macros/cuts: {}, contours: {}, Recess=\"manual\": {})",
                tested,
-               count_3ax,
-               count_5ax,
-               count_manual
+               count_macro,
+               count_contour,
+               count_manual_recess
            )
         << std::endl;
-    if (full_library && !only) {
-        for (const char* ch : {
-                 "splicing",
-                 "corner",
-                 "t",
-                 "angled",
-                 "cross_lap",
-                 "specialty",
-                 "case_corner",
-                 "case_t",
-                 "case_end",
-                 "case_edge",
-             }) {
-            size_t c3 = 0, c5 = 0, cm = 0;
-            for (const std::string& d : library_designs(ch)) {
-                const auto it = fab_by_design.find(d);
-                if (it == fab_by_design.end()) {
-                    continue;
-                }
-                if (it->second == Fabricability::three_axis) {
-                    c3++;
-                } else if (it->second == Fabricability::five_axis) {
-                    c5++;
-                } else {
-                    cm++;
-                }
-            }
-            std::cout
-                << fmt::format(
-                       "  chapter {:<12}: total={:3d}, 3-axis={:3d}, 5-axis={:3d}, manual_chisel={:3d}",
-                       ch,
-                       c3 + c5 + cm,
-                       c3,
-                       c5,
-                       cm
-                   )
-                << std::endl;
-        }
-    }
 }
 
-/// Exports verified downloadable .btlx / .btl files and exact-BRep machined .pb scenes for wood/docs/fabrication.md.
+/// Exports verified downloadable .btlx / .btl files and exact-BRep stored + machined .pb scenes for wood/docs/fabrication.md.
 void export_docs_showcase(
     const std::filesystem::path& btl_dir, const std::filesystem::path& pb_dir
 ) {
     std::filesystem::create_directories(btl_dir);
     std::filesystem::create_directories(pb_dir);
+
+    auto move_part_and_cuts = [](WoodSession& s, const std::string& name, const Xform& xf) {
+        const std::string cut_prefix = "btl_cut_" + name + "_";
+        for (const auto& el : s.world_elements()) {
+            if (el->name == name || el->name.starts_with(cut_prefix)) {
+                el->place(xf);
+            }
+        }
+    };
 
     auto save_item = [&](const std::string& stem,
                          WoodSession& scene,
@@ -713,24 +713,18 @@ void export_docs_showcase(
         assert_all_checks_ok(btl, scene, stem);
         scene.btlx_dump(btl_dir / (stem + ".btlx"));
         scene.btl_dump(btl_dir / (stem + ".btl"));
+
+        WoodSession stored = btl.stored_session();
         WoodSession machined = btl.machined_session();
+        assert_brep_faces_valid(stored, stem + "_stored");
         assert_brep_faces_valid(machined, stem);
         if (explode_fn) {
+            explode_fn(stored);
             explode_fn(machined);
         }
-        btl.add_toolpaths_to_session(machined, true);
-        check(
-            !machined.objects.polylines->empty(),
-            stem + ": showcase scene carries CNC toolpath polylines"
-        );
+        stored.pb_dump(pb_dir / (stem + "_stored.pb"));
         machined.pb_dump(pb_dir / (stem + ".pb"));
-        std::cout << fmt::format(
-                         "exported {}: {} parts, fabricability={}",
-                         stem,
-                         btl.parts().size(),
-                         to_string(btl.fabricability())
-                     )
-                  << std::endl;
+        std::cout << fmt::format("exported {}: {} parts", stem, btl.parts().size()) << std::endl;
     };
 
     // 1. Compound beam cut + inclined drill
@@ -826,11 +820,11 @@ void export_docs_showcase(
         scene.add(joint);
         scene.add_interaction(joint, pair[1], joint->interaction(0));
         scene.add_interaction(joint, pair[0], joint->interaction(1));
-        save_item(stem, scene, [angle](WoodSession& m) {
-            if (const auto up = m.get_element_by_name<Element>("upright")) {
-                const double tilt = (90.0 - angle) * Tolerance::PI / 180.0;
-                up->place(Xform::translation(130.0 * std::tan(tilt), 0.0, 130.0));
-            }
+        save_item(stem, scene, [angle, &move_part_and_cuts](WoodSession& m) {
+            const double tilt = (90.0 - angle) * Tolerance::PI / 180.0;
+            move_part_and_cuts(
+                m, "upright", Xform::translation(130.0 * std::tan(tilt), 0.0, 130.0)
+            );
         });
     }
 
@@ -848,10 +842,8 @@ void export_docs_showcase(
         scene.add(joint);
         scene.add_interaction(joint, pair[0], joint->interaction(0));
         scene.add_interaction(joint, pair[1], joint->interaction(1));
-        save_item("btl_plate_inplane_butterfly", scene, [](WoodSession& m) {
-            if (const auto rp = m.get_element_by_name<Element>("right_plate")) {
-                rp->place(Xform::translation(110.0, 0.0, 0.0));
-            }
+        save_item("btl_plate_inplane_butterfly", scene, [&move_part_and_cuts](WoodSession& m) {
+            move_part_and_cuts(m, "right_plate", Xform::translation(110.0, 0.0, 0.0));
             for (const auto& el : m.world_elements()) {
                 if (el->name.find("_key_") != std::string::npos) {
                     el->place(Xform::translation(55.0, 0.0, 90.0));
@@ -874,10 +866,8 @@ void export_docs_showcase(
         scene.add(joint);
         scene.add_interaction(joint, pair[1], joint->interaction(0));
         scene.add_interaction(joint, pair[0], joint->interaction(1));
-        save_item("btl_plate_outplane_fingers", scene, [](WoodSession& m) {
-            if (const auto wp = m.get_element_by_name<Element>("wall_plate")) {
-                wp->place(Xform::translation(90.0, 0.0, 90.0));
-            }
+        save_item("btl_plate_outplane_fingers", scene, [&move_part_and_cuts](WoodSession& m) {
+            move_part_and_cuts(m, "wall_plate", Xform::translation(90.0, 0.0, 90.0));
         });
     }
 
@@ -915,19 +905,18 @@ void export_docs_showcase(
                 slotted, scene.get_element<Element>(slotted->targets[i]), slotted->interaction(i)
             );
         }
-        save_item("btl_slotted_truss_node", scene, [](WoodSession& m) {
-            if (const auto w = m.get_element_by_name<Element>("web")) {
-                w->place(Xform::translation(0.0, 120.0, 0.0));
-            }
+        save_item("btl_slotted_truss_node", scene, [&move_part_and_cuts](WoodSession& m) {
+            move_part_and_cuts(m, "web", Xform::translation(0.0, 140.0, 0.0));
+            move_part_and_cuts(m, "connector_gusset", Xform::translation(0.0, 0.0, 120.0));
         });
     }
 
-    // 9..12. Compendium beam joints across all 3 fabricability tiers
+    // 9..12. Compendium beam joints (<Lap>, <MillContour> with dogbones, oblique cuts, and Recess="manual" + <Shape>)
     const std::vector<std::tuple<std::string, std::string, Vector>> comp_items = {
-        {"btl_half_lap_splice", "half_lap_splice", Vector(0.0, 0.0, 150.0)},
-        {"btl_dovetail_half_lap", "stopped_dovetail_half_lap", Vector(0.0, 0.0, 150.0)},
-        {"btl_notched_oblique_thrust", "notched_oblique_thrust", Vector(-90.0, 0.0, 120.0)},
-        {"btl_chidori_puzzle", "chidori_puzzle", Vector(0.0, 0.0, 150.0)},
+        {"btl_half_lap_splice", "half_lap_splice", Vector(0.0, 0.0, 180.0)},
+        {"btl_dovetail_half_lap", "stopped_dovetail_half_lap", Vector(0.0, 0.0, 260.0)},
+        {"btl_notched_oblique_thrust", "notched_oblique_thrust", Vector(-210.0, 0.0, 270.0)},
+        {"btl_chidori_puzzle", "chidori_puzzle", Vector(0.0, 0.0, 260.0)},
     };
     for (const auto& [stem, design, shift] : comp_items) {
         const LibraryRecord record = library_record(design);
@@ -948,11 +937,15 @@ void export_docs_showcase(
             scene.add_interaction(joint, members[i], joint->interaction(i));
         }
         const std::string first_name = members[0]->name;
-        save_item(stem, scene, [first_name, shift](WoodSession& m) {
-            if (const auto el = m.get_element_by_name<Element>(first_name)) {
-                el->place(Xform::translation(shift[0], shift[1], shift[2]));
+        const std::string third_name = members.size() >= 3 ? members[2]->name : std::string();
+        save_item(
+            stem, scene, [first_name, third_name, shift, &move_part_and_cuts](WoodSession& m) {
+                move_part_and_cuts(m, first_name, Xform::translation(shift[0], shift[1], shift[2]));
+                if (!third_name.empty()) {
+                    move_part_and_cuts(m, third_name, Xform::translation(0.0, 240.0, -140.0));
+                }
             }
-        });
+        );
     }
 }
 

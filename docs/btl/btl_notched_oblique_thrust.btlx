@@ -3,11 +3,11 @@
   <FileHistory>
     <InitialExportProgram CompanyName="TimberCraft" ProgramName="wood" ProgramVersion="0.1.0" FileName="btl_notched_oblique_thrust.btlx"/>
   </FileHistory>
-  <Project Name="btl_notched_oblique_thrust" GUID="{6436E989-7451-4787-B150-C116DE452939}" ProcessingQuality="automatic" Recess="automatic">
+  <Project Name="btl_notched_oblique_thrust" GUID="{837FE1D0-18DE-46E6-899C-8697E5E250A1}" ProcessingQuality="automatic" Recess="automatic">
     <Parts>
-      <Part SingleMemberNumber="1" OrderNumber="1" Designation="notched_oblique_thrust_member" Annotation="EdgeStraightElement" Count="1" Length="558.3244" Height="120" Width="120" StartOffset="180" EndOffset="180" ProcessingQuality="automatic">
+      <Part SingleMemberNumber="1" OrderNumber="1" Designation="notched_oblique_thrust_member" Annotation="EdgeStraightElement" Count="1" Length="558.3244" Height="120" Width="120" ProcessingQuality="automatic">
         <Transformations>
-          <Transformation GUID="{86FF2DD8-8523-44B5-B443-460F48F5D3DB}">
+          <Transformation GUID="{006543A0-5897-4B23-8515-1B3AD88D8958}">
             <Position>
               <ReferencePoint X="161.6644" Y="-60" Z="-99.3207"/>
               <XVector X="-0.6428" Y="0" Z="0.766"/>
@@ -15,9 +15,6 @@
             </Position>
           </Transformation>
         </Transformations>
-        <UserAttributes>
-          <UserAttribute Name="Fabricability" Value="three_axis" Type="string"/>
-        </UserAttributes>
         <GrainDirection X="1" Y="0" Z="0" Align="no"/>
         <ReferenceSide Side="3" Align="no"/>
         <Processings>
@@ -38,18 +35,18 @@
             <Inclination>90</Inclination>
           </JackRafterCut>
           <Text Name="PartLabel" Process="yes" ProcessID="3" ReferencePlaneID="3">
-            <StartX>20</StartX>
+            <StartX>216.7871</StartX>
             <StartY>20</StartY>
             <Angle>0</Angle>
             <TextHeightAuto>no</TextHeightAuto>
-            <TextHeight>18</TextHeight>
+            <TextHeight>13.338</TextHeight>
             <Text>#1 notched_oblique_thrust_member</Text>
           </Text>
         </Processings>
       </Part>
       <Part SingleMemberNumber="2" OrderNumber="2" Designation="notched_oblique_thrust_carrier" Annotation="EdgeStraightElement" Count="1" Length="540" Height="120" Width="120" ProcessingQuality="automatic">
         <Transformations>
-          <Transformation GUID="{127361F1-7B98-4862-83E0-F4026F92818E}">
+          <Transformation GUID="{24BC5790-31F8-46C3-A188-7F50552A196B}">
             <Position>
               <ReferencePoint X="-270" Y="-60" Z="-60"/>
               <XVector X="1" Y="0" Z="0"/>
@@ -57,9 +54,6 @@
             </Position>
           </Transformation>
         </Transformations>
-        <UserAttributes>
-          <UserAttribute Name="Fabricability" Value="three_axis" Type="string"/>
-        </UserAttributes>
         <GrainDirection X="1" Y="0" Z="0" Align="no"/>
         <ReferenceSide Side="3" Align="no"/>
         <Processings>

@@ -1,8 +1,9 @@
-"""Generates downloadable BTLx 2.2 (.btlx) and BTL 10.6 (.btl) files under docs/btl/ and renders their post-CNC
-exact-BRep pictures (with cylindrical female dogbone reliefs and sharp male tenons) under docs/images/btl/ and
-docs/images/elements/ in the standard wood Arctic see-through look.
+"""Generates downloadable BTLx 2.2 (.btlx) and BTL 10.6 (.btl) files under docs/btl/ and renders paired
+stored-geometry (<stem>_stored.png: uncut stock blanks + brown BTL cutting volumes) and machined-solid
+(<stem>.png: Stock - Processings) exact-BRep pictures under docs/images/btl/ and docs/images/elements/
+in the standard wood Arctic two-tone look.
 
-    python3 tools/render_btl_docs.py
+    python3 tools/render_btl_docs.py [stem ...]
 """
 
 import json
@@ -16,7 +17,6 @@ from PIL import Image, ImageChops
 
 WOOD = pathlib.Path(__file__).resolve().parents[1]
 
-# Locate prebuilt laika-viewer-cli and laika_py venv when not set explicitly in the environment.
 if "LAIKA_VIEWER_CLI" not in os.environ:
     for candidate in (
         WOOD.parent / "laika/laika_viewer/target/x86_64-unknown-linux-gnu/release/laika-viewer-cli",
@@ -42,7 +42,7 @@ if not library.PYTHON.exists():
             break
 
 
-BTL_FRAMES = r"""
+BTL_PREPARE = r"""
 import json, sys
 from laika_py.session import Session
 from laika_py.xform import Xform
@@ -50,44 +50,36 @@ from laika_py.color import Color
 from laika_py.line import Line
 from laika_py.point import Point
 
-scene_path, plan_path, out = sys.argv[1:4]
+machined_path, stored_path, plan_path, out = sys.argv[1:5]
 plan = json.load(open(plan_path))
 parts_set = set(plan.get("parts", []))
+has_stored = bool(stored_path)
 
-base = Session.pb_load(scene_path)
-for edge in list(base.interactions):
-    base.interactions[edge] = []
-for obj in list(base.objects.lines) + list(base.objects.planes) + list(base.objects.pointclouds):
-    base.remove_object(obj.guid)
+def flatten_session(path):
+    s = Session.pb_load(path)
+    for edge in list(s.interactions):
+        s.interactions[edge] = []
+    for obj in list(s.objects.lines) + list(s.objects.planes) + list(s.objects.polylines) + list(s.objects.pointclouds):
+        s.remove_object(obj.guid)
+    worlds = {el.guid: s.world_xform(el.guid) for el in list(s.objects.elements)}
+    for el in list(s.objects.elements):
+        el.set_features([])
+        w = worlds.get(el.guid)
+        if w is not None:
+            el.place(w)
+            s.remove_xform(el.guid)
+    return s
 
-kept = []
-for element in list(base.objects.elements):
-    element.set_features([])
-    world = base.world_xform(element.guid)
-    if world is not None:
-        element.place(world)
-        base.remove_xform(element.guid)
-    kept.append((element, element.aabb.get_corners(), element.name in parts_set))
-
-toolpaths = []
-for pl in list(base.objects.polylines):
-    world = base.world_xform(pl.guid)
-    if world is not None:
-        pl.transform(world)
-        base.remove_xform(pl.guid)
-    toolpaths.append(pl)
+s_mach = flatten_session(machined_path)
+s_stor = flatten_session(stored_path) if has_stored else None
 
 low, high = [1e18] * 3, [-1e18] * 3
-for _, corners, _ in kept:
-    for c in corners:
-        for k in range(3):
-            low[k] = min(low[k], c[k])
-            high[k] = max(high[k], c[k])
-for pl in toolpaths:
-    for pt in pl.get_points():
-        for k in range(3):
-            low[k] = min(low[k], pt[k])
-            high[k] = max(high[k], pt[k])
+for sess in ([s_mach, s_stor] if s_stor is not None else [s_mach]):
+    for el in list(sess.objects.elements):
+        for c in el.aabb.get_corners():
+            for k in range(3):
+                low[k] = min(low[k], c[k])
+                high[k] = max(high[k], c[k])
 
 shift = [-(a + b) / 2.0 for a, b in zip(low, high)]
 low = [a + d for a, d in zip(low, shift)]
@@ -103,46 +95,96 @@ def add_bounds_marks(sess):
 BROWN = Color(0.4196, 0.2667, 0.1373, 1.0)
 GREY = Color(0.55, 0.55, 0.55, 1.0)
 
-# 1. X-ray timber-only pass (no toolpaths)
-s_xray = Session.pb_loads(base.pb_dumps())
-for pl in list(s_xray.objects.polylines):
-    s_xray.remove_object(pl.guid)
-for el in list(s_xray.objects.elements):
-    s_xray.set_xform(el.guid, shift_xf)
-    s_xray.set_node_color(s_xray.get_node(el.guid), None)
-add_bounds_marks(s_xray)
-p_xray = f"{out}/frame_xray.pb"
-s_xray.pb_dump(p_xray)
+# Machined passes (pure Arctic grey + warm brown connector parts)
+m_xray = Session.pb_loads(s_mach.pb_dumps())
+for el in list(m_xray.objects.elements):
+    m_xray.set_xform(el.guid, shift_xf)
+    m_xray.set_node_color(m_xray.get_node(el.guid), None)
+add_bounds_marks(m_xray)
+p_m_xray = f"{out}/mach_xray.pb"
+m_xray.pb_dump(p_m_xray)
 
-# 2. Solid Arctic pass (timber + visible front toolpaths; BROWN on connector parts)
-s_solid = Session.pb_loads(base.pb_dumps())
-for el in list(s_solid.objects.elements):
-    s_solid.set_xform(el.guid, shift_xf)
-    col = BROWN if el.name in parts_set else GREY
-    s_solid.set_node_color(s_solid.get_node(el.guid), col)
-for pl in list(s_solid.objects.polylines):
-    pl.transform(shift_xf)
-add_bounds_marks(s_solid)
-p_solid = f"{out}/frame_solid.pb"
-s_solid.pb_dump(p_solid)
+m_solid = Session.pb_loads(s_mach.pb_dumps())
+has_brown = False
+for el in list(m_solid.objects.elements):
+    m_solid.set_xform(el.guid, shift_xf)
+    is_conn = el.name in parts_set
+    has_brown = has_brown or is_conn
+    m_solid.set_node_color(m_solid.get_node(el.guid), BROWN if is_conn else GREY)
+add_bounds_marks(m_solid)
+p_m_solid = f"{out}/mach_solid.pb"
+m_solid.pb_dump(p_m_solid)
 
-# 3. Toolpath-only pass with identical camera bounds marks (for translucent X-ray see-through of interior plunges!)
-s_tp = Session.pb_loads(base.pb_dumps())
-for el in list(s_tp.objects.elements):
-    s_tp.remove_object(el.guid)
-for pl in list(s_tp.objects.polylines):
-    pl.transform(shift_xf)
-add_bounds_marks(s_tp)
-p_tp = f"{out}/frame_tp.pb"
-s_tp.pb_dump(p_tp)
+res = {
+    "mach_xray": p_m_xray,
+    "mach_solid": p_m_solid,
+    "has_brown": has_brown,
+    "target": [0.0, 0.0, 0.0],
+}
 
-print(json.dumps({"xray": p_xray, "solid": p_solid, "tp": p_tp, "target": [0.0, 0.0, 0.0], "has_brown": any(p for _, _, p in kept)}))
+# Stored passes (translucent Arctic stock blanks + warm brown BTL cutting volumes, rendered free of coplanar z-fighting)
+if s_stor is not None:
+    st_stock_xray = Session.pb_loads(s_stor.pb_dumps())
+    for el in list(st_stock_xray.objects.elements):
+        if el.name.startswith("btl_cut_"):
+            st_stock_xray.remove_object(el.guid)
+        else:
+            st_stock_xray.set_xform(el.guid, shift_xf)
+            st_stock_xray.set_node_color(st_stock_xray.get_node(el.guid), None)
+    add_bounds_marks(st_stock_xray)
+    p_st_stock_xray = f"{out}/stor_stock_xray.pb"
+    st_stock_xray.pb_dump(p_st_stock_xray)
+
+    st_stock_solid = Session.pb_loads(s_stor.pb_dumps())
+    for el in list(st_stock_solid.objects.elements):
+        if el.name.startswith("btl_cut_"):
+            st_stock_solid.remove_object(el.guid)
+        else:
+            st_stock_solid.set_xform(el.guid, shift_xf)
+            st_stock_solid.set_node_color(st_stock_solid.get_node(el.guid), GREY)
+    add_bounds_marks(st_stock_solid)
+    p_st_stock_solid = f"{out}/stor_stock_solid.pb"
+    st_stock_solid.pb_dump(p_st_stock_solid)
+
+    st_cuts_solid = Session.pb_loads(s_stor.pb_dumps())
+    has_cuts = False
+    for el in list(st_cuts_solid.objects.elements):
+        if not el.name.startswith("btl_cut_"):
+            st_cuts_solid.remove_object(el.guid)
+        else:
+            has_cuts = True
+            st_cuts_solid.set_xform(el.guid, shift_xf)
+            st_cuts_solid.set_node_color(st_cuts_solid.get_node(el.guid), BROWN)
+    add_bounds_marks(st_cuts_solid)
+    p_st_cuts_solid = f"{out}/stor_cuts_solid.pb"
+    st_cuts_solid.pb_dump(p_st_cuts_solid)
+
+    st_cuts_xray = Session.pb_loads(s_stor.pb_dumps())
+    for el in list(st_cuts_xray.objects.elements):
+        if not el.name.startswith("btl_cut_"):
+            st_cuts_xray.remove_object(el.guid)
+        else:
+            st_cuts_xray.set_xform(el.guid, shift_xf)
+            st_cuts_xray.set_node_color(st_cuts_xray.get_node(el.guid), None)
+    add_bounds_marks(st_cuts_xray)
+    p_st_cuts_xray = f"{out}/stor_cuts_xray.pb"
+    st_cuts_xray.pb_dump(p_st_cuts_xray)
+
+    res.update({
+        "stor_stock_xray": p_st_stock_xray,
+        "stor_stock_solid": p_st_stock_solid,
+        "stor_cuts_solid": p_st_cuts_solid,
+        "stor_cuts_xray": p_st_cuts_xray,
+        "has_cuts": has_cuts,
+    })
+
+print(json.dumps(res))
 """
 
 
 def _arctic_render(pb: str, target: list, opacity: str, outlines: str = "0") -> Image.Image:
     """Renders in DisplayStyle::Arctic (VIEWER_OUTLINES=0 when opacity=1.0 -> GTAO + ground contact shadow +
-    crisp Arctic silhouettes) and neutralizes any default timber tint on the X-ray hidden-line pass."""
+    crisp Arctic silhouettes) and neutralizes any default tint on the X-ray hidden-line pass."""
     is_solid = float(opacity) >= 0.99
     env = dict(
         os.environ,
@@ -166,22 +208,68 @@ def _arctic_render(pb: str, target: list, opacity: str, outlines: str = "0") -> 
         return img if is_solid else img.convert("L").convert("RGB")
 
 
-def _saturated_mask(img: Image.Image, threshold: int = 18) -> Image.Image:
-    """Mask of colored pixels (toolpath strokes or brown connectors) where max(R,G,B) - min(R,G,B) > threshold."""
-    r, g, b = img.split()
-    max_rgb = ImageChops.lighter(ImageChops.lighter(r, g), b)
-    min_rgb = ImageChops.darker(ImageChops.darker(r, g), b)
-    return ImageChops.subtract(max_rgb, min_rgb).point(lambda v: 255 if v > threshold else 0)
+def _crop_and_save(images: list, paths: list) -> None:
+    """Crops one or more paired images with an identical 3:2 frame and saves each at library.SIZE."""
+    clear = images[0].getpixel((2, 2))
+    box = None
+    for img in images:
+        drawn = (
+            ImageChops.difference(img, Image.new("RGB", img.size, clear))
+            .convert("L")
+            .point(lambda v: 255 if v > 12 else 0)
+            .getbbox()
+        )
+        if drawn:
+            box = (
+                drawn
+                if box is None
+                else (
+                    min(box[0], drawn[0]),
+                    min(box[1], drawn[1]),
+                    max(box[2], drawn[2]),
+                    max(box[3], drawn[3]),
+                )
+            )
+    for img, out_path in zip(images, paths):
+        if box:
+            crop = (
+                max(0, box[0] - 60),
+                max(0, box[1] - 60),
+                min(img.width, box[2] + 60),
+                min(img.height, box[3] + 60),
+            )
+            w = max(crop[2] - crop[0], int((crop[3] - crop[1]) * 1.5))
+            h = max(crop[3] - crop[1], int(w / 1.5))
+            cx = (crop[0] + crop[2]) // 2
+            cy = (crop[1] + crop[3]) // 2
+            framed = Image.new("RGB", (w, h), clear)
+            framed.paste(img, (w // 2 - cx, h // 2 - cy))
+            img = framed
+        img.resize(library.SIZE, Image.Resampling.LANCZOS).save(out_path)
 
 
-def draw_btl_figure(scene_pb: pathlib.Path, out_dir: pathlib.Path, stem: str, parts: list) -> pathlib.Path:
-    """Renders a BTL machined + toolpath scene in wood's Arctic see-through style with translucent interior toolpaths
-    and crisp unoccluded exterior toolpaths."""
+def draw_btl_pair(
+    machined_pb: pathlib.Path,
+    stored_pb: pathlib.Path | None,
+    out_dir: pathlib.Path,
+    stem: str,
+    parts: list,
+) -> list[pathlib.Path]:
+    """Renders the clean Arctic machined solid (<stem>.png) and, when stored_pb is given, the paired stored BTL
+    geometry (<stem>_stored.png: translucent Arctic stock blanks + warm brown BTL cutting volumes) with locked camera."""
     with tempfile.TemporaryDirectory() as tmp:
         plan_path = pathlib.Path(tmp) / "plan.json"
         plan_path.write_text(json.dumps({"parts": parts}))
         out_txt = subprocess.run(
-            [str(library.PYTHON), "-c", BTL_FRAMES, str(scene_pb), str(plan_path), tmp],
+            [
+                str(library.PYTHON),
+                "-c",
+                BTL_PREPARE,
+                str(machined_pb),
+                str(stored_pb) if stored_pb is not None else "",
+                str(plan_path),
+                tmp,
+            ],
             check=True,
             capture_output=True,
             text=True,
@@ -189,76 +277,76 @@ def draw_btl_figure(scene_pb: pathlib.Path, out_dir: pathlib.Path, stem: str, pa
         meta = json.loads(out_txt.strip().splitlines()[-1])
         target = meta["target"]
 
-        strong = _arctic_render(meta["solid"], target, "1.0", outlines="0")
-        xray = _arctic_render(meta["xray"], target, "0.45", outlines="0")
-        tp_all = _arctic_render(meta["tp"], target, "1.0", outlines="0")
+        # 1. Machined solid (Stock - Processings) in pure wood Arctic two-tone style
+        m_strong = _arctic_render(meta["mach_solid"], target, "1.0", outlines="0")
+        m_xray = _arctic_render(meta["mach_xray"], target, "0.45", outlines="0")
+        img_mach = Image.blend(m_strong, ImageChops.darker(m_xray, m_strong), 0.30)
 
-        # 1. Base neutral-grey Arctic GTAO + ground shadow + subtle hidden lines
-        image = Image.blend(strong, ImageChops.darker(xray, strong), 0.30)
-
-        # 2. Warm brown connector parts (butterfly keys / gusset plate) when present
         if meta["has_brown"]:
-            shaded = _arctic_render(meta["solid"], target, "1.0", outlines="1")
-            r_s, _, b_s = shaded.split()
+            m_shaded = _arctic_render(meta["mach_solid"], target, "1.0", outlines="1")
+            r_s, _, b_s = m_shaded.split()
             brown_mask = ImageChops.subtract(r_s, b_s).point(lambda v: 255 if v > 16 else 0)
-            # Exclude saturated red toolpath strokes so only brown timber parts use shaded fill
-            tp_front_mask = _saturated_mask(strong, 22)
-            only_brown = ImageChops.subtract(brown_mask, tp_front_mask)
-            image.paste(shaded, (0, 0), only_brown)
+            img_mach.paste(m_shaded, (0, 0), brown_mask)
 
-        # 3. Interior (occluded) toolpath segments shown at 55% see-through translucency inside the Arctic wood
-        tp_all_mask = _saturated_mask(tp_all, 18)
-        blended_tp = Image.blend(image, tp_all, 0.55)
-        image.paste(blended_tp, (0, 0), tp_all_mask)
+        if stored_pb is None:
+            out_mach = out_dir / f"{stem}.png"
+            _crop_and_save([img_mach], [out_mach])
+            return [out_mach]
 
-        # 4. Unoccluded front toolpath segments at 100% crisp saturation on top
-        tp_front_mask = _saturated_mask(strong, 18)
-        image.paste(strong, (0, 0), tp_front_mask)
+        # 2. Stored BTL geometry (Stock + Processings): ghostly Arctic stock blank + warm brown cutting volumes
+        st_solid = _arctic_render(meta["stor_stock_solid"], target, "1.0", outlines="0")
+        st_xray = _arctic_render(meta["stor_stock_xray"], target, "0.42", outlines="0")
+        clear = st_solid.getpixel((2, 2))
+        clear_bg = Image.new("RGB", st_solid.size, clear)
 
-    clear = image.getpixel((2, 2))
-    box = (
-        ImageChops.difference(image, Image.new("RGB", image.size, clear))
-        .convert("L")
-        .point(lambda v: 255 if v > 12 else 0)
-        .getbbox()
-    )
-    if box:
-        crop = (
-            max(0, box[0] - 60),
-            max(0, box[1] - 60),
-            min(image.width, box[2] + 60),
-            min(image.height, box[3] + 60),
-        )
-        w = max(crop[2] - crop[0], int((crop[3] - crop[1]) * 1.5))
-        h = max(crop[3] - crop[1], int(w / 1.5))
-        cx = (crop[0] + crop[2]) // 2
-        cy = (crop[1] + crop[3]) // 2
-        framed = Image.new("RGB", (w, h), clear)
-        framed.paste(image, (w // 2 - cx, h // 2 - cy))
-        image = framed
+        # Light translucent Arctic stock blank (preserving soft ground contact shadow and crisp stock wireframe)
+        stock_ghost = Image.blend(clear_bg, Image.blend(st_solid, ImageChops.darker(st_xray, st_solid), 0.45), 0.62)
+        img_stor = stock_ghost.copy()
 
-    out_path = out_dir / f"{stem}.png"
-    image.resize(library.SIZE, Image.Resampling.LANCZOS).save(out_path)
-    return out_path
+        if meta.get("has_cuts"):
+            c_shaded = _arctic_render(meta["stor_cuts_solid"], target, "1.0", outlines="1")
+            c_xray = _arctic_render(meta["stor_cuts_xray"], target, "0.45", outlines="0")
+            c_full = Image.blend(c_shaded, ImageChops.darker(c_xray, c_shaded), 0.25)
+
+            cuts_mask = (
+                ImageChops.difference(c_shaded, clear_bg)
+                .convert("L")
+                .point(lambda v: 255 if v > 10 else 0)
+            )
+            blended_cuts = Image.blend(img_stor, c_full, 0.80)
+            img_stor.paste(blended_cuts, (0, 0), cuts_mask)
+
+            # Keep the uncut stock box's dark wireframe edges visible over flush cutting faces
+            stock_edge_mask = st_solid.convert("L").point(lambda v: 255 if v < 135 else 0)
+            darkened_edges = ImageChops.darker(img_stor, Image.blend(img_stor, st_solid, 0.65))
+            img_stor.paste(darkened_edges, (0, 0), stock_edge_mask)
+
+        out_stor = out_dir / f"{stem}_stored.png"
+        out_mach = out_dir / f"{stem}.png"
+        _crop_and_save([img_stor, img_mach], [out_stor, out_mach])
+        return [out_stor, out_mach]
+
 
 BTL_DIR = WOOD / "docs/btl"
 BTL_IMAGES = WOOD / "docs/images/btl"
 ELEMENT_IMAGES = WOOD / "docs/images/elements"
 
-SHOWCASE_STEMS = [
-    "btl_beam_cut_drill",
-    "btl_column_support",
-    "btl_beveled_plate",
-    "btl_plate_top_side_90",
-    "btl_plate_top_side_60",
-    "btl_plate_inplane_butterfly",
-    "btl_plate_outplane_fingers",
-    "btl_slotted_truss_node",
-    "btl_half_lap_splice",
-    "btl_dovetail_half_lap",
-    "btl_notched_oblique_thrust",
-    "btl_chidori_puzzle",
+SHOWCASE_PAIRS = [
+    ("btl_beam_cut_drill", "btl_beam_cut_drill_stored"),
+    ("btl_column_support", "btl_column_support_stored"),
+    ("btl_beveled_plate", "btl_beveled_plate_stored"),
+    ("btl_plate_top_side_90", "btl_plate_top_side_90_stored"),
+    ("btl_plate_top_side_60", "btl_plate_top_side_60_stored"),
+    ("btl_plate_inplane_butterfly", "btl_plate_inplane_butterfly_stored"),
+    ("btl_plate_outplane_fingers", "btl_plate_outplane_fingers_stored"),
+    ("btl_slotted_truss_node", "btl_slotted_truss_node_stored"),
+    ("btl_half_lap_splice", "btl_half_lap_splice_stored"),
+    ("btl_dovetail_half_lap", "btl_dovetail_half_lap_stored"),
+    ("btl_notched_oblique_thrust", "btl_notched_oblique_thrust_stored"),
+    ("btl_chidori_puzzle", "btl_chidori_puzzle_stored"),
 ]
+
+SHOWCASE_STEMS = [mach for mach, _ in SHOWCASE_PAIRS]
 
 ELEMENT_EXAMPLES = [
     "element_joint_plate_btl",
@@ -292,9 +380,10 @@ def main() -> None:
             for stem in SHOWCASE_STEMS:
                 if only and stem not in only:
                     continue
-                scene_pb = pb_dir / f"{stem}.pb"
-                out_path = draw_btl_figure(scene_pb, BTL_IMAGES, stem, connector_parts)
-                print(out_path.relative_to(WOOD), flush=True)
+                mach_pb = pb_dir / f"{stem}.pb"
+                stor_pb = pb_dir / f"{stem}_stored.pb"
+                for p in draw_btl_pair(mach_pb, stor_pb, BTL_IMAGES, stem, connector_parts):
+                    print(p.relative_to(WOOD), flush=True)
 
     for example in ELEMENT_EXAMPLES:
         if only and example not in only:
@@ -303,8 +392,8 @@ def main() -> None:
         with tempfile.TemporaryDirectory() as tmp:
             scene_pb = pathlib.Path(tmp) / "live.pb"
             scene_pb.write_bytes((WOOD / "data/output/pb/live.pb").read_bytes())
-            out_path = draw_btl_figure(scene_pb, ELEMENT_IMAGES, example, [])
-            print(out_path.relative_to(WOOD), flush=True)
+            for p in draw_btl_pair(scene_pb, None, ELEMENT_IMAGES, example, []):
+                print(p.relative_to(WOOD), flush=True)
 
 
 if __name__ == "__main__":

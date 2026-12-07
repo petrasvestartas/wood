@@ -9,17 +9,6 @@ namespace wood_session {
 
 class WoodSession;
 
-/// How a timber part or joint can be fabricated on standard CNC machinery.
-enum class Fabricability : int {
-    three_axis = 0, // Vertical 2.5D milling, sawing and drilling in standard orthogonal setups.
-    five_axis =
-        1, // Compound-angle plane cuts, inclined bores, oblique macros or ruled DualContours.
-    manual_chisel = 2, // Blind sharp undercuts or internal round posts flagged Recess="manual".
-};
-
-/// Name of a fabricability class: "three_axis", "five_axis" or "manual_chisel".
-std::string_view to_string(Fabricability fabricability);
-
 /// Export settings for BTLx (.btlx) and classic BTL V10.6 (.btl) output.
 struct BtlOptions {
     std::string btlx_version = "2.2.0"; // Schema version ("2.1.0", "2.2.0" or "2.4.0").
@@ -223,7 +212,6 @@ struct BtlPart {
     double end_offset = 0.0;
     Vector grain_direction = Vector(1.0, 0.0, 0.0); // In PartRef.
     int reference_side = 3; // 1..4
-    Fabricability fabricability = Fabricability::three_axis;
     std::vector<BtlPlacement> transformations; // Count == transformations.size().
     std::vector<BtlOutline> outlines;
     std::vector<BtlUserPlane> user_planes;
@@ -253,41 +241,6 @@ struct BtlComposite {
     std::vector<BtlPlacement> part_refs;
 };
 
-/// Cutting tool category for a generated CNC toolpath preview.
-enum class BtlToolKind : int {
-    end_mill = 0, // Cylindrical router bit or end-mill (contours, pockets, laps, dogbone reliefs).
-    saw_blade = 1, // Circular saw or slot cutter (plane cuts, kerfs, saw contours, thin slots).
-    drill_bit = 2, // Twist drill, auger or Forstner bit (bores and circular counterbores).
-    marking_pen = 3, // Inkjet or scribe head (layout lines and member labels).
-};
-
-/// Motion segment type along a generated CNC toolpath trajectory.
-enum class BtlMotionKind : int {
-    rapid = 0, // Safe-clearance rapid positioning move above the reference plane.
-    lead_in = 1, // Plunge or ramp from safe clearance into the cut start.
-    cut = 2, // Active material-removal feed pass (cutter centerline, kerf or bore axis).
-    retract = 3, // Withdrawal from cut end back to safe clearance.
-    tool_axis = 4, // Periodic 5-axis cutter-axis orientation ruling on inclined/beveled walls.
-};
-
-/// One motion polyline of a CNC toolpath in local PartRef coordinates.
-struct BtlToolSegment {
-    BtlMotionKind motion = BtlMotionKind::cut;
-    Polyline polyline_part; // Trajectory in PartRef coordinates (mm).
-};
-
-/// Complete CNC toolpath generated for one BTL/BTLx outline, aperture or processing on a part.
-struct BtlToolpath {
-    int single_member_number = 1;
-    std::string part_name;
-    std::string operation_name;
-    BtlToolKind tool_kind = BtlToolKind::end_mill;
-    double tool_diameter = 10.0;
-    int reference_plane_id = 3;
-    bool five_axis = false;
-    std::vector<BtlToolSegment> segments;
-};
-
 /// One validation or geometric parity finding on an exported part.
 struct BtlCheck {
     std::string part_name;
@@ -303,7 +256,7 @@ class WoodBtl {
 public:
     const BtlOptions options;
 
-    /// Builds every stock part, lowers joints to BTL/BTLx processings with female corner reliefs, and classifies fabricability.
+    /// Builds every stock part and lowers joints to BTLx (.btlx) and BTL 10.6 (.btl) processings with female corner reliefs.
     explicit WoodBtl(const WoodSession& scene, const BtlOptions& options = BtlOptions());
 
     const std::string& project_name() const {
@@ -326,15 +279,6 @@ public:
         return _composites;
     }
 
-    /// Generated CNC cutter-centerline, saw-pass and drill-plunge toolpaths for all exported parts.
-    const std::vector<BtlToolpath>& toolpaths() const {
-        return _toolpaths;
-    }
-
-    Fabricability fabricability() const {
-        return _fabricability;
-    }
-
     /// Schema-valid BTLx XML string.
     const std::string& btlx() const {
         return _btlx;
@@ -351,12 +295,11 @@ public:
     /// Resolves ReferencePlaneID (1..6 or >= 100 UserReferencePlane) to a right-handed frame in PartRef coordinates.
     static BtlFrame resolve_plane(const BtlPart& part, int reference_plane_id);
 
-    /// Appends styled 3D CNC toolpath polylines (aligned to each member's current placement in `target`) under group `"toolpaths"`.
-    void add_toolpaths_to_session(WoodSession& target, bool include_rapids = true) const;
+    /// Reconstructs the literal stored BTL/BTLx stock blanks (`<Part Length Height Width>` / `<Rawpart>`) and stored cutting volumes (`<Outlines>`, `<Apertures>`, `<Processings>`, colored `JointBeamElement::CONNECTOR_COLOR`) in project coordinates.
+    WoodSession stored_session(bool build_exact_breps = true) const;
 
-    /// Reconstructs every `<Part>` from its stock box and subtracts its emitted BTLx processings (with exact cylindrical BReps when build_exact_breps is true, and optional 3D CNC toolpaths when include_toolpaths is true).
-    WoodSession
-    machined_session(bool build_exact_breps = true, bool include_toolpaths = false) const;
+    /// Reconstructs every `<Part>` from its stock box and subtracts its emitted BTLx processings (with exact cylindrical NURBS BReps when build_exact_breps is true).
+    WoodSession machined_session(bool build_exact_breps = true) const;
 
     /// Runs XSD-range, structural and CSG volume parity checks against the source scene.
     std::vector<BtlCheck> checks(const WoodSession& scene) const;
@@ -367,8 +310,6 @@ private:
     std::vector<BtlRawPart> _raw_parts;
     std::vector<BtlPart> _parts;
     std::vector<BtlComposite> _composites;
-    std::vector<BtlToolpath> _toolpaths;
-    Fabricability _fabricability = Fabricability::three_axis;
     std::string _btlx;
     std::string _btl;
 
@@ -396,9 +337,6 @@ private:
 
     std::vector<BtlComposite>
     compute_composites(const WoodSession& scene, const std::vector<BtlPart>& parts) const;
-
-    Fabricability compute_overall_fabricability(const std::vector<BtlPart>& parts) const;
-    std::vector<BtlToolpath> compute_toolpaths(const std::vector<BtlPart>& parts) const;
 
     std::string compute_btlx_xml() const;
     std::string compute_btl_ascii() const;

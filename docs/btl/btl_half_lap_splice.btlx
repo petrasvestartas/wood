@@ -3,11 +3,11 @@
   <FileHistory>
     <InitialExportProgram CompanyName="TimberCraft" ProgramName="wood" ProgramVersion="0.1.0" FileName="btl_half_lap_splice.btlx"/>
   </FileHistory>
-  <Project Name="btl_half_lap_splice" GUID="{A1853A4E-8025-4421-88FC-48D0DA50792F}" ProcessingQuality="automatic" Recess="automatic">
+  <Project Name="btl_half_lap_splice" GUID="{802DF5D1-1933-4EE8-8A7D-D121515A37EF}" ProcessingQuality="automatic" Recess="automatic">
     <Parts>
       <Part SingleMemberNumber="1" OrderNumber="1" Designation="half_lap_splice_member" Annotation="EdgeStraightElement" Count="1" Length="300" Height="120" Width="120" ProcessingQuality="automatic">
         <Transformations>
-          <Transformation GUID="{8CCFBC4C-F3B9-4633-ACCA-61952DBB41A3}">
+          <Transformation GUID="{A2D867E4-D46D-49B5-B91B-BD1F0FBA30AC}">
             <Position>
               <ReferencePoint X="-60" Y="60" Z="-60"/>
               <XVector X="1" Y="0" Z="0"/>
@@ -15,9 +15,6 @@
             </Position>
           </Transformation>
         </Transformations>
-        <UserAttributes>
-          <UserAttribute Name="Fabricability" Value="three_axis" Type="string"/>
-        </UserAttributes>
         <GrainDirection X="1" Y="0" Z="0" Align="no"/>
         <ReferenceSide Side="3" Align="no"/>
         <Processings>
@@ -38,14 +35,14 @@
             <StartY>20</StartY>
             <Angle>0</Angle>
             <TextHeightAuto>no</TextHeightAuto>
-            <TextHeight>18</TextHeight>
+            <TextHeight>14.1667</TextHeight>
             <Text>#1 half_lap_splice_member</Text>
           </Text>
         </Processings>
       </Part>
       <Part SingleMemberNumber="2" OrderNumber="2" Designation="half_lap_splice_carrier" Annotation="EdgeStraightElement" Count="1" Length="300" Height="120" Width="120" ProcessingQuality="automatic">
         <Transformations>
-          <Transformation GUID="{3F6D9977-1490-48BA-860F-03F61211B877}">
+          <Transformation GUID="{7AE6F9F1-3536-41C2-8FAB-70ADB35C7960}">
             <Position>
               <ReferencePoint X="-240" Y="60" Z="-60"/>
               <XVector X="1" Y="0" Z="0"/>
@@ -53,9 +50,6 @@
             </Position>
           </Transformation>
         </Transformations>
-        <UserAttributes>
-          <UserAttribute Name="Fabricability" Value="three_axis" Type="string"/>
-        </UserAttributes>
         <GrainDirection X="1" Y="0" Z="0" Align="no"/>
         <ReferenceSide Side="3" Align="no"/>
         <Processings>
@@ -76,7 +70,7 @@
             <StartY>20</StartY>
             <Angle>0</Angle>
             <TextHeightAuto>no</TextHeightAuto>
-            <TextHeight>18</TextHeight>
+            <TextHeight>13.6218</TextHeight>
             <Text>#2 half_lap_splice_carrier</Text>
           </Text>
         </Processings>

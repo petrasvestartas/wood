@@ -3,11 +3,11 @@
   <FileHistory>
     <InitialExportProgram CompanyName="TimberCraft" ProgramName="wood" ProgramVersion="0.1.0" FileName="btl_plate_top_side_60.btlx"/>
   </FileHistory>
-  <Project Name="btl_plate_top_side_60" GUID="{18382F12-9431-417A-A3F8-BA16106D1E73}" ProcessingQuality="automatic" Recess="automatic">
+  <Project Name="btl_plate_top_side_60" GUID="{A2960383-9568-4AFF-88C5-F1A9574A471A}" ProcessingQuality="automatic" Recess="automatic">
     <Parts>
       <Part SingleMemberNumber="1" OrderNumber="1" Designation="base" Annotation="FacePlanarElement" Count="1" Length="300" Height="40" Width="300" ProcessingQuality="automatic">
         <Transformations>
-          <Transformation GUID="{0026E071-6531-4D02-8E4D-68266DF023FD}">
+          <Transformation GUID="{4122E46C-EB7E-4E10-9F22-7F793E74917B}">
             <Position>
               <ReferencePoint X="0" Y="0" Z="0"/>
               <XVector X="0" Y="1" Z="0"/>
@@ -330,9 +330,6 @@
             </Apertures>
           </Outline>
         </Outlines>
-        <UserAttributes>
-          <UserAttribute Name="Fabricability" Value="five_axis" Type="string"/>
-        </UserAttributes>
         <GrainDirection X="1" Y="0" Z="0" Align="no"/>
         <ReferenceSide Side="3" Align="no"/>
         <Processings>
@@ -341,14 +338,14 @@
             <StartY>20</StartY>
             <Angle>0</Angle>
             <TextHeightAuto>no</TextHeightAuto>
-            <TextHeight>25</TextHeight>
+            <TextHeight>22</TextHeight>
             <Text>#1 base</Text>
           </Text>
         </Processings>
       </Part>
       <Part SingleMemberNumber="2" OrderNumber="2" Designation="upright" Annotation="FacePlanarElement" Count="1" Length="354.8632" Height="34.641" Width="250" ProcessingQuality="automatic">
         <Transformations>
-          <Transformation GUID="{0DBD19BC-9ED8-47A7-A2C9-AC21ED7BA52F}">
+          <Transformation GUID="{F8DBF01A-58C4-47BA-8624-FD4A4A006FC4}">
             <Position>
               <ReferencePoint X="106.906" Y="25" Z="0"/>
               <XVector X="0.5" Y="0" Z="0.866"/>
@@ -464,9 +461,6 @@
             </DualContour>
           </Outline>
         </Outlines>
-        <UserAttributes>
-          <UserAttribute Name="Fabricability" Value="five_axis" Type="string"/>
-        </UserAttributes>
         <GrainDirection X="1" Y="0" Z="0" Align="no"/>
         <ReferenceSide Side="3" Align="no"/>
         <Processings>
@@ -475,7 +469,7 @@
             <StartY>20</StartY>
             <Angle>0</Angle>
             <TextHeightAuto>no</TextHeightAuto>
-            <TextHeight>25</TextHeight>
+            <TextHeight>22</TextHeight>
             <Text>#2 upright</Text>
           </Text>
         </Processings>

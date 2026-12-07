@@ -3,11 +3,11 @@
   <FileHistory>
     <InitialExportProgram CompanyName="TimberCraft" ProgramName="wood" ProgramVersion="0.1.0" FileName="btl_plate_inplane_butterfly.btlx"/>
   </FileHistory>
-  <Project Name="btl_plate_inplane_butterfly" GUID="{CA2207A2-6DE9-435B-9F88-7BA5BC5BA663}" ProcessingQuality="automatic" Recess="automatic">
+  <Project Name="btl_plate_inplane_butterfly" GUID="{661A0712-2FEB-4C11-8B51-471F94D420DA}" ProcessingQuality="automatic" Recess="automatic">
     <Parts>
       <Part SingleMemberNumber="1" OrderNumber="1" Designation="left_plate" Annotation="FacePlanarElement" Count="1" Length="150" Height="40" Width="400" ProcessingQuality="automatic">
         <Transformations>
-          <Transformation GUID="{EE94EC67-82FC-4FCF-BAE6-FBB5F5456B49}">
+          <Transformation GUID="{13A82537-F1E2-44ED-9BCE-7181FE9A482F}">
             <Position>
               <ReferencePoint X="150" Y="0" Z="0"/>
               <XVector X="-1" Y="0" Z="0"/>
@@ -90,25 +90,22 @@
             </Contour>
           </Outline>
         </Outlines>
-        <UserAttributes>
-          <UserAttribute Name="Fabricability" Value="three_axis" Type="string"/>
-        </UserAttributes>
         <GrainDirection X="1" Y="0" Z="0" Align="no"/>
         <ReferenceSide Side="3" Align="no"/>
         <Processings>
           <Text Name="PartLabel" Process="yes" ProcessID="1" ReferencePlaneID="3">
-            <StartX>20</StartX>
+            <StartX>15</StartX>
             <StartY>20</StartY>
             <Angle>0</Angle>
             <TextHeightAuto>no</TextHeightAuto>
-            <TextHeight>25</TextHeight>
+            <TextHeight>13.6218</TextHeight>
             <Text>#1 left_plate</Text>
           </Text>
         </Processings>
       </Part>
       <Part SingleMemberNumber="2" OrderNumber="2" Designation="right_plate" Annotation="FacePlanarElement" Count="1" Length="400" Height="40" Width="150" ProcessingQuality="automatic">
         <Transformations>
-          <Transformation GUID="{10FC134A-8EEE-44F2-AD64-157682B6B90C}">
+          <Transformation GUID="{2D947631-5CC5-40D1-B413-AC0A9E56AA93}">
             <Position>
               <ReferencePoint X="150" Y="0" Z="0"/>
               <XVector X="0" Y="1" Z="0"/>
@@ -191,9 +188,6 @@
             </Contour>
           </Outline>
         </Outlines>
-        <UserAttributes>
-          <UserAttribute Name="Fabricability" Value="three_axis" Type="string"/>
-        </UserAttributes>
         <GrainDirection X="1" Y="0" Z="0" Align="no"/>
         <ReferenceSide Side="3" Align="no"/>
         <Processings>
@@ -202,14 +196,14 @@
             <StartY>20</StartY>
             <Angle>0</Angle>
             <TextHeightAuto>no</TextHeightAuto>
-            <TextHeight>22.5</TextHeight>
+            <TextHeight>22</TextHeight>
             <Text>#2 right_plate</Text>
           </Text>
         </Processings>
       </Part>
       <Part SingleMemberNumber="3" OrderNumber="3" Designation="side_side_inplane_butterfly_keys_key_0" Annotation="JointPlateKey" Count="1" Length="32" Height="40" Width="40" ProcessingQuality="automatic">
         <Transformations>
-          <Transformation GUID="{CFDFAD3F-0119-450A-8C05-9EC681838CC3}">
+          <Transformation GUID="{68ED36D5-A40A-49A9-8F76-6C5BF18AF978}">
             <Position>
               <ReferencePoint X="170" Y="84" Z="40"/>
               <XVector X="0" Y="1" Z="0"/>
@@ -217,9 +211,6 @@
             </Position>
           </Transformation>
         </Transformations>
-        <UserAttributes>
-          <UserAttribute Name="Fabricability" Value="three_axis" Type="string"/>
-        </UserAttributes>
         <GrainDirection X="1" Y="0" Z="0" Align="no"/>
         <ReferenceSide Side="3" Align="no"/>
         <Processings>
@@ -254,18 +245,18 @@
             </Contour>
           </MillContour>
           <Text Name="PartLabel" Process="yes" ProcessID="3" ReferencePlaneID="3">
-            <StartX>8</StartX>
+            <StartX>3.2</StartX>
             <StartY>10</StartY>
             <Angle>0</Angle>
             <TextHeightAuto>no</TextHeightAuto>
-            <TextHeight>8</TextHeight>
+            <TextHeight>2</TextHeight>
             <Text>#3 side_side_inplane_butterfly_keys_key_0</Text>
           </Text>
         </Processings>
       </Part>
       <Part SingleMemberNumber="4" OrderNumber="4" Designation="side_side_inplane_butterfly_keys_key_1" Annotation="JointPlateKey" Count="1" Length="32" Height="40" Width="40" ProcessingQuality="automatic">
         <Transformations>
-          <Transformation GUID="{73B5818D-A5BA-4839-8219-A91B0545CCDA}">
+          <Transformation GUID="{6F43B258-72C3-441A-8B85-FB4F830F4763}">
             <Position>
               <ReferencePoint X="170" Y="284" Z="40"/>
               <XVector X="0" Y="1" Z="0"/>
@@ -273,9 +264,6 @@
             </Position>
           </Transformation>
         </Transformations>
-        <UserAttributes>
-          <UserAttribute Name="Fabricability" Value="three_axis" Type="string"/>
-        </UserAttributes>
         <GrainDirection X="1" Y="0" Z="0" Align="no"/>
         <ReferenceSide Side="3" Align="no"/>
         <Processings>
@@ -310,11 +298,11 @@
             </Contour>
           </MillContour>
           <Text Name="PartLabel" Process="yes" ProcessID="3" ReferencePlaneID="3">
-            <StartX>8</StartX>
+            <StartX>3.2</StartX>
             <StartY>10</StartY>
             <Angle>0</Angle>
             <TextHeightAuto>no</TextHeightAuto>
-            <TextHeight>8</TextHeight>
+            <TextHeight>2</TextHeight>
             <Text>#4 side_side_inplane_butterfly_keys_key_1</Text>
           </Text>
         </Processings>
