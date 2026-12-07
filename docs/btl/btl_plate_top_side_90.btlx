@@ -1,0 +1,285 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<BTLx xmlns="https://www.design2machine.com" Version="2.2.0" Language="en" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="https://www.design2machine.com https://www.design2machine.com/btlx/BTLx_2_2_0.xsd">
+  <FileHistory>
+    <InitialExportProgram CompanyName="TimberCraft" ProgramName="wood" ProgramVersion="0.1.0" FileName="btl_plate_top_side_90.btlx"/>
+  </FileHistory>
+  <Project Name="btl_plate_top_side_90" GUID="{0C1F316A-1F4E-4B3C-8A01-DF9B7245A589}" ProcessingQuality="automatic" Recess="automatic">
+    <Parts>
+      <Part SingleMemberNumber="1" OrderNumber="1" Designation="base" Annotation="FacePlanarElement" Count="1" Length="300" Height="40" Width="300" ProcessingQuality="automatic">
+        <Transformations>
+          <Transformation GUID="{865E1EE5-E0F2-4685-B12C-74CA1EB224DD}">
+            <Position>
+              <ReferencePoint X="0" Y="0" Z="0"/>
+              <XVector X="0" Y="1" Z="0"/>
+              <YVector X="0" Y="0" Z="1"/>
+            </Position>
+          </Transformation>
+        </Transformations>
+        <Outlines>
+          <Outline ReferencePlaneID="3" Process="yes">
+            <Contour>
+              <StartPoint X="0" Y="300" Z="0"/>
+              <Line Process="yes">
+                <EndPoint X="0" Y="0" Z="0"/>
+              </Line>
+              <Line Process="yes">
+                <EndPoint X="300" Y="0" Z="0"/>
+              </Line>
+              <Line Process="yes">
+                <EndPoint X="300" Y="300" Z="0"/>
+              </Line>
+              <Line Process="yes">
+                <EndPoint X="0" Y="300" Z="0"/>
+              </Line>
+            </Contour>
+            <Apertures>
+              <Aperture Process="yes">
+                <Contour>
+                  <StartPoint X="227.8314" Y="170" Z="0"/>
+                  <Line Process="yes">
+                    <EndPoint X="215.0257" Y="170" Z="0"/>
+                  </Line>
+                  <Arc Process="yes">
+                    <EndPoint X="203.5007" Y="170.0707" Z="0"/>
+                    <PointOnArc X="209.278" Y="172.443" Z="0"/>
+                  </Arc>
+                  <Arc Process="yes">
+                    <EndPoint X="203.5714" Y="158.5457" Z="0"/>
+                    <PointOnArc X="201.1284" Y="164.2934" Z="0"/>
+                  </Arc>
+                  <Line Process="yes">
+                    <EndPoint X="203.5714" Y="141.4543" Z="0"/>
+                  </Line>
+                  <Arc Process="yes">
+                    <EndPoint X="203.5007" Y="129.9293" Z="0"/>
+                    <PointOnArc X="201.1284" Y="135.7066" Z="0"/>
+                  </Arc>
+                  <Arc Process="yes">
+                    <EndPoint X="215.0257" Y="130" Z="0"/>
+                    <PointOnArc X="209.278" Y="127.557" Z="0"/>
+                  </Arc>
+                  <Line Process="yes">
+                    <EndPoint X="227.8314" Y="130" Z="0"/>
+                  </Line>
+                  <Arc Process="yes">
+                    <EndPoint X="239.3564" Y="129.9293" Z="0"/>
+                    <PointOnArc X="233.5792" Y="127.557" Z="0"/>
+                  </Arc>
+                  <Arc Process="yes">
+                    <EndPoint X="239.2857" Y="141.4543" Z="0"/>
+                    <PointOnArc X="241.7287" Y="135.7066" Z="0"/>
+                  </Arc>
+                  <Line Process="yes">
+                    <EndPoint X="239.2857" Y="158.5457" Z="0"/>
+                  </Line>
+                  <Arc Process="yes">
+                    <EndPoint X="239.3564" Y="170.0707" Z="0"/>
+                    <PointOnArc X="241.7287" Y="164.2934" Z="0"/>
+                  </Arc>
+                  <Arc Process="yes">
+                    <EndPoint X="227.8314" Y="170" Z="0"/>
+                    <PointOnArc X="233.5792" Y="172.443" Z="0"/>
+                  </Arc>
+                </Contour>
+              </Aperture>
+              <Aperture Process="yes">
+                <Contour>
+                  <StartPoint X="156.4029" Y="170" Z="0"/>
+                  <Line Process="yes">
+                    <EndPoint X="143.5971" Y="170" Z="0"/>
+                  </Line>
+                  <Arc Process="yes">
+                    <EndPoint X="132.0721" Y="170.0707" Z="0"/>
+                    <PointOnArc X="137.8494" Y="172.443" Z="0"/>
+                  </Arc>
+                  <Arc Process="yes">
+                    <EndPoint X="132.1429" Y="158.5457" Z="0"/>
+                    <PointOnArc X="129.6999" Y="164.2934" Z="0"/>
+                  </Arc>
+                  <Line Process="yes">
+                    <EndPoint X="132.1429" Y="141.4543" Z="0"/>
+                  </Line>
+                  <Arc Process="yes">
+                    <EndPoint X="132.0721" Y="129.9293" Z="0"/>
+                    <PointOnArc X="129.6999" Y="135.7066" Z="0"/>
+                  </Arc>
+                  <Arc Process="yes">
+                    <EndPoint X="143.5971" Y="130" Z="0"/>
+                    <PointOnArc X="137.8494" Y="127.557" Z="0"/>
+                  </Arc>
+                  <Line Process="yes">
+                    <EndPoint X="156.4029" Y="130" Z="0"/>
+                  </Line>
+                  <Arc Process="yes">
+                    <EndPoint X="167.9279" Y="129.9293" Z="0"/>
+                    <PointOnArc X="162.1506" Y="127.557" Z="0"/>
+                  </Arc>
+                  <Arc Process="yes">
+                    <EndPoint X="167.8571" Y="141.4543" Z="0"/>
+                    <PointOnArc X="170.3001" Y="135.7066" Z="0"/>
+                  </Arc>
+                  <Line Process="yes">
+                    <EndPoint X="167.8571" Y="158.5457" Z="0"/>
+                  </Line>
+                  <Arc Process="yes">
+                    <EndPoint X="167.9279" Y="170.0707" Z="0"/>
+                    <PointOnArc X="170.3001" Y="164.2934" Z="0"/>
+                  </Arc>
+                  <Arc Process="yes">
+                    <EndPoint X="156.4029" Y="170" Z="0"/>
+                    <PointOnArc X="162.1506" Y="172.443" Z="0"/>
+                  </Arc>
+                </Contour>
+              </Aperture>
+              <Aperture Process="yes">
+                <Contour>
+                  <StartPoint X="84.9743" Y="170" Z="0"/>
+                  <Line Process="yes">
+                    <EndPoint X="72.1686" Y="170" Z="0"/>
+                  </Line>
+                  <Arc Process="yes">
+                    <EndPoint X="60.6436" Y="170.0707" Z="0"/>
+                    <PointOnArc X="66.4208" Y="172.443" Z="0"/>
+                  </Arc>
+                  <Arc Process="yes">
+                    <EndPoint X="60.7143" Y="158.5457" Z="0"/>
+                    <PointOnArc X="58.2713" Y="164.2934" Z="0"/>
+                  </Arc>
+                  <Line Process="yes">
+                    <EndPoint X="60.7143" Y="141.4543" Z="0"/>
+                  </Line>
+                  <Arc Process="yes">
+                    <EndPoint X="60.6436" Y="129.9293" Z="0"/>
+                    <PointOnArc X="58.2713" Y="135.7066" Z="0"/>
+                  </Arc>
+                  <Arc Process="yes">
+                    <EndPoint X="72.1686" Y="130" Z="0"/>
+                    <PointOnArc X="66.4208" Y="127.557" Z="0"/>
+                  </Arc>
+                  <Line Process="yes">
+                    <EndPoint X="84.9743" Y="130" Z="0"/>
+                  </Line>
+                  <Arc Process="yes">
+                    <EndPoint X="96.4993" Y="129.9293" Z="0"/>
+                    <PointOnArc X="90.722" Y="127.557" Z="0"/>
+                  </Arc>
+                  <Arc Process="yes">
+                    <EndPoint X="96.4286" Y="141.4543" Z="0"/>
+                    <PointOnArc X="98.8716" Y="135.7066" Z="0"/>
+                  </Arc>
+                  <Line Process="yes">
+                    <EndPoint X="96.4286" Y="158.5457" Z="0"/>
+                  </Line>
+                  <Arc Process="yes">
+                    <EndPoint X="96.4993" Y="170.0707" Z="0"/>
+                    <PointOnArc X="98.8716" Y="164.2934" Z="0"/>
+                  </Arc>
+                  <Arc Process="yes">
+                    <EndPoint X="84.9743" Y="170" Z="0"/>
+                    <PointOnArc X="90.722" Y="172.443" Z="0"/>
+                  </Arc>
+                </Contour>
+              </Aperture>
+            </Apertures>
+          </Outline>
+        </Outlines>
+        <UserAttributes>
+          <UserAttribute Name="Fabricability" Value="three_axis" Type="string"/>
+        </UserAttributes>
+        <GrainDirection X="1" Y="0" Z="0" Align="no"/>
+        <ReferenceSide Side="3" Align="no"/>
+        <Processings>
+          <Text Name="PartLabel" Process="yes" ProcessID="1" ReferencePlaneID="3">
+            <StartX>20</StartX>
+            <StartY>20</StartY>
+            <Angle>0</Angle>
+            <TextHeightAuto>no</TextHeightAuto>
+            <TextHeight>25</TextHeight>
+            <Text>#1 base</Text>
+          </Text>
+        </Processings>
+      </Part>
+      <Part SingleMemberNumber="2" OrderNumber="2" Designation="upright" Annotation="FacePlanarElement" Count="1" Length="290" Height="40" Width="250" ProcessingQuality="automatic">
+        <Transformations>
+          <Transformation GUID="{184B9A33-6729-4F74-B6AD-627CDD78CDDB}">
+            <Position>
+              <ReferencePoint X="130" Y="25" Z="0"/>
+              <XVector X="0" Y="0" Z="1"/>
+              <YVector X="1" Y="0" Z="0"/>
+            </Position>
+          </Transformation>
+        </Transformations>
+        <Outlines>
+          <Outline ReferencePlaneID="3" Process="yes">
+            <Contour>
+              <StartPoint X="40" Y="214.2857" Z="0"/>
+              <Line Process="yes">
+                <EndPoint X="0" Y="214.2857" Z="0"/>
+              </Line>
+              <Line Process="yes">
+                <EndPoint X="0" Y="178.5714" Z="0"/>
+              </Line>
+              <Line Process="yes">
+                <EndPoint X="40" Y="178.5714" Z="0"/>
+              </Line>
+              <Line Process="yes">
+                <EndPoint X="40" Y="142.8571" Z="0"/>
+              </Line>
+              <Line Process="yes">
+                <EndPoint X="0" Y="142.8571" Z="0"/>
+              </Line>
+              <Line Process="yes">
+                <EndPoint X="0" Y="107.1429" Z="0"/>
+              </Line>
+              <Line Process="yes">
+                <EndPoint X="40" Y="107.1429" Z="0"/>
+              </Line>
+              <Line Process="yes">
+                <EndPoint X="40" Y="71.4286" Z="0"/>
+              </Line>
+              <Line Process="yes">
+                <EndPoint X="0" Y="71.4286" Z="0"/>
+              </Line>
+              <Line Process="yes">
+                <EndPoint X="0" Y="35.7143" Z="0"/>
+              </Line>
+              <Line Process="yes">
+                <EndPoint X="40" Y="35.7143" Z="0"/>
+              </Line>
+              <Line Process="yes">
+                <EndPoint X="40" Y="0" Z="0"/>
+              </Line>
+              <Line Process="yes">
+                <EndPoint X="290" Y="0" Z="0"/>
+              </Line>
+              <Line Process="yes">
+                <EndPoint X="290" Y="250" Z="0"/>
+              </Line>
+              <Line Process="yes">
+                <EndPoint X="40" Y="250" Z="0"/>
+              </Line>
+              <Line Process="yes">
+                <EndPoint X="40" Y="214.2857" Z="0"/>
+              </Line>
+            </Contour>
+          </Outline>
+        </Outlines>
+        <UserAttributes>
+          <UserAttribute Name="Fabricability" Value="three_axis" Type="string"/>
+        </UserAttributes>
+        <GrainDirection X="1" Y="0" Z="0" Align="no"/>
+        <ReferenceSide Side="3" Align="no"/>
+        <Processings>
+          <Text Name="PartLabel" Process="yes" ProcessID="1" ReferencePlaneID="3">
+            <StartX>20</StartX>
+            <StartY>20</StartY>
+            <Angle>0</Angle>
+            <TextHeightAuto>no</TextHeightAuto>
+            <TextHeight>25</TextHeight>
+            <Text>#2 upright</Text>
+          </Text>
+        </Processings>
+      </Part>
+    </Parts>
+  </Project>
+</BTLx>

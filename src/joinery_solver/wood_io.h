@@ -34,6 +34,12 @@ load_obj(const std::string& dataset_name, double duplicate_points_tolerance = 0.
 /// `data/output/pb/<name>.pb`, with the directory created; "live" is the file laika_viewer watches.
 std::string pb_path(const std::string& name);
 
+/// `data/output/btlx/<name>.btlx`, with the directory created.
+std::string btlx_path(const std::string& name);
+
+/// `data/output/btl/<name>.btl`, with the directory created.
+std::string btl_path(const std::string& name);
+
 /// `<pb>_meta.txt` and `<pb>_coords.txt` beside a dataset's .pb: every plate's merged outlines, the parity record a refactor is diffed against.
 void write_parity_dumps(const WoodSession& scene, const std::filesystem::path& pb);
 

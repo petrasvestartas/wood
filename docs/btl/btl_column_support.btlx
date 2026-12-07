@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<BTLx xmlns="https://www.design2machine.com" Version="2.2.0" Language="en" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="https://www.design2machine.com https://www.design2machine.com/btlx/BTLx_2_2_0.xsd">
+  <FileHistory>
+    <InitialExportProgram CompanyName="TimberCraft" ProgramName="wood" ProgramVersion="0.1.0" FileName="btl_column_support.btlx"/>
+  </FileHistory>
+  <Project Name="btl_column_support" GUID="{67FE9FCF-DFEA-4024-84AC-8976CB591E9B}" ProcessingQuality="automatic" Recess="automatic">
+    <Parts>
+      <Part SingleMemberNumber="1" OrderNumber="1" Designation="column" Annotation="EdgeStraightElement" Count="1" Length="412" Height="220" Width="220" ProcessingQuality="automatic">
+        <Transformations>
+          <Transformation GUID="{7D7C5B89-9101-4411-9CFC-9FD8EB589BE8}">
+            <Position>
+              <ReferencePoint X="110" Y="-110" Z="138"/>
+              <XVector X="0" Y="0" Z="1"/>
+              <YVector X="0" Y="1" Z="0"/>
+            </Position>
+          </Transformation>
+        </Transformations>
+        <UserAttributes>
+          <UserAttribute Name="Fabricability" Value="five_axis" Type="string"/>
+        </UserAttributes>
+        <GrainDirection X="1" Y="0" Z="0" Align="no"/>
+        <ReferenceSide Side="3" Align="no"/>
+        <Processings>
+          <Drilling Name="Drilling" Process="yes" ProcessID="1" ReferencePlaneID="5" Comment="Drillings">
+            <StartX>87.6603</StartX>
+            <StartY>110</StartY>
+            <Angle>0</Angle>
+            <Inclination>77.5</Inclination>
+            <DepthLimited>no</DepthLimited>
+            <Depth>395.4102</Depth>
+            <Diameter>8</Diameter>
+          </Drilling>
+          <Drilling Name="Drilling" Process="yes" ProcessID="2" ReferencePlaneID="5" Comment="Drillings">
+            <StartX>121.1698</StartX>
+            <StartY>129.3467</StartY>
+            <Angle>120</Angle>
+            <Inclination>77.5</Inclination>
+            <DepthLimited>no</DepthLimited>
+            <Depth>412</Depth>
+            <Diameter>8</Diameter>
+          </Drilling>
+          <Drilling Name="Drilling" Process="yes" ProcessID="3" ReferencePlaneID="5" Comment="Drillings">
+            <StartX>121.1698</StartX>
+            <StartY>90.6533</StartY>
+            <Angle>240</Angle>
+            <Inclination>77.5</Inclination>
+            <DepthLimited>no</DepthLimited>
+            <Depth>412</Depth>
+            <Diameter>8</Diameter>
+          </Drilling>
+          <Drilling Name="Counterbore" Process="yes" ProcessID="4" ReferencePlaneID="5" Comment="support">
+            <StartX>109.9755</StartX>
+            <StartY>110</StartY>
+            <Angle>0</Angle>
+            <Inclination>90</Inclination>
+            <DepthLimited>yes</DepthLimited>
+            <Depth>12</Depth>
+            <Diameter>106</Diameter>
+          </Drilling>
+          <Text Name="PartLabel" Process="yes" ProcessID="5" ReferencePlaneID="3">
+            <StartX>20</StartX>
+            <StartY>20</StartY>
+            <Angle>0</Angle>
+            <TextHeightAuto>no</TextHeightAuto>
+            <TextHeight>25</TextHeight>
+            <Text>#1 column</Text>
+          </Text>
+        </Processings>
+      </Part>
+    </Parts>
+  </Project>
+</BTLx>

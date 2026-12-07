@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<BTLx xmlns="https://www.design2machine.com" Version="2.2.0" Language="en" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="https://www.design2machine.com https://www.design2machine.com/btlx/BTLx_2_2_0.xsd">
+  <FileHistory>
+    <InitialExportProgram CompanyName="TimberCraft" ProgramName="wood" ProgramVersion="0.1.0" FileName="btl_half_lap_splice.btlx"/>
+  </FileHistory>
+  <Project Name="btl_half_lap_splice" GUID="{49172BB8-6E29-4EC6-A9B2-349715933EF1}" ProcessingQuality="automatic" Recess="automatic">
+    <Parts>
+      <Part SingleMemberNumber="1" OrderNumber="1" Designation="half_lap_splice_member" Annotation="EdgeStraightElement" Count="1" Length="300" Height="120" Width="120" ProcessingQuality="automatic">
+        <Transformations>
+          <Transformation GUID="{2BBFD164-FD6C-461B-9E31-64F5C82A1CB8}">
+            <Position>
+              <ReferencePoint X="-60" Y="60" Z="-60"/>
+              <XVector X="1" Y="0" Z="0"/>
+              <YVector X="0" Y="0" Z="1"/>
+            </Position>
+          </Transformation>
+        </Transformations>
+        <UserAttributes>
+          <UserAttribute Name="Fabricability" Value="three_axis" Type="string"/>
+        </UserAttributes>
+        <GrainDirection X="1" Y="0" Z="0" Align="no"/>
+        <ReferenceSide Side="3" Align="no"/>
+        <Processings>
+          <Lap Name="half_lap_splice" Process="yes" ProcessID="1" ReferencePlaneID="1" Comment="half_lap_splice">
+            <Orientation>start</Orientation>
+            <StartX>0</StartX>
+            <StartY>0</StartY>
+            <Angle>90</Angle>
+            <Inclination>90</Inclination>
+            <Slope>0</Slope>
+            <Length>120</Length>
+            <Width>120</Width>
+            <Depth>60</Depth>
+            <MachiningLimits FaceLimitedStart="no" FaceLimitedEnd="yes" FaceLimitedFront="no" FaceLimitedBack="no" FaceLimitedTop="no" FaceLimitedBottom="yes"/>
+          </Lap>
+          <Text Name="PartLabel" Process="yes" ProcessID="2" ReferencePlaneID="3">
+            <StartX>20</StartX>
+            <StartY>20</StartY>
+            <Angle>0</Angle>
+            <TextHeightAuto>no</TextHeightAuto>
+            <TextHeight>18</TextHeight>
+            <Text>#1 half_lap_splice_member</Text>
+          </Text>
+        </Processings>
+      </Part>
+      <Part SingleMemberNumber="2" OrderNumber="2" Designation="half_lap_splice_carrier" Annotation="EdgeStraightElement" Count="1" Length="300" Height="120" Width="120" ProcessingQuality="automatic">
+        <Transformations>
+          <Transformation GUID="{C77140E8-AE30-461A-A2B8-E1A239034524}">
+            <Position>
+              <ReferencePoint X="-240" Y="60" Z="-60"/>
+              <XVector X="1" Y="0" Z="0"/>
+              <YVector X="0" Y="0" Z="1"/>
+            </Position>
+          </Transformation>
+        </Transformations>
+        <UserAttributes>
+          <UserAttribute Name="Fabricability" Value="three_axis" Type="string"/>
+        </UserAttributes>
+        <GrainDirection X="1" Y="0" Z="0" Align="no"/>
+        <ReferenceSide Side="3" Align="no"/>
+        <Processings>
+          <Lap Name="half_lap_splice" Process="yes" ProcessID="1" ReferencePlaneID="3" Comment="half_lap_splice">
+            <Orientation>start</Orientation>
+            <StartX>180</StartX>
+            <StartY>0</StartY>
+            <Angle>90</Angle>
+            <Inclination>90</Inclination>
+            <Slope>0</Slope>
+            <Length>120</Length>
+            <Width>120</Width>
+            <Depth>60</Depth>
+            <MachiningLimits FaceLimitedStart="yes" FaceLimitedEnd="no" FaceLimitedFront="no" FaceLimitedBack="no" FaceLimitedTop="no" FaceLimitedBottom="yes"/>
+          </Lap>
+          <Text Name="PartLabel" Process="yes" ProcessID="2" ReferencePlaneID="3">
+            <StartX>20</StartX>
+            <StartY>20</StartY>
+            <Angle>0</Angle>
+            <TextHeightAuto>no</TextHeightAuto>
+            <TextHeight>18</TextHeight>
+            <Text>#2 half_lap_splice_carrier</Text>
+          </Text>
+        </Processings>
+      </Part>
+    </Parts>
+  </Project>
+</BTLx>

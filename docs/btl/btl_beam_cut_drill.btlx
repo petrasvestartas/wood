@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<BTLx xmlns="https://www.design2machine.com" Version="2.2.0" Language="en" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="https://www.design2machine.com https://www.design2machine.com/btlx/BTLx_2_2_0.xsd">
+  <FileHistory>
+    <InitialExportProgram CompanyName="TimberCraft" ProgramName="wood" ProgramVersion="0.1.0" FileName="btl_beam_cut_drill.btlx"/>
+  </FileHistory>
+  <Project Name="btl_beam_cut_drill" GUID="{B133C246-D8B2-4BBC-A518-2BD2B27C180B}" ProcessingQuality="automatic" Recess="automatic">
+    <Parts>
+      <Part SingleMemberNumber="1" OrderNumber="1" Designation="beam" Annotation="EdgeStraightElement" Count="1" Length="600" Height="240" Width="240" ProcessingQuality="automatic">
+        <Transformations>
+          <Transformation GUID="{60A23721-C9B0-4C11-85D2-2E62271241D4}">
+            <Position>
+              <ReferencePoint X="0" Y="120" Z="-120"/>
+              <XVector X="1" Y="0" Z="0"/>
+              <YVector X="0" Y="0" Z="1"/>
+            </Position>
+          </Transformation>
+        </Transformations>
+        <UserAttributes>
+          <UserAttribute Name="Fabricability" Value="five_axis" Type="string"/>
+        </UserAttributes>
+        <GrainDirection X="1" Y="0" Z="0" Align="no"/>
+        <ReferenceSide Side="3" Align="no"/>
+        <Processings>
+          <JackRafterCut Name="JackRafterCut" Process="yes" ProcessID="1" ReferencePlaneID="3" Comment="PlaneCut">
+            <Orientation>end</Orientation>
+            <StartX>419.7647</StartX>
+            <StartY>0</StartY>
+            <StartDepth>0</StartDepth>
+            <Angle>106.3895</Angle>
+            <Inclination>117.4377</Inclination>
+          </JackRafterCut>
+          <Drilling Name="Drilling" Process="yes" ProcessID="2" ReferencePlaneID="3" Comment="Drillings">
+            <StartX>205</StartX>
+            <StartY>75</StartY>
+            <Angle>146.3099</Angle>
+            <Inclination>58.9973</Inclination>
+            <DepthLimited>no</DepthLimited>
+            <Depth>240</Depth>
+            <Diameter>36</Diameter>
+          </Drilling>
+          <Text Name="PartLabel" Process="yes" ProcessID="3" ReferencePlaneID="3">
+            <StartX>20</StartX>
+            <StartY>20</StartY>
+            <Angle>0</Angle>
+            <TextHeightAuto>no</TextHeightAuto>
+            <TextHeight>25</TextHeight>
+            <Text>#1 beam</Text>
+          </Text>
+        </Processings>
+      </Part>
+    </Parts>
+  </Project>
+</BTLx>

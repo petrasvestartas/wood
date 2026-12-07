@@ -22,6 +22,7 @@
 #include "wood_assembly_module.h"
 #include "wood_interaction.h"
 #include "wood_io.h"
+#include "wood_btl.h"
 #include "wood_view.h"
 
 using namespace laika_cpp;
@@ -46,6 +47,8 @@ std::vector<wood_session::InteractionFeaturePlate> get_connection_zones(
 namespace wood_session {
 
 using io::pb_path;
+using io::btlx_path;
+using io::btl_path;
 
 /// True when the stored element is a T.
 template <class T> bool is_type(const Element& element) {
@@ -257,6 +260,22 @@ public:
 
     /// Puts every element's base plane, hidden, in an `attributes` group under the element.
     void sync_attributes();
+
+    // ═══════════════════════════════════════════════════════════════════════════
+    // Fabrication (BTLx and BTL 10.6)
+    // ═══════════════════════════════════════════════════════════════════════════
+
+    /// Schema-valid BTLx XML text for every timber member, connector part and joint processing.
+    std::string btlx_dumps(const BtlOptions& options = BtlOptions()) const;
+
+    /// Writes btlx_dumps() to a .btlx file.
+    void btlx_dump(const std::string& filename, const BtlOptions& options = BtlOptions()) const;
+
+    /// Classic BTL V10.6 fixed-point ASCII text for every timber member, connector part and joint processing.
+    std::string btl_dumps(const BtlOptions& options = BtlOptions()) const;
+
+    /// Writes btl_dumps() to a .btl file.
+    void btl_dump(const std::string& filename, const BtlOptions& options = BtlOptions()) const;
 
     // ═══════════════════════════════════════════════════════════════════════════
     // String

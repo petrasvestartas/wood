@@ -1,0 +1,169 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<BTLx xmlns="https://www.design2machine.com" Version="2.2.0" Language="en" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="https://www.design2machine.com https://www.design2machine.com/btlx/BTLx_2_2_0.xsd">
+  <FileHistory>
+    <InitialExportProgram CompanyName="TimberCraft" ProgramName="wood" ProgramVersion="0.1.0" FileName="btl_plate_outplane_fingers.btlx"/>
+  </FileHistory>
+  <Project Name="btl_plate_outplane_fingers" GUID="{5BE96AC9-6CF1-47DC-A469-A25EC65A713B}" ProcessingQuality="automatic" Recess="automatic">
+    <Parts>
+      <Part SingleMemberNumber="1" OrderNumber="1" Designation="floor_plate" Annotation="FacePlanarElement" Count="1" Length="400" Height="40" Width="150" ProcessingQuality="automatic">
+        <Transformations>
+          <Transformation GUID="{C2DACD8A-623F-4288-8648-2819AE0A0388}">
+            <Position>
+              <ReferencePoint X="0" Y="0" Z="0"/>
+              <XVector X="0" Y="1" Z="0"/>
+              <YVector X="0" Y="0" Z="1"/>
+            </Position>
+          </Transformation>
+        </Transformations>
+        <Outlines>
+          <Outline ReferencePlaneID="3" Process="yes">
+            <Contour>
+              <StartPoint X="0" Y="150" Z="0"/>
+              <Line Process="yes">
+                <EndPoint X="0" Y="40" Z="0"/>
+              </Line>
+              <Line Process="yes">
+                <EndPoint X="119.7195" Y="40" Z="0"/>
+              </Line>
+              <Arc Process="yes">
+                <EndPoint X="133.4177" Y="40.0537" Z="0"/>
+                <PointOnArc X="126.5538" Y="43.8025" Z="0"/>
+              </Arc>
+              <Arc Process="yes">
+                <EndPoint X="127.5763" Y="27.6634" Z="0"/>
+                <PointOnArc X="133.9122" Y="32.2485" Z="0"/>
+              </Arc>
+              <Line Process="yes">
+                <EndPoint X="114.6667" Y="0" Z="0"/>
+              </Line>
+              <Line Process="yes">
+                <EndPoint X="266.6667" Y="0" Z="0"/>
+              </Line>
+              <Line Process="yes">
+                <EndPoint X="253.7571" Y="27.6634" Z="0"/>
+              </Line>
+              <Arc Process="yes">
+                <EndPoint X="247.9157" Y="40.0537" Z="0"/>
+                <PointOnArc X="247.4212" Y="32.2485" Z="0"/>
+              </Arc>
+              <Arc Process="yes">
+                <EndPoint X="261.6138" Y="40" Z="0"/>
+                <PointOnArc X="254.7795" Y="43.8025" Z="0"/>
+              </Arc>
+              <Line Process="yes">
+                <EndPoint X="400" Y="40" Z="0"/>
+              </Line>
+              <Line Process="yes">
+                <EndPoint X="400" Y="150" Z="0"/>
+              </Line>
+              <Line Process="yes">
+                <EndPoint X="0" Y="150" Z="0"/>
+              </Line>
+            </Contour>
+          </Outline>
+        </Outlines>
+        <UserAttributes>
+          <UserAttribute Name="Fabricability" Value="three_axis" Type="string"/>
+        </UserAttributes>
+        <GrainDirection X="1" Y="0" Z="0" Align="no"/>
+        <ReferenceSide Side="3" Align="no"/>
+        <Processings>
+          <Text Name="PartLabel" Process="yes" ProcessID="1" ReferencePlaneID="3">
+            <StartX>20</StartX>
+            <StartY>20</StartY>
+            <Angle>0</Angle>
+            <TextHeightAuto>no</TextHeightAuto>
+            <TextHeight>22.5</TextHeight>
+            <Text>#1 floor_plate</Text>
+          </Text>
+        </Processings>
+      </Part>
+      <Part SingleMemberNumber="2" OrderNumber="2" Designation="wall_plate" Annotation="FacePlanarElement" Count="1" Length="400" Height="40" Width="150" ProcessingQuality="automatic">
+        <Transformations>
+          <Transformation GUID="{83528A82-B321-4993-9E33-063AAA6A4B84}">
+            <Position>
+              <ReferencePoint X="150" Y="0" Z="0"/>
+              <XVector X="0" Y="1" Z="0"/>
+              <YVector X="-1" Y="0" Z="0"/>
+            </Position>
+          </Transformation>
+        </Transformations>
+        <Outlines>
+          <Outline ReferencePlaneID="3" Process="yes">
+            <DualContour>
+              <PrincipalContour>
+                <StartPoint X="0" Y="0" Z="0"/>
+                <Line Process="yes">
+                  <EndPoint X="400" Y="0" Z="0"/>
+                </Line>
+                <Line Process="yes">
+                  <EndPoint X="400" Y="150" Z="0"/>
+                </Line>
+                <Line Process="yes">
+                  <EndPoint X="248" Y="150" Z="0"/>
+                </Line>
+                <Line Process="yes">
+                  <EndPoint X="248" Y="110" Z="0"/>
+                </Line>
+                <Line Process="yes">
+                  <EndPoint X="133.3333" Y="110" Z="0"/>
+                </Line>
+                <Line Process="yes">
+                  <EndPoint X="133.3333" Y="150" Z="0"/>
+                </Line>
+                <Line Process="yes">
+                  <EndPoint X="0" Y="150" Z="0"/>
+                </Line>
+                <Line Process="yes">
+                  <EndPoint X="0" Y="0" Z="0"/>
+                </Line>
+              </PrincipalContour>
+              <AssociatedContour>
+                <StartPoint X="0" Y="0" Z="-40"/>
+                <Line>
+                  <EndPoint X="400" Y="0" Z="-40"/>
+                </Line>
+                <Line>
+                  <EndPoint X="400" Y="150" Z="-40"/>
+                </Line>
+                <Line>
+                  <EndPoint X="266.6667" Y="150" Z="-40"/>
+                </Line>
+                <Line>
+                  <EndPoint X="266.6667" Y="110" Z="-40"/>
+                </Line>
+                <Line>
+                  <EndPoint X="114.6667" Y="110" Z="-40"/>
+                </Line>
+                <Line>
+                  <EndPoint X="114.6667" Y="150" Z="-40"/>
+                </Line>
+                <Line>
+                  <EndPoint X="0" Y="150" Z="-40"/>
+                </Line>
+                <Line>
+                  <EndPoint X="0" Y="0" Z="-40"/>
+                </Line>
+              </AssociatedContour>
+            </DualContour>
+          </Outline>
+        </Outlines>
+        <UserAttributes>
+          <UserAttribute Name="Fabricability" Value="five_axis" Type="string"/>
+        </UserAttributes>
+        <GrainDirection X="1" Y="0" Z="0" Align="no"/>
+        <ReferenceSide Side="3" Align="no"/>
+        <Processings>
+          <Text Name="PartLabel" Process="yes" ProcessID="1" ReferencePlaneID="3">
+            <StartX>20</StartX>
+            <StartY>20</StartY>
+            <Angle>0</Angle>
+            <TextHeightAuto>no</TextHeightAuto>
+            <TextHeight>22.5</TextHeight>
+            <Text>#2 wall_plate</Text>
+          </Text>
+        </Processings>
+      </Part>
+    </Parts>
+  </Project>
+</BTLx>

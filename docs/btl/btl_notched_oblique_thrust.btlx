@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<BTLx xmlns="https://www.design2machine.com" Version="2.2.0" Language="en" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="https://www.design2machine.com https://www.design2machine.com/btlx/BTLx_2_2_0.xsd">
+  <FileHistory>
+    <InitialExportProgram CompanyName="TimberCraft" ProgramName="wood" ProgramVersion="0.1.0" FileName="btl_notched_oblique_thrust.btlx"/>
+  </FileHistory>
+  <Project Name="btl_notched_oblique_thrust" GUID="{3A67B674-914F-489F-A183-F395A72D0CBB}" ProcessingQuality="automatic" Recess="automatic">
+    <Parts>
+      <Part SingleMemberNumber="1" OrderNumber="1" Designation="notched_oblique_thrust_member" Annotation="EdgeStraightElement" Count="1" Length="558.3244" Height="120" Width="120" StartOffset="180" EndOffset="180" ProcessingQuality="automatic">
+        <Transformations>
+          <Transformation GUID="{82C87DBA-BC41-4D62-997C-83B8E5FA2910}">
+            <Position>
+              <ReferencePoint X="161.6644" Y="-60" Z="-99.3207"/>
+              <XVector X="-0.6428" Y="0" Z="0.766"/>
+              <YVector X="0" Y="1" Z="0"/>
+            </Position>
+          </Transformation>
+        </Transformations>
+        <UserAttributes>
+          <UserAttribute Name="Fabricability" Value="three_axis" Type="string"/>
+        </UserAttributes>
+        <GrainDirection X="1" Y="0" Z="0" Align="no"/>
+        <ReferenceSide Side="3" Align="no"/>
+        <Processings>
+          <JackRafterCut Name="notched_oblique_thrust" Process="yes" ProcessID="1" ReferencePlaneID="1" Comment="notched_oblique_thrust">
+            <Orientation>start</Orientation>
+            <StartX>207.9785</StartX>
+            <StartY>0</StartY>
+            <StartDepth>0</StartDepth>
+            <Angle>115</Angle>
+            <Inclination>90</Inclination>
+          </JackRafterCut>
+          <JackRafterCut Name="notched_oblique_thrust" Process="yes" ProcessID="2" ReferencePlaneID="3" Comment="notched_oblique_thrust">
+            <Orientation>start</Orientation>
+            <StartX>308.6704</StartX>
+            <StartY>0</StartY>
+            <StartDepth>0</StartDepth>
+            <Angle>139.3692</Angle>
+            <Inclination>90</Inclination>
+          </JackRafterCut>
+          <Text Name="PartLabel" Process="yes" ProcessID="3" ReferencePlaneID="3">
+            <StartX>20</StartX>
+            <StartY>20</StartY>
+            <Angle>0</Angle>
+            <TextHeightAuto>no</TextHeightAuto>
+            <TextHeight>18</TextHeight>
+            <Text>#1 notched_oblique_thrust_member</Text>
+          </Text>
+        </Processings>
+      </Part>
+      <Part SingleMemberNumber="2" OrderNumber="2" Designation="notched_oblique_thrust_carrier" Annotation="EdgeStraightElement" Count="1" Length="540" Height="120" Width="120" ProcessingQuality="automatic">
+        <Transformations>
+          <Transformation GUID="{7276420B-034E-46DE-A1D9-41835B91CA69}">
+            <Position>
+              <ReferencePoint X="-270" Y="-60" Z="-60"/>
+              <XVector X="1" Y="0" Z="0"/>
+              <YVector X="0" Y="1" Z="0"/>
+            </Position>
+          </Transformation>
+        </Transformations>
+        <UserAttributes>
+          <UserAttribute Name="Fabricability" Value="three_axis" Type="string"/>
+        </UserAttributes>
+        <GrainDirection X="1" Y="0" Z="0" Align="no"/>
+        <ReferenceSide Side="3" Align="no"/>
+        <Processings>
+          <MillContour Name="notched_oblique_thrust" Process="yes" ProcessID="1" ReferencePlaneID="1" Comment="notched_oblique_thrust" CounterSink="no" ToolPosition="left">
+            <Contour DepthBounded="no" Depth="120" Inclination="0">
+              <StartPoint X="141.3296" Y="120" Z="0"/>
+              <Line Recess="noPassOver" FaceLimited="yes">
+                <EndPoint X="286.7871" Y="96" Z="0"/>
+              </Line>
+              <Line Recess="noPassOver" FaceLimited="yes">
+                <EndPoint X="297.9785" Y="120" Z="0"/>
+              </Line>
+              <Line Recess="noPassOver" FaceLimited="no">
+                <EndPoint X="141.3296" Y="120" Z="0"/>
+              </Line>
+              <MachiningLimits FaceLimitedTop="no" FaceLimitedBottom="no"/>
+            </Contour>
+          </MillContour>
+          <SawCut Name="Kerf_B2" Process="yes" ProcessID="2" ReferencePlaneID="3" Comment="notched_oblique_thrust" ToolPosition="center">
+            <StartX>297.9785</StartX>
+            <StartY>0</StartY>
+            <StartDepth>0</StartDepth>
+            <Angle>90</Angle>
+            <Inclination>90</Inclination>
+            <Bevel>0</Bevel>
+            <Length>120</Length>
+            <Depth>50</Depth>
+          </SawCut>
+          <Text Name="PartLabel" Process="yes" ProcessID="3" ReferencePlaneID="3">
+            <StartX>20</StartX>
+            <StartY>20</StartY>
+            <Angle>0</Angle>
+            <TextHeightAuto>no</TextHeightAuto>
+            <TextHeight>18</TextHeight>
+            <Text>#2 notched_oblique_thrust_carrier</Text>
+          </Text>
+        </Processings>
+      </Part>
+    </Parts>
+  </Project>
+</BTLx>

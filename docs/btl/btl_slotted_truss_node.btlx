@@ -1,0 +1,270 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<BTLx xmlns="https://www.design2machine.com" Version="2.2.0" Language="en" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="https://www.design2machine.com https://www.design2machine.com/btlx/BTLx_2_2_0.xsd">
+  <FileHistory>
+    <InitialExportProgram CompanyName="TimberCraft" ProgramName="wood" ProgramVersion="0.1.0" FileName="btl_slotted_truss_node.btlx"/>
+  </FileHistory>
+  <Project Name="btl_slotted_truss_node" GUID="{A70E17EB-2352-4C44-B196-7A7B3C8B54AE}" ProcessingQuality="automatic" Recess="automatic">
+    <Parts>
+      <Part SingleMemberNumber="1" OrderNumber="1" Designation="chord" Annotation="EdgeStraightElement" Count="1" Length="900" Height="160" Width="160" ProcessingQuality="automatic">
+        <Transformations>
+          <Transformation GUID="{FD7DB74F-8043-4531-8348-57841DD69689}">
+            <Position>
+              <ReferencePoint X="-450" Y="80" Z="-80"/>
+              <XVector X="1" Y="0" Z="0"/>
+              <YVector X="0" Y="0" Z="1"/>
+            </Position>
+          </Transformation>
+        </Transformations>
+        <UserAttributes>
+          <UserAttribute Name="Fabricability" Value="five_axis" Type="string"/>
+        </UserAttributes>
+        <GrainDirection X="1" Y="0" Z="0" Align="no"/>
+        <ReferenceSide Side="3" Align="no"/>
+        <UserReferencePlanes>
+          <UserReferencePlane ID="100">
+            <Position>
+              <ReferencePoint X="270" Y="73" Z="0"/>
+              <XVector X="1" Y="0" Z="0"/>
+              <YVector X="0" Y="0" Z="1"/>
+            </Position>
+          </UserReferencePlane>
+        </UserReferencePlanes>
+        <Processings>
+          <Drilling Name="Drilling" Process="yes" ProcessID="1" ReferencePlaneID="1" Comment="Drillings">
+            <StartX>342</StartX>
+            <StartY>44</StartY>
+            <Angle>0</Angle>
+            <Inclination>90</Inclination>
+            <DepthLimited>no</DepthLimited>
+            <Depth>160</Depth>
+            <Diameter>14</Diameter>
+          </Drilling>
+          <Drilling Name="Drilling" Process="yes" ProcessID="2" ReferencePlaneID="1" Comment="Drillings">
+            <StartX>342</StartX>
+            <StartY>116</StartY>
+            <Angle>0</Angle>
+            <Inclination>90</Inclination>
+            <DepthLimited>no</DepthLimited>
+            <Depth>160</Depth>
+            <Diameter>14</Diameter>
+          </Drilling>
+          <Drilling Name="Drilling" Process="yes" ProcessID="3" ReferencePlaneID="1" Comment="Drillings">
+            <StartX>558</StartX>
+            <StartY>116</StartY>
+            <Angle>0</Angle>
+            <Inclination>90</Inclination>
+            <DepthLimited>no</DepthLimited>
+            <Depth>160</Depth>
+            <Diameter>14</Diameter>
+          </Drilling>
+          <Drilling Name="Drilling" Process="yes" ProcessID="4" ReferencePlaneID="1" Comment="Drillings">
+            <StartX>558</StartX>
+            <StartY>44</StartY>
+            <Angle>0</Angle>
+            <Inclination>90</Inclination>
+            <DepthLimited>no</DepthLimited>
+            <Depth>160</Depth>
+            <Diameter>14</Diameter>
+          </Drilling>
+          <MillContour Name="connector_gusset_pins" Process="yes" ProcessID="5" ReferencePlaneID="100" Comment="connector_gusset_pins" CounterSink="no" ToolPosition="left">
+            <Contour DepthBounded="yes" Depth="14" Inclination="0">
+              <StartPoint X="0" Y="0" Z="0"/>
+              <Line Recess="noPassOver" FaceLimited="no">
+                <EndPoint X="360" Y="0" Z="0"/>
+              </Line>
+              <Line Recess="noPassOver" FaceLimited="yes">
+                <EndPoint X="360" Y="138.1272" Z="0"/>
+              </Line>
+              <Arc Recess="noPassOver" FaceLimited="yes">
+                <EndPoint X="360.0944" Y="145.0329" Z="0"/>
+                <PointOnArc X="360.6558" Y="141.5717" Z="0"/>
+              </Arc>
+              <Arc Recess="noPassOver" FaceLimited="yes">
+                <EndPoint X="355.7293" Y="150.3848" Z="0"/>
+                <PointOnArc X="358.3835" Y="148.0935" Z="0"/>
+              </Arc>
+              <Line Recess="noPassOver" FaceLimited="yes">
+                <EndPoint X="348.1034" Y="160" Z="0"/>
+              </Line>
+              <Line Recess="noPassOver" FaceLimited="no">
+                <EndPoint X="11.8966" Y="160" Z="0"/>
+              </Line>
+              <Line Recess="noPassOver" FaceLimited="yes">
+                <EndPoint X="4.2707" Y="150.3848" Z="0"/>
+              </Line>
+              <Arc Recess="noPassOver" FaceLimited="yes">
+                <EndPoint X="-0.0944" Y="145.0329" Z="0"/>
+                <PointOnArc X="1.6165" Y="148.0935" Z="0"/>
+              </Arc>
+              <Arc Recess="noPassOver" FaceLimited="yes">
+                <EndPoint X="0" Y="138.1272" Z="0"/>
+                <PointOnArc X="-0.6558" Y="141.5717" Z="0"/>
+              </Arc>
+              <Line Recess="noPassOver" FaceLimited="yes">
+                <EndPoint X="0" Y="0" Z="0"/>
+              </Line>
+              <MachiningLimits FaceLimitedTop="yes" FaceLimitedBottom="yes"/>
+            </Contour>
+          </MillContour>
+          <Text Name="PartLabel" Process="yes" ProcessID="6" ReferencePlaneID="3">
+            <StartX>20</StartX>
+            <StartY>20</StartY>
+            <Angle>0</Angle>
+            <TextHeightAuto>no</TextHeightAuto>
+            <TextHeight>24</TextHeight>
+            <Text>#1 chord</Text>
+          </Text>
+        </Processings>
+      </Part>
+      <Part SingleMemberNumber="2" OrderNumber="2" Designation="web" Annotation="EdgeStraightElement" Count="1" Length="410" Height="160" Width="160" ProcessingQuality="automatic">
+        <Transformations>
+          <Transformation GUID="{75EC6BA2-17F2-45C3-AF9A-A40756C0A893}">
+            <Position>
+              <ReferencePoint X="-80" Y="110" Z="-80"/>
+              <XVector X="0" Y="1" Z="0"/>
+              <YVector X="0" Y="0" Z="1"/>
+            </Position>
+          </Transformation>
+        </Transformations>
+        <UserAttributes>
+          <UserAttribute Name="Fabricability" Value="three_axis" Type="string"/>
+        </UserAttributes>
+        <GrainDirection X="1" Y="0" Z="0" Align="no"/>
+        <ReferenceSide Side="3" Align="no"/>
+        <Processings>
+          <Drilling Name="Drilling" Process="yes" ProcessID="1" ReferencePlaneID="1" Comment="Drillings">
+            <StartX>38</StartX>
+            <StartY>116</StartY>
+            <Angle>0</Angle>
+            <Inclination>90</Inclination>
+            <DepthLimited>no</DepthLimited>
+            <Depth>160</Depth>
+            <Diameter>14</Diameter>
+          </Drilling>
+          <Drilling Name="Drilling" Process="yes" ProcessID="2" ReferencePlaneID="1" Comment="Drillings">
+            <StartX>38</StartX>
+            <StartY>44</StartY>
+            <Angle>0</Angle>
+            <Inclination>90</Inclination>
+            <DepthLimited>no</DepthLimited>
+            <Depth>160</Depth>
+            <Diameter>14</Diameter>
+          </Drilling>
+          <MillContour Name="connector_gusset_pins" Process="yes" ProcessID="3" ReferencePlaneID="2" Comment="connector_gusset_pins" CounterSink="no" ToolPosition="left">
+            <Contour DepthBounded="no" Depth="160" Inclination="0">
+              <StartPoint X="0" Y="87" Z="0"/>
+              <Line Recess="noPassOver" FaceLimited="no">
+                <EndPoint X="0" Y="73" Z="0"/>
+              </Line>
+              <Line Recess="noPassOver" FaceLimited="yes">
+                <EndPoint X="150" Y="73" Z="0"/>
+              </Line>
+              <Line Recess="noPassOver" FaceLimited="yes">
+                <EndPoint X="150" Y="87" Z="0"/>
+              </Line>
+              <Line Recess="noPassOver" FaceLimited="yes">
+                <EndPoint X="0" Y="87" Z="0"/>
+              </Line>
+              <MachiningLimits FaceLimitedTop="no" FaceLimitedBottom="no"/>
+            </Contour>
+          </MillContour>
+          <Text Name="PartLabel" Process="yes" ProcessID="4" ReferencePlaneID="3">
+            <StartX>20</StartX>
+            <StartY>20</StartY>
+            <Angle>0</Angle>
+            <TextHeightAuto>no</TextHeightAuto>
+            <TextHeight>24</TextHeight>
+            <Text>#2 web</Text>
+          </Text>
+        </Processings>
+      </Part>
+      <Part SingleMemberNumber="3" OrderNumber="3" Designation="connector_gusset" Annotation="FacePlanarElement" Count="1" Length="341.6693" Height="14" Width="372.1614" ProcessingQuality="automatic">
+        <Transformations>
+          <Transformation GUID="{8812041C-9607-4956-96CC-546CCD3B76AC}">
+            <Position>
+              <ReferencePoint X="-38.2834" Y="-243.6861" Z="-7"/>
+              <XVector X="-0.6214" Y="0.7835" Z="0"/>
+              <YVector X="0" Y="0" Z="1"/>
+            </Position>
+          </Transformation>
+        </Transformations>
+        <Outlines>
+          <Outline ReferencePlaneID="3" Process="yes">
+            <Contour>
+              <StartPoint X="208.9172" Y="372.1614" Z="0"/>
+              <Line Process="yes">
+                <EndPoint X="0" Y="108.7441" Z="0"/>
+              </Line>
+              <Line Process="yes">
+                <EndPoint X="4.36" Y="90.1022" Z="0"/>
+              </Line>
+              <Line Process="yes">
+                <EndPoint X="117.9672" Y="0" Z="0"/>
+              </Line>
+              <Line Process="yes">
+                <EndPoint X="341.6693" Y="282.0592" Z="0"/>
+              </Line>
+              <Line Process="yes">
+                <EndPoint X="228.0621" Y="372.1614" Z="0"/>
+              </Line>
+              <Line Process="yes">
+                <EndPoint X="208.9172" Y="372.1614" Z="0"/>
+              </Line>
+            </Contour>
+          </Outline>
+        </Outlines>
+        <UserAttributes>
+          <UserAttribute Name="Fabricability" Value="three_axis" Type="string"/>
+        </UserAttributes>
+        <GrainDirection X="1" Y="0" Z="0" Align="no"/>
+        <ReferenceSide Side="3" Align="no"/>
+        <Processings>
+          <Drilling Name="Drilling" Process="yes" ProcessID="1" ReferencePlaneID="1" Comment="Drillings">
+            <StartX>262.455</StartX>
+            <StartY>119.1727</StartY>
+            <Angle>0</Angle>
+            <Inclination>90</Inclination>
+            <DepthLimited>no</DepthLimited>
+            <Depth>14</Depth>
+            <Diameter>14</Diameter>
+          </Drilling>
+          <Drilling Name="Drilling" Process="yes" ProcessID="2" ReferencePlaneID="1" Comment="Drillings">
+            <StartX>206.0431</StartX>
+            <StartY>74.4323</StartY>
+            <Angle>0</Angle>
+            <Inclination>90</Inclination>
+            <DepthLimited>no</DepthLimited>
+            <Depth>14</Depth>
+            <Diameter>14</Diameter>
+          </Drilling>
+          <Drilling Name="Drilling" Process="yes" ProcessID="3" ReferencePlaneID="1" Comment="Drillings">
+            <StartX>71.8219</StartX>
+            <StartY>243.6678</StartY>
+            <Angle>0</Angle>
+            <Inclination>90</Inclination>
+            <DepthLimited>no</DepthLimited>
+            <Depth>14</Depth>
+            <Diameter>14</Diameter>
+          </Drilling>
+          <Drilling Name="Drilling" Process="yes" ProcessID="4" ReferencePlaneID="1" Comment="Drillings">
+            <StartX>128.2337</StartX>
+            <StartY>288.4082</StartY>
+            <Angle>0</Angle>
+            <Inclination>90</Inclination>
+            <DepthLimited>no</DepthLimited>
+            <Depth>14</Depth>
+            <Diameter>14</Diameter>
+          </Drilling>
+          <Text Name="PartLabel" Process="yes" ProcessID="5" ReferencePlaneID="3">
+            <StartX>20</StartX>
+            <StartY>20</StartY>
+            <Angle>0</Angle>
+            <TextHeightAuto>no</TextHeightAuto>
+            <TextHeight>25</TextHeight>
+            <Text>#3 connector_gusset</Text>
+          </Text>
+        </Processings>
+      </Part>
+    </Parts>
+  </Project>
+</BTLx>

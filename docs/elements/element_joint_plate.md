@@ -78,3 +78,11 @@ Parameter sweep of `top_side_tenons` varying `divisions = {8, 16, 24}` in the ba
 
 \include{lineno} elements/element_joint_plate_parameters.cpp
 
+## BTLx Fabrication
+
+Dual BTLx 2.2 (`.btlx`) and BTL 10.6 (`.btl`) CNC export of orthogonal 3-axis (`<Aperture>`) and 60-degree 5-axis (`<DualContour>`) plate tenon joints, keeping male tenon corners sharp and adding exact cylindrical Ø16 mm female dogbone reliefs — see [CNC Fabrication](@ref fabrication).
+
+![](elements/element_joint_plate_btl.png)
+
+\include{lineno} elements/element_joint_plate_btl.cpp
+

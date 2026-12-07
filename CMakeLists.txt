@@ -61,6 +61,7 @@ set(WOOD_SOURCES
     src/joinery_solver/wood_settings.cpp
     src/joinery_solver/wood_serialization.cpp
     src/joinery_solver/wood_io.cpp
+    src/joinery_solver/wood_btl.cpp
     src/joinery_solver/wood_view.cpp
     src/joinery_solver/wood_elements/wood_element.cpp
     src/joinery_solver/wood_elements/wood_element_joint_cut_plane.cpp
@@ -265,6 +266,7 @@ ADD_EXE(joint_beams                      tests/joint_beams.cpp)
 ADD_EXE(joint_border                     tests/joint_border.cpp)
 ADD_EXE(joint_butt                       tests/joint_butt.cpp)
 ADD_EXE(joint_assembly                   tests/joint_assembly.cpp)
+ADD_EXE(joint_btl                        tests/joint_btl.cpp)
 ADD_EXE(plate_assignment                 tests/plate_assignment.cpp)
 ADD_EXE(rust_elements                    tests/rust_elements.cpp)
 target_compile_definitions(rust_elements PRIVATE WOOD_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
@@ -291,6 +293,7 @@ set(WOOD_TEST_TARGETS
     joint_border
     joint_butt
     joint_assembly
+    joint_btl
     plate_assignment
     rust_elements
     element_tags
@@ -448,6 +451,8 @@ ADD_EXE(element_joint_beam_centred_pins      examples/elements/element_joint_bea
 ADD_EXE(element_joint_beam_skewed_pins       examples/elements/element_joint_beam_skewed_pins.cpp)
 ADD_EXE(element_joint_beam_headed_pins       examples/elements/element_joint_beam_headed_pins.cpp)
 ADD_EXE(element_joint_pin                          examples/elements/element_joint_pin.cpp)
+ADD_EXE(element_joint_plate_btl                    examples/elements/element_joint_plate_btl.cpp)
+ADD_EXE(element_joint_beam_btl                     examples/elements/element_joint_beam_btl.cpp)
 ADD_EXE(element_edge_straight_sections                      examples/elements/element_edge_straight_sections.cpp)
 
 # Documentation: `cmake --build build --target docs` writes build/docs/html from the headers'
@@ -467,6 +472,8 @@ if(DOXYGEN_FOUND)
     set(DOXYGEN_EXAMPLE_PATH ${WOOD_DOC_EXAMPLES_OUT} ${CMAKE_CURRENT_SOURCE_DIR}/docs/doxygen)
     set(DOXYGEN_IMAGE_PATH
         ${CMAKE_CURRENT_SOURCE_DIR}/docs/images
+        ${CMAKE_CURRENT_SOURCE_DIR}/docs/images/btl
+        ${CMAKE_CURRENT_SOURCE_DIR}/docs/images/elements
         ${CMAKE_CURRENT_SOURCE_DIR}/docs/images/diagrams
         ${CMAKE_CURRENT_SOURCE_DIR}/docs/images/examples
         ${CMAKE_CURRENT_SOURCE_DIR}/docs/templates
@@ -498,6 +505,10 @@ if(DOXYGEN_FOUND)
         ${CMAKE_CURRENT_SOURCE_DIR}/docs/templates/*.png
         ${CMAKE_CURRENT_SOURCE_DIR}/docs/templates/*.svg
     )
+    file(GLOB WOOD_DOC_EXTRA_BTL CONFIGURE_DEPENDS
+        ${CMAKE_CURRENT_SOURCE_DIR}/docs/btl/*.btlx
+        ${CMAKE_CURRENT_SOURCE_DIR}/docs/btl/*.btl
+    )
     set(DOXYGEN_HTML_EXTRA_FILES
         ${CMAKE_CURRENT_SOURCE_DIR}/docs/doxygen/app.js
         ${CMAKE_CURRENT_SOURCE_DIR}/docs/doxygen/icons.svg
@@ -506,6 +517,7 @@ if(DOXYGEN_FOUND)
         ${CMAKE_CURRENT_SOURCE_DIR}/docs/doxygen/hero_small.mp4
         ${CMAKE_CURRENT_SOURCE_DIR}/docs/doxygen/hero.webp
         ${WOOD_DOC_EXTRA_IMAGES}
+        ${WOOD_DOC_EXTRA_BTL}
     )
     set(DOXYGEN_HTML_COLORSTYLE LIGHT)
     set(DOXYGEN_HTML_DYNAMIC_SECTIONS NO)
@@ -523,6 +535,7 @@ if(DOXYGEN_FOUND)
         ${CMAKE_CURRENT_SOURCE_DIR}/docs/wood_kernel.md
         ${CMAKE_CURRENT_SOURCE_DIR}/docs/elements.md
         ${CMAKE_CURRENT_SOURCE_DIR}/docs/elements
+        ${CMAKE_CURRENT_SOURCE_DIR}/docs/fabrication.md
         ${CMAKE_CURRENT_SOURCE_DIR}/docs/joint_library_todo.md
         ${CMAKE_CURRENT_SOURCE_DIR}/docs/templates.md
         ${CMAKE_CURRENT_SOURCE_DIR}/docs/templates

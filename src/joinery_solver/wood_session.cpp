@@ -1347,6 +1347,38 @@ std::string WoodSession::pb_dumps() {
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
+// WoodSession - Fabrication (BTLx and BTL 10.6)
+// ═══════════════════════════════════════════════════════════════════════════
+
+std::string WoodSession::btlx_dumps(const BtlOptions& options) const {
+    return WoodBtl(*this, options).btlx();
+}
+
+void WoodSession::btlx_dump(const std::string& filename, const BtlOptions& options) const {
+    const std::string xml = btlx_dumps(options);
+    const std::filesystem::path out_path(filename);
+    if (out_path.has_parent_path()) {
+        std::filesystem::create_directories(out_path.parent_path());
+    }
+    std::ofstream file(filename, std::ios::binary);
+    file.write(xml.data(), static_cast<std::streamsize>(xml.size()));
+}
+
+std::string WoodSession::btl_dumps(const BtlOptions& options) const {
+    return WoodBtl(*this, options).btl();
+}
+
+void WoodSession::btl_dump(const std::string& filename, const BtlOptions& options) const {
+    const std::string ascii = btl_dumps(options);
+    const std::filesystem::path out_path(filename);
+    if (out_path.has_parent_path()) {
+        std::filesystem::create_directories(out_path.parent_path());
+    }
+    std::ofstream file(filename, std::ios::binary);
+    file.write(ascii.data(), static_cast<std::streamsize>(ascii.size()));
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
 // WoodSession - String
 // ═══════════════════════════════════════════════════════════════════════════
 namespace {

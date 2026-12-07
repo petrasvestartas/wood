@@ -74,3 +74,19 @@ scene.pb_dump(pb_path("live"));
   <a href="examples.html#ex_11_drill_solids">Drills</a>
   <a href="https://petrasvestartas.github.io/laika/">Viewer</a>
 </div>
+
+## 6 Fabrication {#arch_fabrication}
+
+```cpp
+scene.btlx_dump(btlx_path("two_plates")); // BTLx 2.2 XML
+scene.btl_dump(btl_path("two_plates"));   // BTL 10.6 ASCII
+
+const WoodBtl btl(scene);
+const WoodSession machined = btl.machined_session();
+```
+
+<div class="wood-links">
+  <a href="fabrication.html">BTLx &amp; BTL 10.6</a>
+  <a href="classwood__session_1_1WoodBtl.html">WoodBtl</a>
+  <a href="https://btlwebviewer.lignocam.com/">BTL Web Viewer</a>
+</div>
