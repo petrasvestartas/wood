@@ -1,5 +1,5 @@
-"""Generates downloadable BTLx 2.2 (.btlx) and BTL 10.6 (.btl) files under docs/btl/ and renders paired
-stored-geometry (<stem>_stored.png: uncut stock blanks + brown BTL cutting volumes) and machined-solid
+"""Generates downloadable BTLx 2.2 (.btlx) files under docs/btl/ and renders paired
+stored-geometry (<stem>_stored.png: uncut stock blanks + brown BTLx cutting volumes) and machined-solid
 (<stem>.png: Stock - Processings) exact-BRep pictures under docs/images/btl/ and docs/images/elements/
 in the standard wood Arctic two-tone look.
 

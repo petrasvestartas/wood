@@ -169,15 +169,10 @@ std::string btlx_path(const std::string& name) {
     return (dir / (name + ".btlx")).string();
 }
 
-std::string btl_path(const std::string& name) {
-    const std::filesystem::path dir = config::output_dir() / "btl";
-    std::filesystem::create_directories(dir);
-    return (dir / (name + ".btl")).string();
-}
-
 void write_parity_dumps(const WoodSession& scene, const std::filesystem::path& pb) {
 
-    const std::vector<std::shared_ptr<FacePlanarElement>> plates = scene.get_elements<FacePlanarElement>();
+    const std::vector<std::shared_ptr<FacePlanarElement>> plates =
+        scene.get_elements<FacePlanarElement>();
     std::ofstream meta(pb.string() + "_meta.txt");
     std::ofstream coords(pb.string() + "_coords.txt");
 

@@ -79,14 +79,14 @@ scene.pb_dump(pb_path("live"));
 
 ```cpp
 scene.btlx_dump(btlx_path("two_plates")); // BTLx 2.2 XML
-scene.btl_dump(btl_path("two_plates"));   // BTL 10.6 ASCII
 
 const WoodBtl btl(scene);
+const WoodSession stored = btl.stored_session();
 const WoodSession machined = btl.machined_session();
 ```
 
 <div class="wood-links">
-  <a href="fabrication.html">BTLx &amp; BTL 10.6</a>
+  <a href="fabrication.html">BTLx 2.2</a>
   <a href="classwood__session_1_1WoodBtl.html">WoodBtl</a>
   <a href="https://btlwebviewer.lignocam.com/">BTL Web Viewer</a>
 </div>

@@ -80,7 +80,7 @@ Parameter sweep of `top_side_tenons` varying `divisions = {8, 16, 24}` in the ba
 
 ## BTLx Fabrication
 
-BTLx 2.2 (`.btlx`) and BTL 10.6 (`.btl`) export of orthogonal (`<Aperture><Contour>`) and 60-degree (`<MillContour><DualContour>`) plate tenon joints, reconstructed from the stored stock boxes and cutting contours with sharp male tenons and cylindrical Ø10 mm female corner-relief `<Arc>`s — see [CNC Fabrication](@ref fabrication).
+BTLx 2.2 (`.btlx`) export of orthogonal (`<Aperture><Contour>`) and 60-degree (`<MillContour><DualContour>`) plate tenon joints, reconstructed from the stored stock boxes and cutting contours with sharp male tenons and cylindrical Ø10 mm female corner-relief `<Arc>`s — see [CNC Fabrication](@ref fabrication).
 
 ![](elements/element_joint_plate_btl.png)
 

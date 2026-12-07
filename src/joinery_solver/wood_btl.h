@@ -9,10 +9,9 @@ namespace wood_session {
 
 class WoodSession;
 
-/// Export settings for BTLx (.btlx) and classic BTL V10.6 (.btl) output.
+/// Export settings for BTLx (.btlx) output.
 struct BtlOptions {
     std::string btlx_version = "2.2.0"; // Schema version ("2.1.0", "2.2.0" or "2.4.0").
-    int btl_scale_unit = 1; // BTL 10.6 fixed-point decimal places (1 -> 0.1 mm, 2 -> 0.01 mm).
     double plate_tool_diameter =
         10.0; // Plate router diameter in mm; female dogbone radius = d/2 + relief_margin.
     double beam_tool_diameter =
@@ -52,7 +51,7 @@ struct BtlUserPlane {
     BtlFrame frame;
 };
 
-/// One line or circular arc segment in a BTL/BTLx contour, in the hosting ReferencePlane's coordinates.
+/// One line or circular arc segment in a BTLx contour, in the hosting ReferencePlane's coordinates.
 struct BtlContourSegment {
     bool is_arc = false; // False for <Line>, true for 3-point <Arc>.
     Point end_point = Point(0.0, 0.0, 0.0);
@@ -100,7 +99,7 @@ struct BtlOutline {
     std::vector<BtlContourBody> apertures;
 };
 
-/// Processing kind in the unified BTLx / BTL 10.6 intermediate representation.
+/// Processing kind in the BTLx representation.
 enum class BtlProcessingKind : int {
     jack_rafter_cut = 0,
     double_cut = 1,
@@ -190,11 +189,10 @@ struct BtlProcessing {
 /// One placement instance of a part or rawpart in project coordinates.
 struct BtlPlacement {
     std::string guid; // Braced "{XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX}".
-    int uid = 1; // Sequential positive integer UID for classic BTL 10.6.
     BtlFrame position;
 };
 
-/// One fabricatable timber member or wooden connector piece (`<Part>` / `[PART]`).
+/// One fabricatable timber member or wooden connector piece (`<Part>`).
 struct BtlPart {
     int single_member_number = 1;
     int order_number = 1;
@@ -219,7 +217,7 @@ struct BtlPart {
     Mesh shape_mesh; // In PartRef coordinates, for optional X3D <Shape> or raw blanks.
 };
 
-/// An unprocessed blank or nesting stock panel (`<Rawpart>` / `[RAWPART]`).
+/// An unprocessed blank or nesting stock panel (`<Rawpart>`).
 struct BtlRawPart {
     int single_member_number = 1000;
     std::string designation;
@@ -229,14 +227,13 @@ struct BtlRawPart {
     double width = 0.0;
     BtlPlacement transformation;
     Mesh raw_mesh_local; // Closed stock mesh in Rawpart coordinates.
-    std::vector<BtlPlacement> part_refs; // Referenced <Part> GUIDs/UIDs in Rawpart coordinates.
+    std::vector<BtlPlacement> part_refs; // Referenced <Part> GUIDs in Rawpart coordinates.
 };
 
-/// A prefabrication sub-assembly (`<Module>` / `[COMPOSITE]`).
+/// A prefabrication sub-assembly (`<Module>`).
 struct BtlComposite {
     std::string name;
     std::string guid;
-    int uid = 100;
     BtlFrame position;
     std::vector<BtlPlacement> part_refs;
 };
@@ -251,12 +248,12 @@ struct BtlCheck {
     double max_relief_volume = 0.0;
 };
 
-/// Converts a WoodSession into machine-independent BTLx (.btlx) and BTL 10.6 (.btl) fabrication data and verifies CSG parity.
+/// Converts a WoodSession into machine-independent BTLx (.btlx) fabrication data and verifies CSG parity.
 class WoodBtl {
 public:
     const BtlOptions options;
 
-    /// Builds every stock part and lowers joints to BTLx (.btlx) and BTL 10.6 (.btl) processings with female corner reliefs.
+    /// Builds every stock part and lowers joints to BTLx (.btlx) processings with female corner reliefs.
     explicit WoodBtl(const WoodSession& scene, const BtlOptions& options = BtlOptions());
 
     const std::string& project_name() const {
@@ -284,18 +281,13 @@ public:
         return _btlx;
     }
 
-    /// Classic BTL V10.6 fixed-point ASCII string.
-    const std::string& btl() const {
-        return _btl;
-    }
-
     /// The six standard right-handed ReferenceSide frames (1..6) of a part in its PartRef coordinates.
     static BtlFrame reference_side_frame(const BtlPart& part, int side);
 
     /// Resolves ReferencePlaneID (1..6 or >= 100 UserReferencePlane) to a right-handed frame in PartRef coordinates.
     static BtlFrame resolve_plane(const BtlPart& part, int reference_plane_id);
 
-    /// Reconstructs the literal stored BTL/BTLx stock blanks (`<Part Length Height Width>` / `<Rawpart>`) and stored cutting volumes (`<Outlines>`, `<Apertures>`, `<Processings>`, colored `JointBeamElement::CONNECTOR_COLOR`) in project coordinates.
+    /// Reconstructs the literal stored BTLx stock blanks (`<Part Length Height Width>` / `<Rawpart>`) and stored cutting volumes (`<Outlines>`, `<Apertures>`, `<Processings>`, colored `JointBeamElement::CONNECTOR_COLOR`) in project coordinates.
     WoodSession stored_session(bool build_exact_breps = true) const;
 
     /// Reconstructs every `<Part>` from its stock box and subtracts its emitted BTLx processings (with exact cylindrical NURBS BReps when build_exact_breps is true).
@@ -311,7 +303,6 @@ private:
     std::vector<BtlPart> _parts;
     std::vector<BtlComposite> _composites;
     std::string _btlx;
-    std::string _btl;
 
     struct SourceMember {
         std::shared_ptr<Element> element; // World-placed element view.
@@ -339,7 +330,6 @@ private:
     compute_composites(const WoodSession& scene, const std::vector<BtlPart>& parts) const;
 
     std::string compute_btlx_xml() const;
-    std::string compute_btl_ascii() const;
 };
 
 }

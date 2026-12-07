@@ -4,7 +4,7 @@
 using namespace laika_cpp;
 using namespace wood_session;
 
-/// BTLx 2.2 and BTL 10.6 export of orthogonal (<Aperture>) and 60-degree (<DualContour>) plate tenon joints, reconstructed from the stored stock boxes and BTLx processings as exact NURBS BReps.
+/// BTLx 2.2 (.btlx) export of orthogonal (<Aperture>) and 60-degree (<DualContour>) plate tenon joints, reconstructed from the stored stock boxes and BTLx processings as exact NURBS BReps.
 int main() {
 
     WoodSession scene("element_joint_plate_btl");
@@ -32,7 +32,6 @@ int main() {
     }
 
     scene.btlx_dump(btlx_path("element_joint_plate_btl"));
-    scene.btl_dump(btl_path("element_joint_plate_btl"));
 
     const WoodBtl btl(scene);
     WoodSession machined = btl.machined_session();
@@ -50,7 +49,7 @@ int main() {
 
 /*
 |||||||| DESCRIPTION ||||||||
-element_joint_plate_btl: exports orthogonal (<Aperture>) and 60-degree leaning (<DualContour>) plate tenon joints to BTLx 2.2 (.btlx) and BTL 10.6 (.btl), then reconstructs the exact machined BReps from the stored stock boxes and cutting contours with sharp male tenons and cylindrical Ø10 mm female corner-relief <Arc>s.
+element_joint_plate_btl: exports orthogonal (<Aperture>) and 60-degree leaning (<DualContour>) plate tenon joints to BTLx 2.2 (.btlx), then reconstructs the exact machined BReps from the stored stock boxes and cutting contours with sharp male tenons and cylindrical Ø10 mm female corner-relief <Arc>s.
 
 |||||||| DIRECTORY ||||||||
 cd wood_research/wood

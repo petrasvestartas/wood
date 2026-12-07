@@ -507,7 +507,6 @@ if(DOXYGEN_FOUND)
     )
     file(GLOB WOOD_DOC_EXTRA_BTL CONFIGURE_DEPENDS
         ${CMAKE_CURRENT_SOURCE_DIR}/docs/btl/*.btlx
-        ${CMAKE_CURRENT_SOURCE_DIR}/docs/btl/*.btl
     )
     set(DOXYGEN_HTML_EXTRA_FILES
         ${CMAKE_CURRENT_SOURCE_DIR}/docs/doxygen/app.js

@@ -58,20 +58,6 @@ std::string xml_escape(std::string_view input) {
     return out;
 }
 
-std::string btl_quote(std::string_view input) {
-    std::string out;
-    out.reserve(input.size());
-    for (const char ch : input) {
-        if (ch != '"' && ch != '\r' && ch != '\n') {
-            out.push_back(ch);
-        }
-    }
-    if (out.size() > 250) {
-        out.resize(250);
-    }
-    return "\"" + out + "\"";
-}
-
 /// Deterministic uppercase braced GUID "{XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX}" matching BTLx GUIDType.
 std::string braced_guid(std::string_view raw, uint64_t salt = 0) {
     std::string hex;
@@ -106,23 +92,6 @@ std::string braced_guid(std::string_view raw, uint64_t salt = 0) {
         static_cast<uint16_t>((h2 >> 48) & 0x0FFFU),
         static_cast<uint64_t>(h2 & 0xFFFFFFFFFFFFULL)
     );
-}
-
-/// Fixed-point 8-character BTL 10.6 parameter format (e.g. 00024235 or 000-5736).
-std::string btl_fixed(double value, int scale_unit) {
-    double factor = 1.0;
-    for (int i = 0; i < scale_unit; i++) {
-        factor *= 10.0;
-    }
-    const long long scaled = std::llround(clean_zero(value) * factor);
-    if (scaled >= 0) {
-        const long long clamped = std::min(scaled, 99999999LL);
-        return fmt::format("{:08d}", clamped);
-    }
-    const long long mag = std::min(-scaled, 9999999LL);
-    const std::string digits = fmt::format("{}", mag);
-    const size_t pad = digits.size() + 1 < 8 ? 8 - (digits.size() + 1) : 0;
-    return std::string(pad, '0') + "-" + digits;
 }
 
 Xform to_frame_xform(const BtlFrame& frame) {
@@ -1271,9 +1240,8 @@ WoodBtl::WoodBtl(const WoodSession& scene, const BtlOptions& given_options)
     // composites: session groups and assembly modules
     _composites = compute_composites(scene, _parts);
 
-    // serialized files: schema-valid BTLx XML and classic BTL V10.6 fixed-point ASCII
+    // serialized file: schema-valid BTLx XML
     _btlx = compute_btlx_xml();
-    _btl = compute_btl_ascii();
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -1287,7 +1255,6 @@ WoodBtl::compute_stock_parts(const WoodSession& scene) const {
 
     const std::vector<std::shared_ptr<Element>> world = scene.world_elements();
     int next_member_no = 1;
-    int next_uid = 1;
 
     for (const std::shared_ptr<Element>& element : world) {
         if (!element) {
@@ -1487,7 +1454,6 @@ WoodBtl::compute_stock_parts(const WoodSession& scene) const {
 
         BtlPlacement placement;
         placement.guid = braced_guid(element->guid());
-        placement.uid = next_uid++;
         placement.position = part_ref;
         part.transformations.push_back(placement);
 
@@ -1662,7 +1628,6 @@ WoodBtl::compute_stock_parts(const WoodSession& scene) const {
             kpart.width = std::max(0.1, max_z - min_z);
             BtlPlacement pl;
             pl.guid = braced_guid(jp->guid(), ki + 101);
-            pl.uid = next_uid++;
             pl.position = part_ref;
             kpart.transformations.push_back(pl);
             auto block = std::make_shared<NodeBlockElement>(kp, kpart.designation);
@@ -1685,7 +1650,6 @@ std::vector<BtlRawPart> WoodBtl::compute_raw_parts(
 ) const {
     std::vector<BtlRawPart> raws;
     int raw_no = 1000;
-    int raw_uid = 10000;
     for (size_t i = 0; i < members.size(); i++) {
         const auto* raw_el = dynamic_cast<const EdgeRawElement*>(members[i].element.get());
         if (!raw_el || !raw_el->has_raw_mesh()) {
@@ -1699,13 +1663,11 @@ std::vector<BtlRawPart> WoodBtl::compute_raw_parts(
         rp.height = parts[i].height;
         rp.width = parts[i].width;
         rp.transformation.guid = braced_guid(parts[i].element_guid, 9001);
-        rp.transformation.uid = raw_uid++;
         rp.transformation.position = members[i].part_ref;
         rp.raw_mesh_local = raw_el->placed_raw_mesh().transformed(members[i].world_to_part);
 
         BtlPlacement pref;
         pref.guid = parts[i].transformations.front().guid;
-        pref.uid = parts[i].transformations.front().uid;
         pref.position = BtlFrame{}; // Identity inside Rawpart since both share PartRef!
         rp.part_refs.push_back(pref);
         raws.push_back(std::move(rp));
@@ -3275,13 +3237,11 @@ WoodBtl::compute_composites(const WoodSession& scene, const std::vector<BtlPart>
     for (const BtlPart& p : parts) {
         by_guid[p.element_guid] = &p;
     }
-    int comp_uid = 500;
     for (size_t i = 0; i < scene.assemblies.size(); i++) {
         const AssemblyModule& mod = scene.assemblies[i];
         BtlComposite comp;
         comp.name = mod.name.empty() ? fmt::format("module_{}", i) : mod.name;
         comp.guid = braced_guid(scene.guid(), 500 + i);
-        comp.uid = comp_uid++;
         for (const std::string& eguid : mod.every_element()) {
             const auto it = by_guid.find(eguid);
             if (it != by_guid.end() && !it->second->transformations.empty()) {
@@ -3846,290 +3806,6 @@ std::string WoodBtl::compute_btlx_xml() const {
 
     os << "  </Project>\n";
     os << "</BTLx>\n";
-    return os.str();
-}
-
-// ═══════════════════════════════════════════════════════════════════════════
-// Step 6B - Classic BTL V10.6 Fixed-Point ASCII Serializer
-// ═══════════════════════════════════════════════════════════════════════════
-
-std::string WoodBtl::compute_btl_ascii() const {
-    const int su = std::clamp(options.btl_scale_unit, 1, 3);
-    auto fx = [&](double v) {
-        return btl_fixed(v, su);
-    };
-    // Direction vectors in BTL 10.6 TRANSFORMATION / REFERENCEPLANE always use 4 decimals (e.g. 00008192 = 0.8192).
-    auto fvec = [&](double v) {
-        return btl_fixed(v, 4);
-    };
-
-    std::ostringstream os;
-    os << "VERSION: \"BTL V10.6\"\n";
-    os << "BUILD:   \"10601\"\n";
-    os << "[GENERAL]\n";
-    os << "PROJECTNUMBER: \"001\"\n";
-    os << "PROJECTNAME:   " << btl_quote(_project_name) << "\n";
-    os << "PROJECTGUID:   " << btl_quote(_project_guid) << "\n";
-    os << "EXPORTRELEASE: \"TimberCraft wood 0.1.0\"\n";
-    os << "LANGUAGE:      \"EN\"\n";
-    os << "SCALEUNIT:     " << su << "\n";
-    os << "PROCESSINGQUALITY: AUTOMATIC\n";
-
-    auto write_refplane = [&](const BtlFrame& f) {
-        os << "REFERENCEPLANE: OX:" << fx(f.origin[0]) << "  OY:" << fx(f.origin[1])
-           << "  OZ:" << fx(f.origin[2]) << "  XX:" << fvec(f.x_axis[0])
-           << "  XY:" << fvec(f.x_axis[1]) << "  XZ:" << fvec(f.x_axis[2])
-           << "  YX:" << fvec(f.y_axis[0]) << "  YY:" << fvec(f.y_axis[1])
-           << "  YZ:" << fvec(f.y_axis[2]) << "\n";
-    };
-
-    for (const BtlPart& part : _parts) {
-        os << "[PART]\n";
-        os << "SINGLEMEMBERNUMBER: " << part.single_member_number << "\n";
-        os << "ORDERNUMBER:        " << part.order_number << "\n";
-        os << "DESIGNATION:        " << btl_quote(part.designation) << "\n";
-        os << "ANNOTATION:         " << btl_quote(part.annotation) << "\n";
-        os << "COUNT:              " << part.transformations.size() << "\n";
-        os << "LENGTH:             " << fx(part.length) << "\n";
-        os << "HEIGHT:             " << fx(part.height) << "\n";
-        os << "WIDTH:              " << fx(part.width) << "\n";
-        if (part.start_offset > 0.0) {
-            os << "STARTOFFSET:        " << fx(part.start_offset) << "\n";
-        }
-        if (part.end_offset > 0.0) {
-            os << "ENDOFFSET:          " << fx(part.end_offset) << "\n";
-        }
-        for (const BtlPlacement& tr : part.transformations) {
-            os << "UID:                " << tr.uid << "\n";
-            os << "TRANSFORMATION:     OX:" << fx(tr.position.origin[0])
-               << "  OY:" << fx(tr.position.origin[1]) << "  OZ:" << fx(tr.position.origin[2])
-               << "  XX:" << fvec(tr.position.x_axis[0]) << "  XY:" << fvec(tr.position.x_axis[1])
-               << "  XZ:" << fvec(tr.position.x_axis[2]) << "  YX:" << fvec(tr.position.y_axis[0])
-               << "  YY:" << fvec(tr.position.y_axis[1]) << "  YZ:" << fvec(tr.position.y_axis[2])
-               << "\n";
-        }
-        os << "GRAINDIRECTION:     X:" << fvec(part.grain_direction[0])
-           << "  Y:" << fvec(part.grain_direction[1]) << "  Z:" << fvec(part.grain_direction[2])
-           << "  ALIGN:NO\n";
-        os << "REFERENCESIDE:      SIDE:" << std::clamp(part.reference_side, 1, 4)
-           << "  ALIGN:NO\n";
-        os << "PROCESSINGQUALITY:  AUTOMATIC\n";
-
-        int ident = 1;
-        auto emit_contour_250 = [&](const BtlContourBody& body,
-                                    int plane_id,
-                                    int p13_type,
-                                    const std::string& label,
-                                    const std::string& recess_mode) {
-            const int side_key = (plane_id >= 1 && plane_id <= 4) ? plane_id : 0;
-            const BtlFrame custom_rp = resolve_plane(part, plane_id);
-            if (!body.is_dual) {
-                const int start_id = ident++;
-                const size_t seg_count = body.principal.segments.size();
-                os << "PROCESSKEY:  4-250-" << side_key << "  " << label << "\n";
-                if (side_key == 0) {
-                    write_refplane(custom_rp);
-                }
-                const int next_first = seg_count > 0 ? ident : 0;
-                os << "PROCESSPARAMETERS:  P01:" << fx(body.principal.start_point[0])
-                   << "  P02:" << fx(body.principal.start_point[1]) << "  P03:" << fx(-body.depth)
-                   << "  P06:" << fx(body.inclination) << "  P08:" << fx(0.0)
-                   << "  P09:" << fx(static_cast<double>(next_first))
-                   << "  P13:" << fx(static_cast<double>(p13_type)) << "  P15:" << fx(1.0) << "\n";
-                if (recess_mode == "manual") {
-                    os << "RECESS: MANUAL\n";
-                }
-                os << "PROCESSIDENT: " << start_id << "\n";
-                for (size_t si = 0; si < seg_count; si++) {
-                    const BtlContourSegment& seg = body.principal.segments[si];
-                    const int cur_id = ident++;
-                    const int nxt_id = (si + 1 < seg_count) ? ident : 0;
-                    os << "PROCESSKEY:  4-250-" << side_key << "\n";
-                    os << "PROCESSPARAMETERS:  P01:" << fx(seg.end_point[0])
-                       << "  P02:" << fx(seg.end_point[1]) << "  P03:" << fx(seg.end_point[2])
-                       << "  P08:" << fx(seg.is_arc ? 2.0 : 1.0)
-                       << "  P09:" << fx(static_cast<double>(nxt_id));
-                    if (seg.is_arc) {
-                        os << "  P10:" << fx(seg.point_on_arc[0])
-                           << "  P11:" << fx(seg.point_on_arc[1])
-                           << "  P12:" << fx(seg.point_on_arc[2]);
-                    }
-                    os << "\nPROCESSIDENT: " << cur_id << "\n";
-                }
-            } else {
-                const size_t seg_count = body.principal.segments.size();
-                const int p_start_id = ident;
-                const int a_start_id = ident + 1 + static_cast<int>(seg_count);
-                // Principal contour (P08 = 100 at startpoint, P06 = a_start_id)
-                const int p0_id = ident++;
-                os << "PROCESSKEY:  4-250-" << side_key << "  " << label << "\n";
-                if (side_key == 0) {
-                    write_refplane(custom_rp);
-                }
-                os << "PROCESSPARAMETERS:  P01:" << fx(body.principal.start_point[0])
-                   << "  P02:" << fx(body.principal.start_point[1])
-                   << "  P03:" << fx(body.principal.start_point[2])
-                   << "  P06:" << fx(static_cast<double>(a_start_id)) << "  P08:" << fx(100.0)
-                   << "  P09:" << fx(static_cast<double>(seg_count > 0 ? ident : 0))
-                   << "  P13:" << fx(static_cast<double>(p13_type)) << "  P15:" << fx(1.0) << "\n";
-                os << "PROCESSIDENT: " << p0_id << "\n";
-                for (size_t si = 0; si < seg_count; si++) {
-                    const BtlContourSegment& seg = body.principal.segments[si];
-                    const int cur_id = ident++;
-                    const int nxt_id = (si + 1 < seg_count) ? ident : 0;
-                    os << "PROCESSKEY:  4-250-" << side_key << "\n";
-                    os << "PROCESSPARAMETERS:  P01:" << fx(seg.end_point[0])
-                       << "  P02:" << fx(seg.end_point[1]) << "  P03:" << fx(seg.end_point[2])
-                       << "  P08:" << fx(seg.is_arc ? 2.0 : 1.0)
-                       << "  P09:" << fx(static_cast<double>(nxt_id));
-                    if (seg.is_arc) {
-                        os << "  P10:" << fx(seg.point_on_arc[0])
-                           << "  P11:" << fx(seg.point_on_arc[1])
-                           << "  P12:" << fx(seg.point_on_arc[2]);
-                    }
-                    os << "\nPROCESSIDENT: " << cur_id << "\n";
-                }
-                // Associated contour (P08 = 101 at startpoint, P06 = p_start_id)
-                const int a0_id = ident++;
-                const size_t aseg_count = body.associated.segments.size();
-                os << "PROCESSKEY:  4-250-" << side_key << "\n";
-                os << "PROCESSPARAMETERS:  P01:" << fx(body.associated.start_point[0])
-                   << "  P02:" << fx(body.associated.start_point[1])
-                   << "  P03:" << fx(body.associated.start_point[2])
-                   << "  P06:" << fx(static_cast<double>(p_start_id)) << "  P08:" << fx(101.0)
-                   << "  P09:" << fx(static_cast<double>(aseg_count > 0 ? ident : 0)) << "\n";
-                os << "PROCESSIDENT: " << a0_id << "\n";
-                for (size_t si = 0; si < aseg_count; si++) {
-                    const BtlContourSegment& seg = body.associated.segments[si];
-                    const int cur_id = ident++;
-                    const int nxt_id = (si + 1 < aseg_count) ? ident : 0;
-                    os << "PROCESSKEY:  4-250-" << side_key << "\n";
-                    os << "PROCESSPARAMETERS:  P01:" << fx(seg.end_point[0])
-                       << "  P02:" << fx(seg.end_point[1]) << "  P03:" << fx(seg.end_point[2])
-                       << "  P08:" << fx(seg.is_arc ? 2.0 : 1.0)
-                       << "  P09:" << fx(static_cast<double>(nxt_id));
-                    if (seg.is_arc) {
-                        os << "  P10:" << fx(seg.point_on_arc[0])
-                           << "  P11:" << fx(seg.point_on_arc[1])
-                           << "  P12:" << fx(seg.point_on_arc[2]);
-                    }
-                    os << "\nPROCESSIDENT: " << cur_id << "\n";
-                }
-            }
-        };
-
-        // Emit processed Outlines & Apertures as 4-250-X contours in BTL 10.6 so legacy viewers machine them too!
-        for (const BtlOutline& outl : part.outlines) {
-            if (outl.process) {
-                emit_contour_250(outl.body, outl.reference_plane_id, 2, "Outline", "");
-            }
-            for (const BtlContourBody& ap : outl.apertures) {
-                emit_contour_250(ap, outl.reference_plane_id, 2, "Aperture", "");
-            }
-        }
-
-        for (const BtlProcessing& p : part.processings) {
-            const int side_key =
-                (p.reference_plane_id >= 1 && p.reference_plane_id <= 4) ? p.reference_plane_id : 0;
-            const BtlFrame rp = resolve_plane(part, p.reference_plane_id);
-            switch (p.kind) {
-            case BtlProcessingKind::jack_rafter_cut: {
-                os << "PROCESSKEY:  " << (p.orientation_start ? 1 : 2) << "-010-" << side_key
-                   << "  " << p.name << "\n";
-                if (side_key == 0) {
-                    write_refplane(rp);
-                }
-                const double btl_angle = p.orientation_start ? p.angle : (180.0 - p.angle);
-                const double btl_incl =
-                    p.orientation_start ? p.inclination : (180.0 - p.inclination);
-                os << "PROCESSPARAMETERS:  P01:" << fx(p.start_x) << "  P02:" << fx(p.start_y)
-                   << "  P03:" << fx(p.start_depth) << "  P06:" << fx(btl_angle)
-                   << "  P07:" << fx(btl_incl) << "\n";
-                os << "PROCESSIDENT: " << ident++ << "\n";
-                break;
-            }
-
-            case BtlProcessingKind::saw_cut:
-                os << "PROCESSKEY:  0-013-" << side_key << "  " << p.name << "\n";
-                if (side_key == 0) {
-                    write_refplane(rp);
-                }
-                os << "PROCESSPARAMETERS:  P01:" << fx(p.start_x) << "  P02:" << fx(p.start_y)
-                   << "  P03:" << fx(p.start_depth) << "  P06:" << fx(p.angle)
-                   << "  P07:" << fx(p.inclination) << "  P08:" << fx(p.bevel)
-                   << "  P11:" << fx(p.depth) << "  P12:" << fx(p.length) << "\n";
-                os << "PROCESSIDENT: " << ident++ << "\n";
-                break;
-
-            case BtlProcessingKind::slot:
-                os << "PROCESSKEY:  3-016-" << side_key << "  " << p.name << "\n";
-                if (side_key == 0) {
-                    write_refplane(rp);
-                }
-                os << "PROCESSPARAMETERS:  P01:" << fx(p.start_x) << "  P02:" << fx(p.start_y)
-                   << "  P03:" << fx(p.start_depth) << "  P06:" << fx(p.angle)
-                   << "  P07:" << fx(p.inclination) << "  P11:" << fx(p.depth)
-                   << "  P12:" << fx(p.length) << "  P13:" << fx(p.thickness) << "\n";
-                os << "PROCESSIDENT: " << ident++ << "\n";
-                break;
-
-            case BtlProcessingKind::lap:
-                os << "PROCESSKEY:  3-030-" << side_key << "  " << p.name << "\n";
-                if (side_key == 0) {
-                    write_refplane(rp);
-                }
-                os << "PROCESSPARAMETERS:  P01:" << fx(p.start_x) << "  P02:" << fx(p.start_y)
-                   << "  P06:" << fx(p.angle) << "  P07:" << fx(p.inclination)
-                   << "  P08:" << fx(p.slope) << "  P11:" << fx(p.depth) << "  P12:" << fx(p.length)
-                   << "  P14:" << fx(p.width) << "\n";
-                os << "PROCESSIDENT: " << ident++ << "\n";
-                break;
-
-            case BtlProcessingKind::drilling: {
-                const int drill_group = (side_key >= 1 && side_key <= 4) ? 3 : 4;
-                os << "PROCESSKEY:  " << drill_group << "-040-" << side_key << "  " << p.name
-                   << "\n";
-                if (side_key == 0) {
-                    write_refplane(rp);
-                }
-                const double fallback_thk =
-                    (side_key == 1 || side_key == 3)
-                        ? part.height
-                        : ((side_key == 2 || side_key == 4) ? part.width : part.length);
-                const double btl_depth = p.depth > 0.0 ? p.depth : fallback_thk;
-                os << "PROCESSPARAMETERS:  P01:" << fx(p.start_x) << "  P02:" << fx(p.start_y)
-                   << "  P03:" << fx(0.0) << "  P06:" << fx(p.angle)
-                   << "  P07:" << fx(p.inclination) << "  P11:" << fx(btl_depth)
-                   << "  P12:" << fx(p.diameter) << "\n";
-                os << "PROCESSIDENT: " << ident++ << "\n";
-                break;
-            }
-
-            case BtlProcessingKind::free_contour:
-            case BtlProcessingKind::mill_contour:
-            case BtlProcessingKind::saw_contour: {
-                const int p13 = (p.kind == BtlProcessingKind::saw_contour)
-                                    ? 1
-                                    : (p.kind == BtlProcessingKind::mill_contour ? 2 : 0);
-                emit_contour_250(p.contour, p.reference_plane_id, p13, p.name, p.recess);
-                break;
-            }
-
-            case BtlProcessingKind::text:
-                if (side_key >= 1 && side_key <= 4) {
-                    os << "PROCESSKEY:  4-061-" << side_key << "  " << p.name << "\n";
-                    os << "PROCESSPARAMETERS:  P01:" << fx(p.start_x) << "  P02:" << fx(p.start_y)
-                       << "  P06:" << fx(p.angle) << "  P11:" << fx(0.0)
-                       << "  P15:" << btl_quote(p.text_value) << "\n";
-                    os << "PROCESSIDENT: " << ident++ << "\n";
-                }
-                break;
-
-            default:
-                break;
-            }
-        }
-    }
     return os.str();
 }
 

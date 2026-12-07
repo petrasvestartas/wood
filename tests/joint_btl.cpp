@@ -50,10 +50,9 @@ size_t count_relief_arcs(const BtlPart& part) {
     return count;
 }
 
-/// Validates BTLx XML syntax, XSD schema (when BTLX_XSD_PATH + xmllint are available) and BTL 10.6 fixed-point format.
+/// Validates BTLx 2.2 XML syntax and XSD schema (when BTLX_XSD_PATH + xmllint are available).
 void validate_formats(const WoodBtl& btl, const std::string& context) {
     const std::string& xml = btl.btlx();
-    const std::string& ascii = btl.btl();
 
     check(
         xml.starts_with("<?xml version=\"1.0\" encoding=\"UTF-8\"?>"),
@@ -68,37 +67,6 @@ void validate_formats(const WoodBtl& btl, const std::string& context) {
         xml.find("NaN") == std::string::npos && xml.find("inf") == std::string::npos,
         context + ": non-finite number in BTLx"
     );
-
-    check(ascii.starts_with("VERSION: \"BTL V10.6\""), context + ": missing BTL 10.6 header");
-    check(ascii.find("[GENERAL]") != std::string::npos, context + ": missing [GENERAL] section");
-    check(ascii.find("[PART]") != std::string::npos, context + ": missing [PART] section");
-
-    // Verify every P01..P16 token in BTL 10.6 has exact 8-character fixed-point width (except quoted P15 text).
-    std::istringstream lines(ascii);
-    std::string line;
-    while (std::getline(lines, line)) {
-        if (!line.starts_with("PROCESSPARAMETERS:")) {
-            continue;
-        }
-        std::istringstream row(line.substr(18));
-        std::string token;
-        while (row >> token) {
-            const size_t colon = token.find(':');
-            check(
-                colon == 3 && token[0] == 'P', context + ": malformed BTL parameter token " + token
-            );
-            const std::string val = token.substr(4);
-            if (!val.empty() && val.front() == '"') {
-                break; // Quoted P15 text to end of line.
-            }
-            check(
-                val.size() == 8,
-                fmt::format(
-                    "{}: BTL 10.6 parameter {} must be 8 chars, got '{}'", context, token, val
-                )
-            );
-        }
-    }
 
     if (const char* xsd = std::getenv("BTLX_XSD_PATH")) {
         if (std::filesystem::exists(xsd) && std::filesystem::exists("/usr/bin/xmllint")) {
@@ -188,9 +156,8 @@ void elements_and_features() {
         assert_all_checks_ok(btl, scene, "beam_cut_drill");
         check(btl.parts().size() == 1, "beam_cut_drill: one exported part");
         check(
-            btl.btlx().find("UserAttributes") == std::string::npos &&
-                btl.btl().find("USERATTRIBUTE") == std::string::npos,
-            "beam_cut_drill: emits strictly standard BTLx/BTL tags without custom UserAttributes"
+            btl.btlx().find("UserAttributes") == std::string::npos,
+            "beam_cut_drill: emits strictly standard BTLx tags without custom UserAttributes"
         );
         bool has_jack = false;
         bool has_drill = false;
@@ -690,7 +657,7 @@ void beam_joints_and_compendium() {
         << std::endl;
 }
 
-/// Exports verified downloadable .btlx / .btl files and exact-BRep stored + machined .pb scenes for wood/docs/fabrication.md.
+/// Exports verified downloadable .btlx files and exact-BRep stored + machined .pb scenes for wood/docs/fabrication.md.
 void export_docs_showcase(
     const std::filesystem::path& btl_dir, const std::filesystem::path& pb_dir
 ) {
@@ -712,7 +679,6 @@ void export_docs_showcase(
         const WoodBtl btl(scene);
         assert_all_checks_ok(btl, scene, stem);
         scene.btlx_dump(btl_dir / (stem + ".btlx"));
-        scene.btl_dump(btl_dir / (stem + ".btl"));
 
         WoodSession stored = btl.stored_session();
         WoodSession machined = btl.machined_session();
@@ -967,7 +933,7 @@ int main(int argc, char** argv) {
         return 1;
     }
     std::cout
-        << "joint_btl: BTLx and BTL 10.6 export, female dogbone BReps, XSD checks and CSG fit passed"
+        << "joint_btl: BTLx 2.2 export, stored + machined exact BReps, XSD checks and CSG fit passed"
         << std::endl;
     return 0;
 }

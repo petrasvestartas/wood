@@ -48,7 +48,6 @@ namespace wood_session {
 
 using io::pb_path;
 using io::btlx_path;
-using io::btl_path;
 
 /// True when the stored element is a T.
 template <class T> bool is_type(const Element& element) {
@@ -68,7 +67,8 @@ public:
         adjacency; // Plate pairs by position that compute_features classifies.
     std::vector<std::array<int, 2>> borders; // Plate and side face of every boundary joint.
     std::vector<std::vector<int>> three_valence; // Three-valence groups.
-    std::vector<AssemblyModule> assemblies; // How the models in it go together, one whole each, written by pb_dump under WOOD_ASSEMBLY.
+    std::vector<AssemblyModule>
+        assemblies; // How the models in it go together, one whole each, written by pb_dump under WOOD_ASSEMBLY.
     std::unordered_map<std::string, std::string>
         definition_keys; // Class key -> definition guid; rebuilt from the element definitions on first use, never written.
 
@@ -149,7 +149,9 @@ public:
 
     /// The crossing of two plates that pass through each other, nullptr when they do not cross within angle_tol degrees.
     std::shared_ptr<InteractionContactCross> compute_cross_contact(
-        const std::shared_ptr<FacePlanarElement>& a, const std::shared_ptr<FacePlanarElement>& b, double angle_tol = 30.0
+        const std::shared_ptr<FacePlanarElement>& a,
+        const std::shared_ptr<FacePlanarElement>& b,
+        double angle_tol = 30.0
     ) const;
 
     /// Crossings between elements' boundary polylines within `tolerance` mm (< 0 reads settings.distance), an InteractionContactAxis per crossing.
@@ -262,7 +264,7 @@ public:
     void sync_attributes();
 
     // ═══════════════════════════════════════════════════════════════════════════
-    // Fabrication (BTLx and BTL 10.6)
+    // Fabrication (BTLx)
     // ═══════════════════════════════════════════════════════════════════════════
 
     /// Schema-valid BTLx XML text for every timber member, connector part and joint processing.
@@ -270,12 +272,6 @@ public:
 
     /// Writes btlx_dumps() to a .btlx file.
     void btlx_dump(const std::string& filename, const BtlOptions& options = BtlOptions()) const;
-
-    /// Classic BTL V10.6 fixed-point ASCII text for every timber member, connector part and joint processing.
-    std::string btl_dumps(const BtlOptions& options = BtlOptions()) const;
-
-    /// Writes btl_dumps() to a .btl file.
-    void btl_dump(const std::string& filename, const BtlOptions& options = BtlOptions()) const;
 
     // ═══════════════════════════════════════════════════════════════════════════
     // String
@@ -309,7 +305,8 @@ public:
     }
 
     /// Every element of type T under the group of that name, in tree order; empty when there is no such group.
-    template <class T> std::vector<std::shared_ptr<T>> get_elements_under(const std::string& group) const {
+    template <class T>
+    std::vector<std::shared_ptr<T>> get_elements_under(const std::string& group) const {
 
         std::vector<std::shared_ptr<T>> out;
         const std::shared_ptr<TreeNode> node = tree.get_node_by_name(group);

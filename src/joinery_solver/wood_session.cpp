@@ -346,7 +346,8 @@ void WoodSession::clear_features() {
     std::unordered_set<std::string> kept_joints;
 
     for (const std::shared_ptr<Element>& element : *objects.elements) {
-        const std::shared_ptr<JointElement> joint = std::dynamic_pointer_cast<JointElement>(element);
+        const std::shared_ptr<JointElement> joint =
+            std::dynamic_pointer_cast<JointElement>(element);
         if (std::dynamic_pointer_cast<JointPlateElement>(element) ||
             (std::dynamic_pointer_cast<JointBeamElement>(element) && joint->generated))
             generated.push_back(element->guid());
@@ -621,13 +622,7 @@ void WoodSession::compute_beam_features(
                 continue;
 
             const std::shared_ptr<JointBeamElement> joint = JointBeamElement::from_contact(
-                *beam_a,
-                *beam_b,
-                *axis,
-                volume_length,
-                cross_or_side_to_end,
-                flip_male,
-                settings
+                *beam_a, *beam_b, *axis, volume_length, cross_or_side_to_end, flip_male, settings
             );
 
             if (!joint)
@@ -661,7 +656,9 @@ void WoodSession::compute_cross_contacts(double angle_tol) {
 }
 
 std::shared_ptr<InteractionContactCross> WoodSession::compute_cross_contact(
-    const std::shared_ptr<FacePlanarElement>& a, const std::shared_ptr<FacePlanarElement>& b, double angle_tol
+    const std::shared_ptr<FacePlanarElement>& a,
+    const std::shared_ptr<FacePlanarElement>& b,
+    double angle_tol
 ) const {
 
     if (a->polylines.size() < 2 || a->planes.size() < 2 || b->polylines.size() < 2 ||
@@ -962,12 +959,14 @@ std::shared_ptr<Interaction> WoodSession::add_interaction(
         throw std::invalid_argument("An interaction needs two elements and a payload");
 
     // a joint on one of its targets: what that kind of joint does there
-    const std::shared_ptr<JointElement> joint_source = std::dynamic_pointer_cast<JointElement>(source);
+    const std::shared_ptr<JointElement> joint_source =
+        std::dynamic_pointer_cast<JointElement>(source);
     const bool joint_payload = std::dynamic_pointer_cast<InteractionFeatureSolid>(interaction) ||
                                std::dynamic_pointer_cast<InteractionFeatureBeam>(interaction) ||
                                std::dynamic_pointer_cast<InteractionFeaturePlateBeam>(interaction);
 
-    if (joint_source && !std::dynamic_pointer_cast<JointPlateElement>(joint_source) && joint_payload)
+    if (joint_source && !std::dynamic_pointer_cast<JointPlateElement>(joint_source) &&
+        joint_payload)
         return add_joint_interaction(joint_source, target, interaction);
 
     const bool feature = std::dynamic_pointer_cast<InteractionFeatureSolid>(interaction) ||
@@ -1023,14 +1022,7 @@ std::shared_ptr<Interaction> WoodSession::add_interaction(
         *plate_feature = *found;
         plate_feature->target_side = side + 1;
         plate_feature->guid() = found->feature_guid(side);
-        host_plate_joint_side(
-            *this,
-            joint,
-            *found,
-            side,
-            plate,
-            plate_feature
-        );
+        host_plate_joint_side(*this, joint, *found, side, plate, plate_feature);
 
         if (!merge_deferred) {
             std::vector<InteractionFeaturePlate> joints = get_plate_features();
@@ -1070,11 +1062,7 @@ std::shared_ptr<Interaction> WoodSession::add_interaction(
 
         Session::add_interaction(source, target, oriented);
         host_pair_feature(
-            *this,
-            *source,
-            *target,
-            target->guid(),
-            contact_feature(*contact->flipped())
+            *this, *source, *target, target->guid(), contact_feature(*contact->flipped())
         );
 
         return oriented;
@@ -1159,13 +1147,7 @@ std::shared_ptr<Interaction> WoodSession::add_interaction(
             fmt::format("beam_{}", beam.end_type)
         );
         side.guid() = beam.guid();
-        host_pair_feature(
-            *this,
-            *source,
-            *target,
-            source->guid(),
-            std::move(side)
-        );
+        host_pair_feature(*this, *source, *target, source->guid(), std::move(side));
 
         return oriented;
     }
@@ -1239,7 +1221,12 @@ void WoodSession::pb_dump(const std::string& filename) {
     for (const AssemblyModule& whole : assemblies) {
         const ModuleSequence sequence(*this, whole, 10.0, whole.play);
         const std::filesystem::path path(assembly);
-        sequence.json_dump(assemblies.size() == 1 ? path.string() : (path.parent_path() / fmt::format("{}_{}.json", path.stem().string(), whole.name)).string());
+        sequence.json_dump(
+            assemblies.size() == 1
+                ? path.string()
+                : (path.parent_path() / fmt::format("{}_{}.json", path.stem().string(), whole.name))
+                      .string()
+        );
         std::cout << sequence;
     }
     if (!assemblies.empty())
@@ -1247,11 +1234,13 @@ void WoodSession::pb_dump(const std::string& filename) {
 
     const std::vector<std::shared_ptr<JointElement>> joints = get_elements<JointElement>();
     for (const std::shared_ptr<Element>& element : elements()) {
-        const bool joint = std::dynamic_pointer_cast<JointElement>(element) && !std::dynamic_pointer_cast<JointConnectorPartElement>(element);
+        const bool joint = std::dynamic_pointer_cast<JointElement>(element) &&
+                           !std::dynamic_pointer_cast<JointConnectorPartElement>(element);
         if (joint)
             continue;
         for (const std::shared_ptr<JointElement>& each : joints)
-            if (std::find(each->targets.begin(), each->targets.end(), element->guid()) != each->targets.end()) {
+            if (std::find(each->targets.begin(), each->targets.end(), element->guid()) !=
+                each->targets.end()) {
                 AssemblySequence(*this, element->name).json_dump(assembly);
                 return;
             }
@@ -1347,7 +1336,7 @@ std::string WoodSession::pb_dumps() {
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
-// WoodSession - Fabrication (BTLx and BTL 10.6)
+// WoodSession - Fabrication (BTLx)
 // ═══════════════════════════════════════════════════════════════════════════
 
 std::string WoodSession::btlx_dumps(const BtlOptions& options) const {
@@ -1362,20 +1351,6 @@ void WoodSession::btlx_dump(const std::string& filename, const BtlOptions& optio
     }
     std::ofstream file(filename, std::ios::binary);
     file.write(xml.data(), static_cast<std::streamsize>(xml.size()));
-}
-
-std::string WoodSession::btl_dumps(const BtlOptions& options) const {
-    return WoodBtl(*this, options).btl();
-}
-
-void WoodSession::btl_dump(const std::string& filename, const BtlOptions& options) const {
-    const std::string ascii = btl_dumps(options);
-    const std::filesystem::path out_path(filename);
-    if (out_path.has_parent_path()) {
-        std::filesystem::create_directories(out_path.parent_path());
-    }
-    std::ofstream file(filename, std::ios::binary);
-    file.write(ascii.data(), static_cast<std::streamsize>(ascii.size()));
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -1448,8 +1423,10 @@ std::string WoodSession::str() const {
 std::string WoodSession::repr() const {
     std::ostringstream os;
     os << "WoodSession(name=" << name << ", elements=" << objects.elements->size()
-       << ", plates=" << get_elements<FacePlanarElement>().size() << ", edges=" << get_elements<EdgeElement>().size()
-       << ", blocks=" << get_elements<NodeBlockElement>().size() << ", definitions=" << definition_lookup.size()
+       << ", plates=" << get_elements<FacePlanarElement>().size()
+       << ", edges=" << get_elements<EdgeElement>().size()
+       << ", blocks=" << get_elements<NodeBlockElement>().size()
+       << ", definitions=" << definition_lookup.size()
        << ", instances=" << objects.instances->size() << ", interactions=" << interactions.size()
        << ")";
     return os.str();
@@ -1463,7 +1440,8 @@ WoodSession::add(std::shared_ptr<Element> element, std::shared_ptr<TreeNode> par
 
     const bool member = !std::dynamic_pointer_cast<JointElement>(element) ||
                         std::dynamic_pointer_cast<JointCutPlaneElement>(element);
-    const std::shared_ptr<JointBeamElement> owner = parent ? get_element<JointBeamElement>(parent->name) : nullptr;
+    const std::shared_ptr<JointBeamElement> owner =
+        parent ? get_element<JointBeamElement>(parent->name) : nullptr;
     const std::shared_ptr<TreeNode> node = add_element(std::move(element), std::move(parent));
 
     // a member's node light grey, and a cutting plane's; a joint keeps the viewer's default, a connector paints its own when its
@@ -1493,7 +1471,8 @@ void WoodSession::merge(const WoodSession& other) {
 static std::vector<std::string> plate_guids(const WoodSession& scene) {
 
     std::vector<std::string> guids;
-    for (const std::shared_ptr<FacePlanarElement>& plate : scene.world_elements<FacePlanarElement>())
+    for (const std::shared_ptr<FacePlanarElement>& plate :
+         scene.world_elements<FacePlanarElement>())
         guids.push_back(plate->guid());
 
     return guids;
@@ -1704,7 +1683,8 @@ static void refresh_target(WoodSession& scene, const std::shared_ptr<Element>& t
 
     target->invalidate_geometry();
 
-    if (const std::shared_ptr<JointBeamElement> connector = std::dynamic_pointer_cast<JointBeamElement>(target))
+    if (const std::shared_ptr<JointBeamElement> connector =
+            std::dynamic_pointer_cast<JointBeamElement>(target))
         sync_parts(scene, *connector);
 }
 
@@ -2001,7 +1981,8 @@ std::shared_ptr<Interaction> WoodSession::add_joint_interaction(
         joint->targets.end())
         joint->targets.push_back(target->guid());
 
-    const std::shared_ptr<JointBeamElement> beam_joint = std::dynamic_pointer_cast<JointBeamElement>(joint);
+    const std::shared_ptr<JointBeamElement> beam_joint =
+        std::dynamic_pointer_cast<JointBeamElement>(joint);
     const std::shared_ptr<InteractionFeatureSolid> cut =
         std::dynamic_pointer_cast<InteractionFeatureSolid>(interaction);
 
@@ -2009,7 +1990,9 @@ std::shared_ptr<Interaction> WoodSession::add_joint_interaction(
     if (!joint->steps.empty()) {
         Session::remove_interaction(joint, target);
         if (!cut)
-            throw std::invalid_argument("A procedure joint's interaction is its InteractionFeatureSolid");
+            throw std::invalid_argument(
+                "A procedure joint's interaction is its InteractionFeatureSolid"
+            );
         if (cut->mesh.number_of_faces() > 0)
             add_solid_interaction(joint, target, cut);
         else
@@ -2017,7 +2000,9 @@ std::shared_ptr<Interaction> WoodSession::add_joint_interaction(
         if (beam_joint && !beam_joint->parts.empty())
             nest_children(*this, *beam_joint);
 
-        const size_t index = std::find(joint->targets.begin(), joint->targets.end(), target->guid()) - joint->targets.begin();
+        const size_t index =
+            std::find(joint->targets.begin(), joint->targets.end(), target->guid()) -
+            joint->targets.begin();
         std::vector<Vector> insertions = target->insertion_vectors();
         for (const Vector& direction : joint->insertion_directions(index))
             insertions.push_back(direction);
@@ -2059,8 +2044,7 @@ std::shared_ptr<Interaction> WoodSession::add_joint_interaction(
         const size_t index =
             std::find(joint->targets.begin(), joint->targets.end(), target->guid()) -
             joint->targets.begin();
-        if (index < beam_joint->gains.size() &&
-            beam_joint->gains[index].number_of_faces() > 0)
+        if (index < beam_joint->gains.size() && beam_joint->gains[index].number_of_faces() > 0)
             host_solid_feature(
                 *this,
                 *joint,
@@ -2084,7 +2068,8 @@ std::shared_ptr<Interaction> WoodSession::add_joint_interaction(
         if (cut->mesh.number_of_faces() > 0)
             add_solid_interaction(joint, target, cut);
 
-        if (const std::shared_ptr<FacePlanarElement> plate = std::dynamic_pointer_cast<FacePlanarElement>(target)) {
+        if (const std::shared_ptr<FacePlanarElement> plate =
+                std::dynamic_pointer_cast<FacePlanarElement>(target)) {
             std::vector<std::pair<std::shared_ptr<JointBeamElement>, size_t>> butts;
             std::map<size_t, Plane> planes;
             for (const std::string& guid : graph.neighbors(target->guid())) {
