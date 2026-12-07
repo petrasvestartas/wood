@@ -4,7 +4,7 @@
 using namespace laika_cpp;
 using namespace wood_session;
 
-/// BTLx 2.2 and BTL 10.6 CNC export of orthogonal (3-axis) and 60-degree (5-axis) plate tenon joints, drawn as exact machined BReps with cylindrical female dogbone reliefs.
+/// BTLx 2.2 and BTL 10.6 CNC export of orthogonal (3-axis) and 60-degree (5-axis) plate tenon joints, drawn as exact machined BReps with cylindrical female dogbone reliefs and 3D CNC toolpaths.
 int main() {
 
     WoodSession scene("element_joint_plate_btl");
@@ -34,7 +34,8 @@ int main() {
     scene.btlx_dump(btlx_path("element_joint_plate_btl"));
     scene.btl_dump(btl_path("element_joint_plate_btl"));
 
-    WoodSession machined = WoodBtl(scene).machined_session();
+    const WoodBtl btl(scene);
+    WoodSession machined = btl.machined_session();
     if (const std::shared_ptr<Element> up90 = machined.get_element_by_name<Element>("upright_90")) {
         up90->place(Xform::translation(0.0, 0.0, 140.0));
     }
@@ -42,6 +43,7 @@ int main() {
         const double tilt = 30.0 * Tolerance::PI / 180.0;
         up60->place(Xform::translation(140.0 * std::tan(tilt), 0.0, 140.0));
     }
+    btl.add_toolpaths_to_session(machined, true);
     std::cout << machined << std::endl;
     machined.pb_dump(pb_path("live"));
     return 0;
@@ -49,7 +51,7 @@ int main() {
 
 /*
 |||||||| DESCRIPTION ||||||||
-element_joint_plate_btl: exports orthogonal (3-axis) and 60-degree leaning (5-axis DualContour) plate tenon joints to BTLx 2.2 (.btlx) and BTL 10.6 (.btl), then reconstructs the post-CNC exact BReps with sharp male tenons and smooth Ø16 mm cylindrical female dogbone reliefs.
+element_joint_plate_btl: exports orthogonal (3-axis) and 60-degree leaning (5-axis DualContour) plate tenon joints to BTLx 2.2 (.btlx) and BTL 10.6 (.btl), then reconstructs the post-CNC exact BReps with sharp male tenons, smooth Ø10 mm cylindrical female dogbone reliefs, and 3D CNC toolpaths.
 
 |||||||| DIRECTORY ||||||||
 cd wood_research/wood

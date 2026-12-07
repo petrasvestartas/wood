@@ -118,6 +118,42 @@ void validate_formats(const WoodBtl& btl, const std::string& context) {
     }
 }
 
+void assert_brep_faces_valid(const WoodSession& machined, const std::string& context) {
+    for (const std::shared_ptr<Element>& el : machined.world_elements()) {
+        if (!el) {
+            continue;
+        }
+        const BRep& br = el->geometry_brep();
+        check(
+            br.face_count() > 0 && br.is_solid(),
+            fmt::format("{}: {} BRep must be a non-empty closed solid", context, el->name)
+        );
+        try {
+            const std::vector<Mesh> fms = br.face_meshes();
+            check(
+                static_cast<int>(fms.size()) == br.face_count(),
+                fmt::format("{}: {} face_meshes count mismatch", context, el->name)
+            );
+            for (size_t fi = 0; fi < fms.size(); fi++) {
+                check(
+                    fms[fi].number_of_faces() > 0,
+                    fmt::format(
+                        "{}: {} BRep face {} has 0 triangles (missing face/gap)",
+                        context,
+                        el->name,
+                        fi
+                    )
+                );
+            }
+        } catch (const std::exception& ex) {
+            check(
+                false,
+                fmt::format("{}: {} BRep face_meshes threw: {}", context, el->name, ex.what())
+            );
+        }
+    }
+}
+
 void assert_all_checks_ok(
     const WoodBtl& btl, const WoodSession& scene, const std::string& context
 ) {
@@ -162,6 +198,12 @@ void elements_and_features() {
             has_drill = has_drill || (p.kind == BtlProcessingKind::drilling);
         }
         check(has_jack && has_drill, "beam_cut_drill: emits JackRafterCut and Drilling");
+        check(!btl.toolpaths().empty(), "beam_cut_drill: generates CNC toolpaths");
+        const WoodSession m_tp = btl.machined_session(true, true);
+        assert_brep_faces_valid(m_tp, "beam_cut_drill");
+        check(
+            !m_tp.objects.polylines->empty(), "beam_cut_drill: toolpath polylines added to session"
+        );
     }
 
     // 2. Round column with exact BRep cylinder + support recess & inclined pins
@@ -187,6 +229,7 @@ void elements_and_features() {
             "round_column_support: round cross-section outline on RS 5"
         );
         const WoodSession machined = btl.machined_session();
+        assert_brep_faces_valid(machined, "round_column_support");
         const auto mcol = machined.get_element_by_name<Element>("column");
         check(
             mcol && mcol->geometry_brep().face_count() >= 5 &&
@@ -325,8 +368,13 @@ void plate_joints() {
             scene.name + ": expected fabricability classification"
         );
 
-        // Verify post-CNC machined BReps have exact cylindrical surfaces on the 12 dogbones and assemble with ZERO overlap!
-        const WoodSession machined = btl.machined_session();
+        // Verify post-CNC machined BReps have exact cylindrical surfaces on the 12 dogbones, zero missing faces, and assemble with ZERO overlap!
+        const WoodSession machined = btl.machined_session(true, true);
+        assert_brep_faces_valid(machined, scene.name);
+        check(
+            !btl.toolpaths().empty() && !machined.objects.polylines->empty(),
+            scene.name + ": CNC toolpaths generated"
+        );
         const auto m_base = machined.get_element_by_name<Element>("base");
         const auto m_upright = machined.get_element_by_name<Element>("upright");
         check(m_base && m_upright, scene.name + ": machined parts present");
@@ -382,7 +430,8 @@ void plate_joints() {
 
         const WoodBtl btl(scene);
         assert_all_checks_ok(btl, scene, label);
-        const WoodSession machined = btl.machined_session();
+        const WoodSession machined = btl.machined_session(true, true);
+        assert_brep_faces_valid(machined, label);
         const auto ma = machined.get_element_by_name<Element>("plate_a");
         const auto mb = machined.get_element_by_name<Element>("plate_b");
         check(ma && mb, label + ": machined plates exist");
@@ -665,9 +714,15 @@ void export_docs_showcase(
         scene.btlx_dump(btl_dir / (stem + ".btlx"));
         scene.btl_dump(btl_dir / (stem + ".btl"));
         WoodSession machined = btl.machined_session();
+        assert_brep_faces_valid(machined, stem);
         if (explode_fn) {
             explode_fn(machined);
         }
+        btl.add_toolpaths_to_session(machined, true);
+        check(
+            !machined.objects.polylines->empty(),
+            stem + ": showcase scene carries CNC toolpath polylines"
+        );
         machined.pb_dump(pb_dir / (stem + ".pb"));
         std::cout << fmt::format(
                          "exported {}: {} parts, fabricability={}",

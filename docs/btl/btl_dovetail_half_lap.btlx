@@ -3,11 +3,11 @@
   <FileHistory>
     <InitialExportProgram CompanyName="TimberCraft" ProgramName="wood" ProgramVersion="0.1.0" FileName="btl_dovetail_half_lap.btlx"/>
   </FileHistory>
-  <Project Name="btl_dovetail_half_lap" GUID="{437BD60E-B098-4438-B12A-D83019C24181}" ProcessingQuality="automatic" Recess="automatic">
+  <Project Name="btl_dovetail_half_lap" GUID="{512C4B05-8E6B-4D1C-BF46-B7A065EC5185}" ProcessingQuality="automatic" Recess="automatic">
     <Parts>
       <Part SingleMemberNumber="1" OrderNumber="1" Designation="stopped_dovetail_half_lap_member" Annotation="EdgeStraightElement" Count="1" Length="540" Height="120" Width="120" StartOffset="180" EndOffset="180" ProcessingQuality="automatic">
         <Transformations>
-          <Transformation GUID="{8678D651-F8F3-4DA1-8741-EE328C3B0284}">
+          <Transformation GUID="{DA254598-D66A-4851-9941-3F25AC1D84B6}">
             <Position>
               <ReferencePoint X="60" Y="-60" Z="-180"/>
               <XVector X="0" Y="0" Z="1"/>
@@ -83,7 +83,7 @@
       </Part>
       <Part SingleMemberNumber="2" OrderNumber="2" Designation="stopped_dovetail_half_lap_carrier" Annotation="EdgeStraightElement" Count="1" Length="300" Height="120" Width="120" ProcessingQuality="automatic">
         <Transformations>
-          <Transformation GUID="{7412A353-AB24-4490-93FA-3F6AFA99F895}">
+          <Transformation GUID="{448360C2-052B-4434-8DC3-D97CDF6A583C}">
             <Position>
               <ReferencePoint X="-150" Y="-60" Z="-60"/>
               <XVector X="1" Y="0" Z="0"/>
@@ -99,17 +99,17 @@
         <Processings>
           <MillContour Name="stopped_dovetail_half_lap" Process="yes" ProcessID="1" ReferencePlaneID="1" Comment="stopped_dovetail_half_lap" CounterSink="no" ToolPosition="left">
             <Contour DepthBounded="yes" Depth="60" Inclination="0">
-              <StartPoint X="105.9619" Y="24" Z="0"/>
+              <StartPoint X="105.5971" Y="24" Z="0"/>
               <Line Recess="noPassOver" FaceLimited="yes">
-                <EndPoint X="194.0381" Y="24" Z="0"/>
+                <EndPoint X="194.4029" Y="24" Z="0"/>
               </Line>
               <Arc Recess="noPassOver" FaceLimited="yes">
-                <EndPoint X="210.0792" Y="23.9389" Z="0"/>
-                <PointOnArc X="202.0435" Y="20.0079" Z="0"/>
+                <EndPoint X="202.8225" Y="13.8845" Z="0"/>
+                <PointOnArc X="196.0172" Y="16.7819" Z="0"/>
               </Arc>
               <Arc Recess="noPassOver" FaceLimited="yes">
-                <EndPoint X="205.9473" Y="39.4389" Z="0"/>
-                <PointOnArc X="211.8412" Y="32.7093" Z="0"/>
+                <EndPoint X="209.7117" Y="25.0984" Z="0"/>
+                <PointOnArc X="209.1444" Y="17.7238" Z="0"/>
               </Arc>
               <Line Recess="noPassOver" FaceLimited="yes">
                 <EndPoint X="184.8" Y="120" Z="0"/>
@@ -118,15 +118,15 @@
                 <EndPoint X="115.2" Y="120" Z="0"/>
               </Line>
               <Line Recess="noPassOver" FaceLimited="yes">
-                <EndPoint X="94.0527" Y="39.4389" Z="0"/>
+                <EndPoint X="90.2883" Y="25.0984" Z="0"/>
               </Line>
               <Arc Recess="noPassOver" FaceLimited="yes">
-                <EndPoint X="89.9208" Y="23.9389" Z="0"/>
-                <PointOnArc X="88.1588" Y="32.7093" Z="0"/>
+                <EndPoint X="97.1775" Y="13.8845" Z="0"/>
+                <PointOnArc X="90.8556" Y="17.7238" Z="0"/>
               </Arc>
               <Arc Recess="noPassOver" FaceLimited="yes">
-                <EndPoint X="105.9619" Y="24" Z="0"/>
-                <PointOnArc X="97.9565" Y="20.0079" Z="0"/>
+                <EndPoint X="105.5971" Y="24" Z="0"/>
+                <PointOnArc X="103.9828" Y="16.7819" Z="0"/>
               </Arc>
               <MachiningLimits FaceLimitedTop="no" FaceLimitedBottom="yes"/>
             </Contour>

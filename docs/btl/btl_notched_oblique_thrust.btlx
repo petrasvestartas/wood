@@ -3,11 +3,11 @@
   <FileHistory>
     <InitialExportProgram CompanyName="TimberCraft" ProgramName="wood" ProgramVersion="0.1.0" FileName="btl_notched_oblique_thrust.btlx"/>
   </FileHistory>
-  <Project Name="btl_notched_oblique_thrust" GUID="{3A67B674-914F-489F-A183-F395A72D0CBB}" ProcessingQuality="automatic" Recess="automatic">
+  <Project Name="btl_notched_oblique_thrust" GUID="{6436E989-7451-4787-B150-C116DE452939}" ProcessingQuality="automatic" Recess="automatic">
     <Parts>
       <Part SingleMemberNumber="1" OrderNumber="1" Designation="notched_oblique_thrust_member" Annotation="EdgeStraightElement" Count="1" Length="558.3244" Height="120" Width="120" StartOffset="180" EndOffset="180" ProcessingQuality="automatic">
         <Transformations>
-          <Transformation GUID="{82C87DBA-BC41-4D62-997C-83B8E5FA2910}">
+          <Transformation GUID="{86FF2DD8-8523-44B5-B443-460F48F5D3DB}">
             <Position>
               <ReferencePoint X="161.6644" Y="-60" Z="-99.3207"/>
               <XVector X="-0.6428" Y="0" Z="0.766"/>
@@ -49,7 +49,7 @@
       </Part>
       <Part SingleMemberNumber="2" OrderNumber="2" Designation="notched_oblique_thrust_carrier" Annotation="EdgeStraightElement" Count="1" Length="540" Height="120" Width="120" ProcessingQuality="automatic">
         <Transformations>
-          <Transformation GUID="{7276420B-034E-46DE-A1D9-41835B91CA69}">
+          <Transformation GUID="{127361F1-7B98-4862-83E0-F4026F92818E}">
             <Position>
               <ReferencePoint X="-270" Y="-60" Z="-60"/>
               <XVector X="1" Y="0" Z="0"/>
@@ -78,17 +78,7 @@
               <MachiningLimits FaceLimitedTop="no" FaceLimitedBottom="no"/>
             </Contour>
           </MillContour>
-          <SawCut Name="Kerf_B2" Process="yes" ProcessID="2" ReferencePlaneID="3" Comment="notched_oblique_thrust" ToolPosition="center">
-            <StartX>297.9785</StartX>
-            <StartY>0</StartY>
-            <StartDepth>0</StartDepth>
-            <Angle>90</Angle>
-            <Inclination>90</Inclination>
-            <Bevel>0</Bevel>
-            <Length>120</Length>
-            <Depth>50</Depth>
-          </SawCut>
-          <Text Name="PartLabel" Process="yes" ProcessID="3" ReferencePlaneID="3">
+          <Text Name="PartLabel" Process="yes" ProcessID="2" ReferencePlaneID="3">
             <StartX>20</StartX>
             <StartY>20</StartY>
             <Angle>0</Angle>

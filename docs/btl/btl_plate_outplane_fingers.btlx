@@ -3,11 +3,11 @@
   <FileHistory>
     <InitialExportProgram CompanyName="TimberCraft" ProgramName="wood" ProgramVersion="0.1.0" FileName="btl_plate_outplane_fingers.btlx"/>
   </FileHistory>
-  <Project Name="btl_plate_outplane_fingers" GUID="{5BE96AC9-6CF1-47DC-A469-A25EC65A713B}" ProcessingQuality="automatic" Recess="automatic">
+  <Project Name="btl_plate_outplane_fingers" GUID="{FDFCD9F7-1A58-4BC3-904E-4F949CF3D120}" ProcessingQuality="automatic" Recess="automatic">
     <Parts>
       <Part SingleMemberNumber="1" OrderNumber="1" Designation="floor_plate" Annotation="FacePlanarElement" Count="1" Length="400" Height="40" Width="150" ProcessingQuality="automatic">
         <Transformations>
-          <Transformation GUID="{C2DACD8A-623F-4288-8648-2819AE0A0388}">
+          <Transformation GUID="{B8382B41-6F72-4276-BF08-E46DA5FA9379}">
             <Position>
               <ReferencePoint X="0" Y="0" Z="0"/>
               <XVector X="0" Y="1" Z="0"/>
@@ -23,15 +23,15 @@
                 <EndPoint X="0" Y="40" Z="0"/>
               </Line>
               <Line Process="yes">
-                <EndPoint X="119.7195" Y="40" Z="0"/>
+                <EndPoint X="124.1446" Y="40" Z="0"/>
               </Line>
               <Arc Process="yes">
-                <EndPoint X="133.4177" Y="40.0537" Z="0"/>
-                <PointOnArc X="126.5538" Y="43.8025" Z="0"/>
+                <EndPoint X="129.2405" Y="47.2036" Z="0"/>
+                <PointOnArc X="124.6176" Y="45.0697" Z="0"/>
               </Arc>
               <Arc Process="yes">
-                <EndPoint X="127.5763" Y="27.6634" Z="0"/>
-                <PointOnArc X="133.9122" Y="32.2485" Z="0"/>
+                <EndPoint X="132.9612" Y="39.2025" Z="0"/>
+                <PointOnArc X="133.4056" Y="44.2748" Z="0"/>
               </Arc>
               <Line Process="yes">
                 <EndPoint X="114.6667" Y="0" Z="0"/>
@@ -40,15 +40,15 @@
                 <EndPoint X="266.6667" Y="0" Z="0"/>
               </Line>
               <Line Process="yes">
-                <EndPoint X="253.7571" Y="27.6634" Z="0"/>
+                <EndPoint X="248.3722" Y="39.2025" Z="0"/>
               </Line>
               <Arc Process="yes">
-                <EndPoint X="247.9157" Y="40.0537" Z="0"/>
-                <PointOnArc X="247.4212" Y="32.2485" Z="0"/>
+                <EndPoint X="252.0928" Y="47.2036" Z="0"/>
+                <PointOnArc X="247.9278" Y="44.2748" Z="0"/>
               </Arc>
               <Arc Process="yes">
-                <EndPoint X="261.6138" Y="40" Z="0"/>
-                <PointOnArc X="254.7795" Y="43.8025" Z="0"/>
+                <EndPoint X="257.1887" Y="40" Z="0"/>
+                <PointOnArc X="256.7157" Y="45.0697" Z="0"/>
               </Arc>
               <Line Process="yes">
                 <EndPoint X="400" Y="40" Z="0"/>
@@ -80,7 +80,7 @@
       </Part>
       <Part SingleMemberNumber="2" OrderNumber="2" Designation="wall_plate" Annotation="FacePlanarElement" Count="1" Length="400" Height="40" Width="150" ProcessingQuality="automatic">
         <Transformations>
-          <Transformation GUID="{83528A82-B321-4993-9E33-063AAA6A4B84}">
+          <Transformation GUID="{9310293C-625D-4D16-AC57-9C392522970D}">
             <Position>
               <ReferencePoint X="150" Y="0" Z="0"/>
               <XVector X="0" Y="1" Z="0"/>

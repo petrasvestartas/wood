@@ -71,7 +71,7 @@ A wedge between two beams that meet face to face: the joint is added, then given
 
 ## BTLx Fabrication
 
-Dual BTLx 2.2 (`.btlx`) and BTL 10.6 (`.btl`) CNC export of a stopped dovetail half-lap beam T-joint, keeping the male dovetail sharp and adding exact cylindrical Ø20 mm female dogbone reliefs — see [CNC Fabrication](@ref fabrication).
+Dual BTLx 2.2 (`.btlx`) and BTL 10.6 (`.btl`) CNC export of a stopped dovetail half-lap beam T-joint, keeping the male dovetail sharp, adding analytic cylindrical Ø16 mm female corner reliefs, and overlaying 3D CNC saw and router toolpaths — see [CNC Fabrication](@ref fabrication).
 
 ![](elements/element_joint_beam_btl.png)
 

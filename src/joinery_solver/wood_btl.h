@@ -25,9 +25,9 @@ struct BtlOptions {
     std::string btlx_version = "2.2.0"; // Schema version ("2.1.0", "2.2.0" or "2.4.0").
     int btl_scale_unit = 1; // BTL 10.6 fixed-point decimal places (1 -> 0.1 mm, 2 -> 0.01 mm).
     double plate_tool_diameter =
-        16.0; // Plate router diameter in mm; female dogbone radius = d/2 + relief_margin.
+        10.0; // Plate router diameter in mm; female dogbone radius = d/2 + relief_margin.
     double beam_tool_diameter =
-        20.0; // Beam end-mill diameter in mm; female dogbone radius = d/2 + relief_margin.
+        16.0; // Beam end-mill diameter in mm; female dogbone radius = d/2 + relief_margin.
     double relief_margin =
         0.1; // Extra clearance radius in mm over d/2 so a nominal cutter enters cleanly.
     double fit_clearance = 0.0; // Optional bearing clearance offset in mm.
@@ -253,6 +253,41 @@ struct BtlComposite {
     std::vector<BtlPlacement> part_refs;
 };
 
+/// Cutting tool category for a generated CNC toolpath preview.
+enum class BtlToolKind : int {
+    end_mill = 0, // Cylindrical router bit or end-mill (contours, pockets, laps, dogbone reliefs).
+    saw_blade = 1, // Circular saw or slot cutter (plane cuts, kerfs, saw contours, thin slots).
+    drill_bit = 2, // Twist drill, auger or Forstner bit (bores and circular counterbores).
+    marking_pen = 3, // Inkjet or scribe head (layout lines and member labels).
+};
+
+/// Motion segment type along a generated CNC toolpath trajectory.
+enum class BtlMotionKind : int {
+    rapid = 0, // Safe-clearance rapid positioning move above the reference plane.
+    lead_in = 1, // Plunge or ramp from safe clearance into the cut start.
+    cut = 2, // Active material-removal feed pass (cutter centerline, kerf or bore axis).
+    retract = 3, // Withdrawal from cut end back to safe clearance.
+    tool_axis = 4, // Periodic 5-axis cutter-axis orientation ruling on inclined/beveled walls.
+};
+
+/// One motion polyline of a CNC toolpath in local PartRef coordinates.
+struct BtlToolSegment {
+    BtlMotionKind motion = BtlMotionKind::cut;
+    Polyline polyline_part; // Trajectory in PartRef coordinates (mm).
+};
+
+/// Complete CNC toolpath generated for one BTL/BTLx outline, aperture or processing on a part.
+struct BtlToolpath {
+    int single_member_number = 1;
+    std::string part_name;
+    std::string operation_name;
+    BtlToolKind tool_kind = BtlToolKind::end_mill;
+    double tool_diameter = 10.0;
+    int reference_plane_id = 3;
+    bool five_axis = false;
+    std::vector<BtlToolSegment> segments;
+};
+
 /// One validation or geometric parity finding on an exported part.
 struct BtlCheck {
     std::string part_name;
@@ -291,6 +326,11 @@ public:
         return _composites;
     }
 
+    /// Generated CNC cutter-centerline, saw-pass and drill-plunge toolpaths for all exported parts.
+    const std::vector<BtlToolpath>& toolpaths() const {
+        return _toolpaths;
+    }
+
     Fabricability fabricability() const {
         return _fabricability;
     }
@@ -311,8 +351,12 @@ public:
     /// Resolves ReferencePlaneID (1..6 or >= 100 UserReferencePlane) to a right-handed frame in PartRef coordinates.
     static BtlFrame resolve_plane(const BtlPart& part, int reference_plane_id);
 
-    /// Reconstructs every `<Part>` from its stock box and subtracts its emitted BTLx processings (with exact cylindrical BReps when build_exact_breps is true).
-    WoodSession machined_session(bool build_exact_breps = true) const;
+    /// Appends styled 3D CNC toolpath polylines (aligned to each member's current placement in `target`) under group `"toolpaths"`.
+    void add_toolpaths_to_session(WoodSession& target, bool include_rapids = true) const;
+
+    /// Reconstructs every `<Part>` from its stock box and subtracts its emitted BTLx processings (with exact cylindrical BReps when build_exact_breps is true, and optional 3D CNC toolpaths when include_toolpaths is true).
+    WoodSession
+    machined_session(bool build_exact_breps = true, bool include_toolpaths = false) const;
 
     /// Runs XSD-range, structural and CSG volume parity checks against the source scene.
     std::vector<BtlCheck> checks(const WoodSession& scene) const;
@@ -323,6 +367,7 @@ private:
     std::vector<BtlRawPart> _raw_parts;
     std::vector<BtlPart> _parts;
     std::vector<BtlComposite> _composites;
+    std::vector<BtlToolpath> _toolpaths;
     Fabricability _fabricability = Fabricability::three_axis;
     std::string _btlx;
     std::string _btl;
@@ -353,6 +398,7 @@ private:
     compute_composites(const WoodSession& scene, const std::vector<BtlPart>& parts) const;
 
     Fabricability compute_overall_fabricability(const std::vector<BtlPart>& parts) const;
+    std::vector<BtlToolpath> compute_toolpaths(const std::vector<BtlPart>& parts) const;
 
     std::string compute_btlx_xml() const;
     std::string compute_btl_ascii() const;

@@ -3,11 +3,11 @@
   <FileHistory>
     <InitialExportProgram CompanyName="TimberCraft" ProgramName="wood" ProgramVersion="0.1.0" FileName="btl_column_support.btlx"/>
   </FileHistory>
-  <Project Name="btl_column_support" GUID="{67FE9FCF-DFEA-4024-84AC-8976CB591E9B}" ProcessingQuality="automatic" Recess="automatic">
+  <Project Name="btl_column_support" GUID="{9B6D30B4-5FC2-4C6D-B364-9ADAEC2BFF7B}" ProcessingQuality="automatic" Recess="automatic">
     <Parts>
       <Part SingleMemberNumber="1" OrderNumber="1" Designation="column" Annotation="EdgeStraightElement" Count="1" Length="412" Height="220" Width="220" ProcessingQuality="automatic">
         <Transformations>
-          <Transformation GUID="{7D7C5B89-9101-4411-9CFC-9FD8EB589BE8}">
+          <Transformation GUID="{A07D214E-375F-4719-88F2-0419CF665E2C}">
             <Position>
               <ReferencePoint X="110" Y="-110" Z="138"/>
               <XVector X="0" Y="0" Z="1"/>

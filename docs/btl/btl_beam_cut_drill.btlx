@@ -3,11 +3,11 @@
   <FileHistory>
     <InitialExportProgram CompanyName="TimberCraft" ProgramName="wood" ProgramVersion="0.1.0" FileName="btl_beam_cut_drill.btlx"/>
   </FileHistory>
-  <Project Name="btl_beam_cut_drill" GUID="{B133C246-D8B2-4BBC-A518-2BD2B27C180B}" ProcessingQuality="automatic" Recess="automatic">
+  <Project Name="btl_beam_cut_drill" GUID="{C6790CA3-1514-444B-8F4F-9E7DB250FAB1}" ProcessingQuality="automatic" Recess="automatic">
     <Parts>
       <Part SingleMemberNumber="1" OrderNumber="1" Designation="beam" Annotation="EdgeStraightElement" Count="1" Length="600" Height="240" Width="240" ProcessingQuality="automatic">
         <Transformations>
-          <Transformation GUID="{60A23721-C9B0-4C11-85D2-2E62271241D4}">
+          <Transformation GUID="{041EA54D-71A5-4C00-85D3-3B8824E2E864}">
             <Position>
               <ReferencePoint X="0" Y="120" Z="-120"/>
               <XVector X="1" Y="0" Z="0"/>

@@ -3,11 +3,11 @@
   <FileHistory>
     <InitialExportProgram CompanyName="TimberCraft" ProgramName="wood" ProgramVersion="0.1.0" FileName="btl_chidori_puzzle.btlx"/>
   </FileHistory>
-  <Project Name="btl_chidori_puzzle" GUID="{BF08D00F-7402-472D-A7DA-9B51D4AFC42C}" ProcessingQuality="automatic" Recess="automatic">
+  <Project Name="btl_chidori_puzzle" GUID="{90A11E61-BB89-4681-AEB1-CD3E1B7C2401}" ProcessingQuality="automatic" Recess="automatic">
     <Parts>
       <Part SingleMemberNumber="1" OrderNumber="1" Designation="chidori_puzzle_member" Annotation="EdgeStraightElement" Count="1" Length="300" Height="60" Width="60" ProcessingQuality="automatic">
         <Transformations>
-          <Transformation GUID="{1F1D7F59-6F2E-4DE4-8EF5-BC14B7BB8B4D}">
+          <Transformation GUID="{79D85AD9-B50B-4870-AD40-7D3AEA4D076E}">
             <Position>
               <ReferencePoint X="-150" Y="-30" Z="-30"/>
               <XVector X="1" Y="0" Z="0"/>
@@ -63,7 +63,7 @@
       </Part>
       <Part SingleMemberNumber="2" OrderNumber="2" Designation="chidori_puzzle_carrier" Annotation="EdgeStraightElement" Count="1" Length="300" Height="60" Width="60" ProcessingQuality="automatic">
         <Transformations>
-          <Transformation GUID="{7B12ED40-8EDA-4D64-A33D-CC4EE9366766}">
+          <Transformation GUID="{2CB8FA27-7CB1-4932-A2F7-3E0F008DE5D0}">
             <Position>
               <ReferencePoint X="-30" Y="-150" Z="-30"/>
               <XVector X="0" Y="1" Z="0"/>
@@ -91,17 +91,17 @@
           </Lap>
           <MillContour Name="chidori_puzzle" Process="yes" ProcessID="2" ReferencePlaneID="4" Comment="chidori_puzzle" CounterSink="no" ToolPosition="left">
             <Contour DepthBounded="yes" Depth="30.5" Inclination="0">
-              <StartPoint X="134.2829" Y="30" Z="0"/>
+              <StartPoint X="131.4546" Y="30" Z="0"/>
               <Line Recess="noPassOver" FaceLimited="yes">
-                <EndPoint X="165.7171" Y="30" Z="0"/>
+                <EndPoint X="168.5454" Y="30" Z="0"/>
               </Line>
               <Arc Recess="noPassOver" FaceLimited="yes">
-                <EndPoint X="180.0707" Y="29.9293" Z="0"/>
-                <PointOnArc X="172.8792" Y="26.9712" Z="0"/>
+                <EndPoint X="180.0566" Y="29.9434" Z="0"/>
+                <PointOnArc X="174.2892" Y="27.5711" Z="0"/>
               </Arc>
               <Arc Recess="noPassOver" FaceLimited="yes">
-                <EndPoint X="180" Y="44.2829" Z="0"/>
-                <PointOnArc X="183.0288" Y="37.1208" Z="0"/>
+                <EndPoint X="180" Y="41.4546" Z="0"/>
+                <PointOnArc X="182.4289" Y="35.7108" Z="0"/>
               </Arc>
               <Line Recess="noPassOver" FaceLimited="yes">
                 <EndPoint X="180" Y="60" Z="0"/>
@@ -110,15 +110,15 @@
                 <EndPoint X="120" Y="60" Z="0"/>
               </Line>
               <Line Recess="noPassOver" FaceLimited="yes">
-                <EndPoint X="120" Y="44.2829" Z="0"/>
+                <EndPoint X="120" Y="41.4546" Z="0"/>
               </Line>
               <Arc Recess="noPassOver" FaceLimited="yes">
-                <EndPoint X="119.9293" Y="29.9293" Z="0"/>
-                <PointOnArc X="116.9712" Y="37.1208" Z="0"/>
+                <EndPoint X="119.9434" Y="29.9434" Z="0"/>
+                <PointOnArc X="117.5711" Y="35.7108" Z="0"/>
               </Arc>
               <Arc Recess="noPassOver" FaceLimited="yes">
-                <EndPoint X="134.2829" Y="30" Z="0"/>
-                <PointOnArc X="127.1208" Y="26.9712" Z="0"/>
+                <EndPoint X="131.4546" Y="30" Z="0"/>
+                <PointOnArc X="125.7108" Y="27.5711" Z="0"/>
               </Arc>
               <MachiningLimits FaceLimitedTop="no" FaceLimitedBottom="yes"/>
             </Contour>
@@ -135,7 +135,7 @@
       </Part>
       <Part SingleMemberNumber="3" OrderNumber="3" Designation="chidori_puzzle_c" Annotation="EdgeStraightElement" Count="1" Length="300" Height="60" Width="60" ProcessingQuality="automatic">
         <Transformations>
-          <Transformation GUID="{048242B7-C687-4892-8E4B-2525480D4572}">
+          <Transformation GUID="{DD4AEFAE-BAFD-4E62-93FF-92BE7C65AACC}">
             <Position>
               <ReferencePoint X="-30" Y="-30" Z="-150"/>
               <XVector X="0" Y="0" Z="1"/>

@@ -3,11 +3,11 @@
   <FileHistory>
     <InitialExportProgram CompanyName="TimberCraft" ProgramName="wood" ProgramVersion="0.1.0" FileName="btl_beveled_plate.btlx"/>
   </FileHistory>
-  <Project Name="btl_beveled_plate" GUID="{EB2AEED5-D734-418F-9598-3E9C6C090B35}" ProcessingQuality="automatic" Recess="automatic">
+  <Project Name="btl_beveled_plate" GUID="{D54ABBE8-FA3A-49A8-A699-4614D6141B7B}" ProcessingQuality="automatic" Recess="automatic">
     <Parts>
       <Part SingleMemberNumber="1" OrderNumber="1" Designation="plate" Annotation="FacePlanarElement" Count="1" Length="300" Height="40" Width="400" ProcessingQuality="automatic">
         <Transformations>
-          <Transformation GUID="{2C97DBE7-50DA-46F3-976E-C0E933179FE1}">
+          <Transformation GUID="{17FC5401-7794-40E0-9787-C0E9627A6951}">
             <Position>
               <ReferencePoint X="0" Y="0" Z="0"/>
               <XVector X="0" Y="1" Z="0"/>
@@ -57,61 +57,61 @@
         <GrainDirection X="1" Y="0" Z="0" Align="no"/>
         <ReferenceSide Side="3" Align="no"/>
         <Processings>
-          <Drilling Name="Drilling" Process="yes" ProcessID="1" ReferencePlaneID="1" Comment="Drillings">
+          <Drilling Name="Drilling" Process="yes" ProcessID="1" ReferencePlaneID="3" Comment="Drillings">
             <StartX>150</StartX>
-            <StartY>55</StartY>
+            <StartY>345</StartY>
             <Angle>0</Angle>
             <Inclination>90</Inclination>
             <DepthLimited>no</DepthLimited>
             <Depth>40</Depth>
             <Diameter>28</Diameter>
           </Drilling>
-          <MillContour Name="JointProfileCutter" Process="yes" ProcessID="2" ReferencePlaneID="1" Comment="JointProfileCutter" CounterSink="no" ToolPosition="left">
+          <MillContour Name="JointProfileCutter" Process="yes" ProcessID="2" ReferencePlaneID="3" Comment="JointProfileCutter" CounterSink="no" ToolPosition="left">
             <Contour DepthBounded="no" Depth="40" Inclination="0">
-              <StartPoint X="101.4543" Y="110" Z="0"/>
+              <StartPoint X="90" Y="282.7883" Z="0"/>
               <Line Recess="noPassOver" FaceLimited="yes">
-                <EndPoint X="198.5457" Y="110" Z="0"/>
+                <EndPoint X="90" Y="157.2117" Z="0"/>
               </Line>
               <Arc Recess="noPassOver" FaceLimited="yes">
-                <EndPoint X="210.0707" Y="109.9293" Z="0"/>
-                <PointOnArc X="204.2934" Y="107.557" Z="0"/>
+                <EndPoint X="89.9459" Y="149.9459" Z="0"/>
+                <PointOnArc X="88.4523" Y="153.5901" Z="0"/>
               </Arc>
               <Arc Recess="noPassOver" FaceLimited="yes">
-                <EndPoint X="210" Y="121.4543" Z="0"/>
-                <PointOnArc X="212.443" Y="115.7066" Z="0"/>
-              </Arc>
-              <Line Recess="noPassOver" FaceLimited="yes">
-                <EndPoint X="210" Y="238.5457" Z="0"/>
-              </Line>
-              <Arc Recess="noPassOver" FaceLimited="yes">
-                <EndPoint X="210.0707" Y="250.0707" Z="0"/>
-                <PointOnArc X="212.443" Y="244.2934" Z="0"/>
-              </Arc>
-              <Arc Recess="noPassOver" FaceLimited="yes">
-                <EndPoint X="198.5457" Y="250" Z="0"/>
-                <PointOnArc X="204.2934" Y="252.443" Z="0"/>
+                <EndPoint X="97.2117" Y="150" Z="0"/>
+                <PointOnArc X="93.5901" Y="148.4523" Z="0"/>
               </Arc>
               <Line Recess="noPassOver" FaceLimited="yes">
-                <EndPoint X="101.4543" Y="250" Z="0"/>
+                <EndPoint X="202.7883" Y="150" Z="0"/>
               </Line>
               <Arc Recess="noPassOver" FaceLimited="yes">
-                <EndPoint X="89.9293" Y="250.0707" Z="0"/>
-                <PointOnArc X="95.7066" Y="252.443" Z="0"/>
+                <EndPoint X="210.0541" Y="149.9459" Z="0"/>
+                <PointOnArc X="206.4099" Y="148.4523" Z="0"/>
               </Arc>
               <Arc Recess="noPassOver" FaceLimited="yes">
-                <EndPoint X="90" Y="238.5457" Z="0"/>
-                <PointOnArc X="87.557" Y="244.2934" Z="0"/>
+                <EndPoint X="210" Y="157.2117" Z="0"/>
+                <PointOnArc X="211.5477" Y="153.5901" Z="0"/>
               </Arc>
               <Line Recess="noPassOver" FaceLimited="yes">
-                <EndPoint X="90" Y="121.4543" Z="0"/>
+                <EndPoint X="210" Y="282.7883" Z="0"/>
               </Line>
               <Arc Recess="noPassOver" FaceLimited="yes">
-                <EndPoint X="89.9293" Y="109.9293" Z="0"/>
-                <PointOnArc X="87.557" Y="115.7066" Z="0"/>
+                <EndPoint X="210.0541" Y="290.0541" Z="0"/>
+                <PointOnArc X="211.5477" Y="286.4099" Z="0"/>
               </Arc>
               <Arc Recess="noPassOver" FaceLimited="yes">
-                <EndPoint X="101.4543" Y="110" Z="0"/>
-                <PointOnArc X="95.7066" Y="107.557" Z="0"/>
+                <EndPoint X="202.7883" Y="290" Z="0"/>
+                <PointOnArc X="206.4099" Y="291.5477" Z="0"/>
+              </Arc>
+              <Line Recess="noPassOver" FaceLimited="yes">
+                <EndPoint X="97.2117" Y="290" Z="0"/>
+              </Line>
+              <Arc Recess="noPassOver" FaceLimited="yes">
+                <EndPoint X="89.9459" Y="290.0541" Z="0"/>
+                <PointOnArc X="93.5901" Y="291.5477" Z="0"/>
+              </Arc>
+              <Arc Recess="noPassOver" FaceLimited="yes">
+                <EndPoint X="90" Y="282.7883" Z="0"/>
+                <PointOnArc X="88.4523" Y="286.4099" Z="0"/>
               </Arc>
               <MachiningLimits FaceLimitedTop="no" FaceLimitedBottom="no"/>
             </Contour>

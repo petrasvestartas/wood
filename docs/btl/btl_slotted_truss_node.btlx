@@ -3,11 +3,11 @@
   <FileHistory>
     <InitialExportProgram CompanyName="TimberCraft" ProgramName="wood" ProgramVersion="0.1.0" FileName="btl_slotted_truss_node.btlx"/>
   </FileHistory>
-  <Project Name="btl_slotted_truss_node" GUID="{A70E17EB-2352-4C44-B196-7A7B3C8B54AE}" ProcessingQuality="automatic" Recess="automatic">
+  <Project Name="btl_slotted_truss_node" GUID="{CEC28CCA-E4C4-4B8C-8244-7FBC283DBDCD}" ProcessingQuality="automatic" Recess="automatic">
     <Parts>
       <Part SingleMemberNumber="1" OrderNumber="1" Designation="chord" Annotation="EdgeStraightElement" Count="1" Length="900" Height="160" Width="160" ProcessingQuality="automatic">
         <Transformations>
-          <Transformation GUID="{FD7DB74F-8043-4531-8348-57841DD69689}">
+          <Transformation GUID="{28121909-EE53-498A-A255-2BBC35B63C2E}">
             <Position>
               <ReferencePoint X="-450" Y="80" Z="-80"/>
               <XVector X="1" Y="0" Z="0"/>
@@ -30,16 +30,7 @@
           </UserReferencePlane>
         </UserReferencePlanes>
         <Processings>
-          <Drilling Name="Drilling" Process="yes" ProcessID="1" ReferencePlaneID="1" Comment="Drillings">
-            <StartX>342</StartX>
-            <StartY>44</StartY>
-            <Angle>0</Angle>
-            <Inclination>90</Inclination>
-            <DepthLimited>no</DepthLimited>
-            <Depth>160</Depth>
-            <Diameter>14</Diameter>
-          </Drilling>
-          <Drilling Name="Drilling" Process="yes" ProcessID="2" ReferencePlaneID="1" Comment="Drillings">
+          <Drilling Name="Drilling" Process="yes" ProcessID="1" ReferencePlaneID="3" Comment="Drillings">
             <StartX>342</StartX>
             <StartY>116</StartY>
             <Angle>0</Angle>
@@ -48,18 +39,27 @@
             <Depth>160</Depth>
             <Diameter>14</Diameter>
           </Drilling>
-          <Drilling Name="Drilling" Process="yes" ProcessID="3" ReferencePlaneID="1" Comment="Drillings">
-            <StartX>558</StartX>
-            <StartY>116</StartY>
+          <Drilling Name="Drilling" Process="yes" ProcessID="2" ReferencePlaneID="3" Comment="Drillings">
+            <StartX>342</StartX>
+            <StartY>44</StartY>
             <Angle>0</Angle>
             <Inclination>90</Inclination>
             <DepthLimited>no</DepthLimited>
             <Depth>160</Depth>
             <Diameter>14</Diameter>
           </Drilling>
-          <Drilling Name="Drilling" Process="yes" ProcessID="4" ReferencePlaneID="1" Comment="Drillings">
+          <Drilling Name="Drilling" Process="yes" ProcessID="3" ReferencePlaneID="3" Comment="Drillings">
             <StartX>558</StartX>
             <StartY>44</StartY>
+            <Angle>0</Angle>
+            <Inclination>90</Inclination>
+            <DepthLimited>no</DepthLimited>
+            <Depth>160</Depth>
+            <Diameter>14</Diameter>
+          </Drilling>
+          <Drilling Name="Drilling" Process="yes" ProcessID="4" ReferencePlaneID="3" Comment="Drillings">
+            <StartX>558</StartX>
+            <StartY>116</StartY>
             <Angle>0</Angle>
             <Inclination>90</Inclination>
             <DepthLimited>no</DepthLimited>
@@ -73,15 +73,15 @@
                 <EndPoint X="360" Y="0" Z="0"/>
               </Line>
               <Line Recess="noPassOver" FaceLimited="yes">
-                <EndPoint X="360" Y="138.1272" Z="0"/>
+                <EndPoint X="360" Y="139.4886" Z="0"/>
               </Line>
               <Arc Recess="noPassOver" FaceLimited="yes">
-                <EndPoint X="360.0944" Y="145.0329" Z="0"/>
-                <PointOnArc X="360.6558" Y="141.5717" Z="0"/>
+                <EndPoint X="360.0755" Y="145.0263" Z="0"/>
+                <PointOnArc X="360.5258" Y="142.2508" Z="0"/>
               </Arc>
               <Arc Recess="noPassOver" FaceLimited="yes">
-                <EndPoint X="355.7293" Y="150.3848" Z="0"/>
-                <PointOnArc X="358.3835" Y="148.0935" Z="0"/>
+                <EndPoint X="356.5752" Y="149.3182" Z="0"/>
+                <PointOnArc X="358.7036" Y="147.4807" Z="0"/>
               </Arc>
               <Line Recess="noPassOver" FaceLimited="yes">
                 <EndPoint X="348.1034" Y="160" Z="0"/>
@@ -90,15 +90,15 @@
                 <EndPoint X="11.8966" Y="160" Z="0"/>
               </Line>
               <Line Recess="noPassOver" FaceLimited="yes">
-                <EndPoint X="4.2707" Y="150.3848" Z="0"/>
+                <EndPoint X="3.4248" Y="149.3182" Z="0"/>
               </Line>
               <Arc Recess="noPassOver" FaceLimited="yes">
-                <EndPoint X="-0.0944" Y="145.0329" Z="0"/>
-                <PointOnArc X="1.6165" Y="148.0935" Z="0"/>
+                <EndPoint X="-0.0755" Y="145.0263" Z="0"/>
+                <PointOnArc X="1.2964" Y="147.4807" Z="0"/>
               </Arc>
               <Arc Recess="noPassOver" FaceLimited="yes">
-                <EndPoint X="0" Y="138.1272" Z="0"/>
-                <PointOnArc X="-0.6558" Y="141.5717" Z="0"/>
+                <EndPoint X="0" Y="139.4886" Z="0"/>
+                <PointOnArc X="-0.5258" Y="142.2508" Z="0"/>
               </Arc>
               <Line Recess="noPassOver" FaceLimited="yes">
                 <EndPoint X="0" Y="0" Z="0"/>
@@ -118,7 +118,7 @@
       </Part>
       <Part SingleMemberNumber="2" OrderNumber="2" Designation="web" Annotation="EdgeStraightElement" Count="1" Length="410" Height="160" Width="160" ProcessingQuality="automatic">
         <Transformations>
-          <Transformation GUID="{75EC6BA2-17F2-45C3-AF9A-A40756C0A893}">
+          <Transformation GUID="{DCEEA08E-B343-4BB3-958D-4958EF74A456}">
             <Position>
               <ReferencePoint X="-80" Y="110" Z="-80"/>
               <XVector X="0" Y="1" Z="0"/>
@@ -132,18 +132,18 @@
         <GrainDirection X="1" Y="0" Z="0" Align="no"/>
         <ReferenceSide Side="3" Align="no"/>
         <Processings>
-          <Drilling Name="Drilling" Process="yes" ProcessID="1" ReferencePlaneID="1" Comment="Drillings">
+          <Drilling Name="Drilling" Process="yes" ProcessID="1" ReferencePlaneID="3" Comment="Drillings">
             <StartX>38</StartX>
-            <StartY>116</StartY>
+            <StartY>44</StartY>
             <Angle>0</Angle>
             <Inclination>90</Inclination>
             <DepthLimited>no</DepthLimited>
             <Depth>160</Depth>
             <Diameter>14</Diameter>
           </Drilling>
-          <Drilling Name="Drilling" Process="yes" ProcessID="2" ReferencePlaneID="1" Comment="Drillings">
+          <Drilling Name="Drilling" Process="yes" ProcessID="2" ReferencePlaneID="3" Comment="Drillings">
             <StartX>38</StartX>
-            <StartY>44</StartY>
+            <StartY>116</StartY>
             <Angle>0</Angle>
             <Inclination>90</Inclination>
             <DepthLimited>no</DepthLimited>
@@ -157,11 +157,27 @@
                 <EndPoint X="0" Y="73" Z="0"/>
               </Line>
               <Line Recess="noPassOver" FaceLimited="yes">
-                <EndPoint X="150" Y="73" Z="0"/>
+                <EndPoint X="145.7249" Y="73" Z="0"/>
               </Line>
+              <Arc Recess="noPassOver" FaceLimited="yes">
+                <EndPoint X="150.0321" Y="72.9679" Z="0"/>
+                <PointOnArc X="147.8718" Y="72.0825" Z="0"/>
+              </Arc>
+              <Arc Recess="noPassOver" FaceLimited="yes">
+                <EndPoint X="150" Y="77.2751" Z="0"/>
+                <PointOnArc X="150.9175" Y="75.1282" Z="0"/>
+              </Arc>
               <Line Recess="noPassOver" FaceLimited="yes">
-                <EndPoint X="150" Y="87" Z="0"/>
+                <EndPoint X="150" Y="82.7249" Z="0"/>
               </Line>
+              <Arc Recess="noPassOver" FaceLimited="yes">
+                <EndPoint X="150.0321" Y="87.0321" Z="0"/>
+                <PointOnArc X="150.9175" Y="84.8718" Z="0"/>
+              </Arc>
+              <Arc Recess="noPassOver" FaceLimited="yes">
+                <EndPoint X="145.7249" Y="87" Z="0"/>
+                <PointOnArc X="147.8718" Y="87.9175" Z="0"/>
+              </Arc>
               <Line Recess="noPassOver" FaceLimited="yes">
                 <EndPoint X="0" Y="87" Z="0"/>
               </Line>
@@ -180,7 +196,7 @@
       </Part>
       <Part SingleMemberNumber="3" OrderNumber="3" Designation="connector_gusset" Annotation="FacePlanarElement" Count="1" Length="341.6693" Height="14" Width="372.1614" ProcessingQuality="automatic">
         <Transformations>
-          <Transformation GUID="{8812041C-9607-4956-96CC-546CCD3B76AC}">
+          <Transformation GUID="{8BFC48A5-20FC-4B66-A5ED-4DCACA4EA931}">
             <Position>
               <ReferencePoint X="-38.2834" Y="-243.6861" Z="-7"/>
               <XVector X="-0.6214" Y="0.7835" Z="0"/>
@@ -219,36 +235,36 @@
         <GrainDirection X="1" Y="0" Z="0" Align="no"/>
         <ReferenceSide Side="3" Align="no"/>
         <Processings>
-          <Drilling Name="Drilling" Process="yes" ProcessID="1" ReferencePlaneID="1" Comment="Drillings">
+          <Drilling Name="Drilling" Process="yes" ProcessID="1" ReferencePlaneID="3" Comment="Drillings">
             <StartX>262.455</StartX>
-            <StartY>119.1727</StartY>
+            <StartY>252.9887</StartY>
             <Angle>0</Angle>
             <Inclination>90</Inclination>
             <DepthLimited>no</DepthLimited>
             <Depth>14</Depth>
             <Diameter>14</Diameter>
           </Drilling>
-          <Drilling Name="Drilling" Process="yes" ProcessID="2" ReferencePlaneID="1" Comment="Drillings">
+          <Drilling Name="Drilling" Process="yes" ProcessID="2" ReferencePlaneID="3" Comment="Drillings">
             <StartX>206.0431</StartX>
-            <StartY>74.4323</StartY>
+            <StartY>297.7291</StartY>
             <Angle>0</Angle>
             <Inclination>90</Inclination>
             <DepthLimited>no</DepthLimited>
             <Depth>14</Depth>
             <Diameter>14</Diameter>
           </Drilling>
-          <Drilling Name="Drilling" Process="yes" ProcessID="3" ReferencePlaneID="1" Comment="Drillings">
+          <Drilling Name="Drilling" Process="yes" ProcessID="3" ReferencePlaneID="3" Comment="Drillings">
             <StartX>71.8219</StartX>
-            <StartY>243.6678</StartY>
+            <StartY>128.4936</StartY>
             <Angle>0</Angle>
             <Inclination>90</Inclination>
             <DepthLimited>no</DepthLimited>
             <Depth>14</Depth>
             <Diameter>14</Diameter>
           </Drilling>
-          <Drilling Name="Drilling" Process="yes" ProcessID="4" ReferencePlaneID="1" Comment="Drillings">
+          <Drilling Name="Drilling" Process="yes" ProcessID="4" ReferencePlaneID="3" Comment="Drillings">
             <StartX>128.2337</StartX>
-            <StartY>288.4082</StartY>
+            <StartY>83.7532</StartY>
             <Angle>0</Angle>
             <Inclination>90</Inclination>
             <DepthLimited>no</DepthLimited>
