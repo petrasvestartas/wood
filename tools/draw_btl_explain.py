@@ -1,6 +1,6 @@
 """Draws the explanatory BTLx 2.2 diagrams for docs/fabrication.md: the part frame, the six reference
-sides, and the parameters of JackRafterCut, Drilling, Lap, Slot, Outline, Aperture, DualContour,
-MillContour, FreeSurface and Rawpart.
+sides, and the parameters of Lap, Slot, Outline, Aperture, DualContour, MillContour, FreeSurface and
+Rawpart. The animated GIFs are drawn by tools/animate_btl_explain.py with the same primitives.
 
 Every convention follows the design2machine BTLx manual, version 2.2
 (https://www.design2machine.com/btlx/BTLx_2_2_0.pdf): page 5 for the part frame and reference sides,
@@ -327,76 +327,6 @@ def _refresh(p):
 L0, H0, W0 = 600.0, 200.0, 160.0  # a beam: Length, Height, Width in mm
 
 
-def figure_part():
-    fig = Figure(1400, 560)
-
-    # 1. project to part
-    p = fig.panel(20, 20, 670, 520, "1. <Part> box placed in the project by <Position>")
-    world_o = (-330.0, 300.0, 0.0)
-    pts = [world_o] + [(x, y, z) for x in (-40, L0 + 90) for y in (-60, H0) for z in (0, W0 + 60)]
-    p.fit(pts, margin=90, top=40)
-    p.poly(p.face_quad(L0, H0, W0, 3), WOOD_FILL, 110)
-    p.poly(p.face_quad(L0, H0, W0, 4), WOOD_FILL, 150)
-    p.poly(p.face_quad(L0, H0, W0, 6), WOOD_FILL, 190)
-    _refresh(p)
-    p.box(L0, H0, W0)
-    # project frame and the transformation arrow
-    p.triad(world_o, (1, 0, 0), (0, 1, 0), (0, 0, 1), 70, labels=("X", "Y", "Z"), size=11, w=1.8)
-    p.label(world_o, "project (0, 0, 0)", SOFT, 12, dx=-60, dy=40)
-    mid = (-180.0, 330.0, 0.0)
-    pts_c = []
-    for k in range(25):
-        t = k / 24
-        a = add(mul(world_o, (1 - t) ** 2), add(mul(mid, 2 * (1 - t) * t), mul((0.0, 0.0, 0.0), t * t)))
-        pts_c.append(a)
-    p.polyline(pts_c[:-2], SOFT, 1.6, dash=(6, 4))
-    p.arrow(pts_c[-3], pts_c[-1], SOFT, 1.6)
-    p.callout(pts_c[12], (300, 70), "<Transformation><Position>", SOFT)
-    # part frame
-    p.triad((0, 0, 0), (1, 0, 0), (0, 1, 0), (0, 0, 1), 130, labels=("X", "Y", "Z"))
-    p.dot((0, 0, 0), INK, 4)
-    p.callout((0, 0, 0), (300, 150), "<ReferencePoint>: corner (0, 0, 0)")
-    p.callout((110, 0, 0), (380, 205), "<XVector>: along Length")
-    p.callout((0, 110, 0), (20, 185), "<YVector>: along Height")
-    p.callout((0, 0, 110), (20, 440), "Z = X × Y along Width")
-    p.dim((0, 0, W0), (L0, 0, W0), "Length", (0, -1, 0.3), off=40)
-    p.dim((L0, 0, W0), (L0, H0, W0), "Height", (1, 0, 0.4), off=50, text_side=3.6)
-    p.dim((L0, H0, 0), (L0, H0, W0), "Width", (1, 0.6, 0), off=50, text_side=2.4)
-
-    # 2. reference sides and reference edges
-    p = fig.panel(710, 20, 670, 520, "2. six reference sides RS 1..6 and the reference edges RE")
-    pts = [(x, y, z) for x in (-120, L0 + 120) for y in (-60, H0 + 60) for z in (-40, W0 + 60)]
-    p.fit(pts, margin=60, top=30)
-    p.poly(p.face_quad(L0, H0, W0, 3), WOOD_FILL, 110)
-    p.poly(p.face_quad(L0, H0, W0, 4), WOOD_FILL, 150)
-    p.poly(p.face_quad(L0, H0, W0, 6), WOOD_FILL, 190)
-    _refresh(p)
-    p.box(L0, H0, W0)
-    re_cols = {1: (190, 160, 20), 2: GREEN, 3: (20, 160, 190), 4: RED}
-    for side in (1, 2, 3, 4):
-        o, x, _, _ = rs_frame(L0, H0, W0, side)
-        p.line(o, add(o, mul(x, L0)), re_cols[side], 3.2, dash=None if side in (3, 4) else (8, 5))
-        p.label(add(o, mul(x, L0 * 0.62)), f"RE {side}", re_cols[side], 13, dx=4, dy=-6 if side != 4 else 18, bold=True)
-    # face labels at face centres
-    centres = {
-        1: ((L0 * 0.35, 0, W0 * 0.5), "RS 1  bottom (hidden)", HIDDEN),
-        2: ((L0 * 0.35, H0 * 0.5, 0), "RS 2  back (hidden)", HIDDEN),
-        3: ((L0 * 0.45, H0, W0 * 0.5), "RS 3  top", INK),
-        4: ((L0 * 0.45, H0 * 0.45, W0), "RS 4  front", INK),
-        5: ((0, H0 * 0.5, W0 * 0.5), "RS 5  start (hidden)", HIDDEN),
-        6: ((L0, H0 * 0.5, W0 * 0.5), "RS 6  end", INK),
-    }
-    callpos = {1: (90, 450), 2: (420, 80), 3: (260, 70), 4: (300, 440), 5: (40, 160), 6: (560, 200)}
-    for side, (c, txt, col) in centres.items():
-        p.callout(c, callpos[side], txt, col, 13)
-    # origin markers of RS 5 and RS 6 (the brown corner triangles of the manual)
-    for side in (5, 6):
-        o, x, y, _ = rs_frame(L0, H0, W0, side)
-        p.poly([o, add(o, mul(x, 28)), add(o, mul(y, 28))], BROWN, 230)
-        _refresh(p)
-    fig.save("btl_explain_part.png")
-
-
 def figure_sides():
     fig = Figure(1400, 980)
     names = {1: "bottom, y = 0", 2: "back, z = 0", 3: "top, y = H", 4: "front, z = W", 5: "start, x = 0", 6: "end, x = L"}
@@ -490,105 +420,6 @@ def clip_poly(poly, p0, n, keep_positive):
             t = da / (da - db)
             out.append(add(a, mul(sub(b, a), t)))
     return out
-
-
-def figure_cut_drill():
-    fig = Figure(1400, 620)
-    L, H, W = 600.0, 200.0, 200.0
-    rs3 = rs_frame(L, H, W, 3)
-    o, xr, yr, zr = rs3
-    pts = [(x, y, z) for x in (-40, L + 40) for y in (-30, H + 60) for z in (-30, W + 60)]
-
-    # 1. JackRafterCut, Orientation = end: both angles are angles of the wood that stays
-    p = fig.panel(20, 20, 670, 580, "1. <JackRafterCut> on RS 3, Orientation = end")
-    p.fit(pts, margin=56, top=50)
-    sx, ang, inc = 400.0, 60.0, 105.0
-    p0, n = jack_plane(rs3, sx, 0.0, 0.0, ang, inc, start=False)
-    faces = {s_: p.face_quad(L, H, W, s_) for s_ in (3, 4, 6)}
-    for s_, alpha in ((3, 120), (4, 150), (6, 120)):
-        kept = clip_poly(faces[s_], p0, n, True)
-        gone = clip_poly(faces[s_], p0, n, False)
-        if len(kept) >= 3:
-            p.poly(kept, WOOD_FILL, alpha)
-        if len(gone) >= 3:
-            p.poly(gone, HIDDEN, 70)
-    poly = clip_plane_box(L, H, W, p0, n)
-    p.poly(poly, CUT_FILL, 170, outline=BROWN, w=2.4)
-    _refresh(p)
-    p.box(L, H, W)
-    p.line(o, add(o, mul(xr, L)), BROWN, 3.0)
-    p.triad(o, xr, yr, zr, 90, labels=("+X", "+Y", "+Z"), size=12, w=2.4)
-    P0 = rs_point(rs3, (sx, 0, 0))
-    p.dot(P0, INK, 5)
-    p.dim(o, P0, "StartX", rs_vec(rs3, (0, -1, 0)), off=40)
-    a = math.radians(ang)
-    i = math.radians(inc)
-    line_dir = rs_vec(rs3, (-math.cos(a), math.sin(a), 0))      # into the face, Orientation = end
-    keep_dir = rs_vec(rs3, (-math.sin(a), -math.cos(a), 0))     # on the face, towards the wood that stays
-    keep_dir = norm(sub(keep_dir, mul(line_dir, dot(keep_dir, line_dir))))
-    e_inc = add(mul(keep_dir, math.cos(i)), mul(zr, -math.sin(i)))
-    m = p.arc(P0, mul(xr, -1), line_dir, 85, RED, 2.4)
-    p.label(m, f"Angle = {ang:g}", RED, 14, dx=-120, dy=-40, bold=True)
-    p.line(P0, add(P0, mul(keep_dir, 140)), SOFT, 1.4, dash=(4, 4))
-    m = p.arc(P0, keep_dir, e_inc, 110, PURPLE, 2.4)
-    p.label(m, f"Inclination = {inc:g}", PURPLE, 14, dx=-205, dy=26, bold=True)
-    p.callout(add(P0, mul(line_dir, 170)), (420, 95), "cut line on RS 3")
-    p.callout(rs_point(rs3, (560, 100, -100)), (430, 520 - 44 - 20), "end side is cut away")
-    p.callout(P0, (430, 140), "start point on RE 3")
-    p.text2((22, 18), "angles measured in the wood that stays; 90 / 90 = square", SOFT, 12)
-
-    # 2. Drilling
-    p = fig.panel(710, 20, 670, 580, "2. <Drilling> on RS 3")
-    p.fit(pts, margin=56, top=50)
-    sx, sy, ang, inc, depth, dia = 340.0, 110.0, 40.0, 58.0, 170.0, 40.0
-    p.poly(p.face_quad(L, H, W, 3), WOOD_FILL, 120)
-    p.poly(p.face_quad(L, H, W, 4), WOOD_FILL, 150)
-    p.poly(p.face_quad(L, H, W, 6), WOOD_FILL, 120)
-    _refresh(p)
-    p.box(L, H, W)
-    p.line(o, add(o, mul(xr, L)), BROWN, 3.0)
-    p.triad(o, xr, yr, zr, 90, labels=("+X", "+Y", "+Z"), size=12, w=2.4)
-    P0 = rs_point(rs3, (sx, sy, 0))
-    Px = rs_point(rs3, (sx, 0, 0))
-    p.dim(o, Px, "StartX", rs_vec(rs3, (0, -1, 0)), off=40)
-    p.line(Px, P0, INK, 1.6, dash=(5, 3))
-    p.callout(mul(add(Px, P0), 0.5), (440, 480), "StartY, along +Y")
-    a = math.radians(ang)
-    i = math.radians(inc)
-    h_rs = (-math.cos(a), math.sin(a), 0.0)
-    d_rs = norm((h_rs[0] * math.cos(i), h_rs[1] * math.cos(i), -math.sin(i)))
-    h = rs_vec(rs3, h_rs)
-    d = rs_vec(rs3, d_rs)
-    slant = depth / math.sin(i)
-    P1 = add(P0, mul(d, slant))
-    u1 = norm(cross(d, (0, 1, 0)) if abs(d[1]) < 0.9 else cross(d, (1, 0, 0)))
-    u2 = cross(d, u1)
-    rings = []
-    for c0 in (P0, P1):
-        ring = [add(c0, add(mul(u1, dia / 2 * math.cos(2 * math.pi * k / 36)), mul(u2, dia / 2 * math.sin(2 * math.pi * k / 36)))) for k in range(37)]
-        rings.append(ring)
-    p.poly(rings[0][:-1], CUT_FILL, 160)
-    _refresh(p)
-    for ring in rings:
-        p.polyline(ring, BROWN, 1.8)
-    for k in (0, 9, 18, 27):
-        p.line(rings[0][k], rings[1][k], BROWN, 1.4)
-    p.line(P0, P1, BROWN, 2.0, dash=(6, 4))
-    p.dot(P0, INK, 5)
-    back = mul(xr, -1)
-    p.line(P0, add(P0, mul(back, 150)), SOFT, 1.4, dash=(4, 4))
-    p.line(P0, add(P0, mul(h, 170)), SOFT, 1.4, dash=(4, 4))
-    m = p.arc(P0, back, h, 100, RED, 2.4)
-    p.label(m, f"Angle = {ang:g}", RED, 14, dx=-140, dy=-14, bold=True)
-    m = p.arc(P0, h, d, 140, PURPLE, 2.4)
-    p.label(m, f"Inclination = {inc:g}", PURPLE, 14, dx=30, dy=60, bold=True)
-    Pd = add(P0, mul(zr, -depth))
-    p.line(Pd, P1, SOFT, 1.2, dash=(3, 3))
-    p.arrow(add(P0, mul(zr, -4)), Pd, INK, 1.8, head=10)
-    p.callout(add(P0, mul(zr, -depth * 0.7)), (440, 420), "Depth, square to face")
-    p.callout(rings[0][4], (440, 95), f"Diameter = {dia:g}")
-    p.text2((22, 18), "Angle from -X towards +Y; Inclination from the face", SOFT, 12)
-    fig.save("btl_explain_cut_drill.png")
 
 
 def figure_lap_slot():
@@ -772,9 +603,7 @@ def figure_surface_raw():
 
 
 def main():
-    figure_part()
     figure_sides()
-    figure_cut_drill()
     figure_lap_slot()
     figure_contours()
     figure_surface_raw()
