@@ -1,0 +1,192 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<BTLx xmlns="https://www.design2machine.com" Version="2.2.0" Language="en" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="https://www.design2machine.com https://www.design2machine.com/btlx/BTLx_2_2_0.xsd">
+  <FileHistory>
+    <InitialExportProgram CompanyName="TimberCraft" ProgramName="wood" ProgramVersion="0.1.0" FileName="btl_connector_wedge.btlx"/>
+  </FileHistory>
+  <Project Name="btl_connector_wedge" GUID="{FCDF722B-E190-4041-B58E-18DD079BEF9C}" ProcessingQuality="automatic" Recess="automatic">
+    <Parts>
+      <Part SingleMemberNumber="1" OrderNumber="1" Designation="left_beam" Annotation="EdgeVariableElement" Count="1" Length="680" Height="130" Width="180" ProcessingQuality="automatic">
+        <Transformations>
+          <Transformation GUID="{17120B1E-95E2-406E-8431-F40902275244}">
+            <Position>
+              <ReferencePoint X="0" Y="-130" Z="0"/>
+              <XVector X="1" Y="0" Z="0"/>
+              <YVector X="0" Y="1" Z="0"/>
+            </Position>
+          </Transformation>
+        </Transformations>
+        <GrainDirection X="1" Y="0" Z="0" Align="no"/>
+        <ReferenceSide Side="3" Align="no"/>
+        <Processings>
+          <Drilling Name="Drilling" Process="yes" ProcessID="1" ReferencePlaneID="3" Comment="Drillings">
+            <StartX>340</StartX>
+            <StartY>100</StartY>
+            <Angle>0</Angle>
+            <Inclination>90</Inclination>
+            <DepthLimited>yes</DepthLimited>
+            <Depth>80</Depth>
+            <Diameter>20</Diameter>
+          </Drilling>
+          <MillContour Name="wedge" Process="yes" ProcessID="2" ReferencePlaneID="2" Comment="wedge" CounterSink="yes" ToolPosition="left">
+            <DualContour>
+              <PrincipalContour>
+                <StartPoint X="190" Y="2.5888" Z="0"/>
+                <Line FaceLimited="yes">
+                  <EndPoint X="190" Y="0" Z="0"/>
+                </Line>
+                <Line FaceLimited="no">
+                  <EndPoint X="490" Y="0" Z="0"/>
+                </Line>
+                <Line FaceLimited="yes">
+                  <EndPoint X="490" Y="2.5888" Z="0"/>
+                </Line>
+                <Line FaceLimited="yes">
+                  <EndPoint X="190" Y="2.5888" Z="0"/>
+                </Line>
+              </PrincipalContour>
+              <AssociatedContour>
+                <StartPoint X="190" Y="30" Z="-180"/>
+                <Line>
+                  <EndPoint X="190" Y="0" Z="-180"/>
+                </Line>
+                <Line>
+                  <EndPoint X="490" Y="0" Z="-180"/>
+                </Line>
+                <Line>
+                  <EndPoint X="490" Y="30" Z="-180"/>
+                </Line>
+                <Line>
+                  <EndPoint X="190" Y="30" Z="-180"/>
+                </Line>
+              </AssociatedContour>
+              <MachiningLimits FaceLimitedTop="no" FaceLimitedBottom="no"/>
+            </DualContour>
+          </MillContour>
+          <Text Name="PartLabel" Process="yes" ProcessID="3" ReferencePlaneID="3">
+            <StartX>20</StartX>
+            <StartY>20</StartY>
+            <Angle>0</Angle>
+            <TextHeightAuto>no</TextHeightAuto>
+            <TextHeight>22</TextHeight>
+            <Text>#1 left_beam</Text>
+          </Text>
+        </Processings>
+      </Part>
+      <Part SingleMemberNumber="2" OrderNumber="2" Designation="right_beam" Annotation="EdgeVariableElement" Count="1" Length="680" Height="130" Width="180" ProcessingQuality="automatic">
+        <Transformations>
+          <Transformation GUID="{360D3FA3-8C48-44C4-A0DC-C3D6B36C5D06}">
+            <Position>
+              <ReferencePoint X="0" Y="0" Z="0"/>
+              <XVector X="1" Y="0" Z="0"/>
+              <YVector X="0" Y="1" Z="0"/>
+            </Position>
+          </Transformation>
+        </Transformations>
+        <GrainDirection X="1" Y="0" Z="0" Align="no"/>
+        <ReferenceSide Side="3" Align="no"/>
+        <Processings>
+          <Drilling Name="Drilling" Process="yes" ProcessID="1" ReferencePlaneID="1" Comment="Drillings">
+            <StartX>340</StartX>
+            <StartY>80</StartY>
+            <Angle>0</Angle>
+            <Inclination>90</Inclination>
+            <DepthLimited>yes</DepthLimited>
+            <Depth>80</Depth>
+            <Diameter>20</Diameter>
+          </Drilling>
+          <MillContour Name="wedge" Process="yes" ProcessID="2" ReferencePlaneID="2" Comment="wedge" CounterSink="yes" ToolPosition="left">
+            <DualContour>
+              <PrincipalContour>
+                <StartPoint X="190" Y="130" Z="0"/>
+                <Line FaceLimited="yes">
+                  <EndPoint X="190" Y="127.4112" Z="0"/>
+                </Line>
+                <Line FaceLimited="yes">
+                  <EndPoint X="490" Y="127.4112" Z="0"/>
+                </Line>
+                <Line FaceLimited="yes">
+                  <EndPoint X="490" Y="130" Z="0"/>
+                </Line>
+                <Line FaceLimited="no">
+                  <EndPoint X="190" Y="130" Z="0"/>
+                </Line>
+              </PrincipalContour>
+              <AssociatedContour>
+                <StartPoint X="190" Y="130" Z="-180"/>
+                <Line>
+                  <EndPoint X="190" Y="100" Z="-180"/>
+                </Line>
+                <Line>
+                  <EndPoint X="490" Y="100" Z="-180"/>
+                </Line>
+                <Line>
+                  <EndPoint X="490" Y="130" Z="-180"/>
+                </Line>
+                <Line>
+                  <EndPoint X="190" Y="130" Z="-180"/>
+                </Line>
+              </AssociatedContour>
+              <MachiningLimits FaceLimitedTop="no" FaceLimitedBottom="no"/>
+            </DualContour>
+          </MillContour>
+          <Text Name="PartLabel" Process="yes" ProcessID="3" ReferencePlaneID="3">
+            <StartX>20</StartX>
+            <StartY>20</StartY>
+            <Angle>0</Angle>
+            <TextHeightAuto>no</TextHeightAuto>
+            <TextHeight>22</TextHeight>
+            <Text>#2 right_beam</Text>
+          </Text>
+        </Processings>
+      </Part>
+      <Part SingleMemberNumber="3" OrderNumber="3" Designation="wedge_part" Annotation="JointConnectorPartElement" Count="1" Length="300" Height="199.2712" Width="59.3162" ProcessingQuality="automatic">
+        <Transformations>
+          <Transformation GUID="{1A14FB69-469C-4259-850B-0F8DEDBABB4B}">
+            <Position>
+              <ReferencePoint X="190" Y="58.6401" Z="-8.07"/>
+              <XVector X="1" Y="0" Z="0"/>
+              <YVector X="0" Y="-0.1505" Z="0.9886"/>
+            </Position>
+          </Transformation>
+        </Transformations>
+        <Outlines>
+          <Outline ReferencePlaneID="5" Process="yes">
+            <Contour>
+              <StartPoint X="59.3162" Y="0" Z="0"/>
+              <Line Process="yes">
+                <EndPoint X="59.3162" Y="199.2712" Z="0"/>
+              </Line>
+              <Line Process="yes">
+                <EndPoint X="0" Y="190.2383" Z="0"/>
+              </Line>
+              <Line Process="yes">
+                <EndPoint X="59.3162" Y="0" Z="0"/>
+              </Line>
+            </Contour>
+          </Outline>
+        </Outlines>
+        <GrainDirection X="1" Y="0" Z="0" Align="no"/>
+        <ReferenceSide Side="3" Align="no"/>
+        <Processings>
+          <Drilling Name="Drilling" Process="yes" ProcessID="1" ReferencePlaneID="4" Comment="Drillings">
+            <StartX>150</StartX>
+            <StartY>98.1183</StartY>
+            <Angle>270</Angle>
+            <Inclination>81.3413</Inclination>
+            <DepthLimited>no</DepthLimited>
+            <Depth>29.2064</Depth>
+            <Diameter>20</Diameter>
+          </Drilling>
+          <Text Name="PartLabel" Process="yes" ProcessID="2" ReferencePlaneID="3">
+            <StartX>20</StartX>
+            <StartY>14.829</StartY>
+            <Angle>0</Angle>
+            <TextHeightAuto>no</TextHeightAuto>
+            <TextHeight>8.8974</TextHeight>
+            <Text>#3 wedge_part</Text>
+          </Text>
+        </Processings>
+      </Part>
+    </Parts>
+  </Project>
+</BTLx>

@@ -215,6 +215,10 @@ struct BtlPart {
     std::vector<BtlUserPlane> user_planes;
     std::vector<BtlProcessing> processings;
     Mesh shape_mesh; // In PartRef coordinates, for optional X3D <Shape> or raw blanks.
+    Mesh
+        freeform_stock_mesh; // Uncut curved blank mesh in PartRef when <FreeSurface> NURBS patches define the member envelope.
+    BRep
+        freeform_stock_brep; // Exact uncut NURBS BRep in PartRef for smooth curved stored/machined visualization.
 };
 
 /// An unprocessed blank or nesting stock panel (`<Rawpart>`).

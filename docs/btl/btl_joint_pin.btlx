@@ -1,0 +1,164 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<BTLx xmlns="https://www.design2machine.com" Version="2.2.0" Language="en" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="https://www.design2machine.com https://www.design2machine.com/btlx/BTLx_2_2_0.xsd">
+  <FileHistory>
+    <InitialExportProgram CompanyName="TimberCraft" ProgramName="wood" ProgramVersion="0.1.0" FileName="btl_joint_pin.btlx"/>
+  </FileHistory>
+  <Project Name="btl_joint_pin" GUID="{82540939-F27C-409A-873D-EB6426996A51}" ProcessingQuality="automatic" Recess="automatic">
+    <Parts>
+      <Part SingleMemberNumber="1" OrderNumber="1" Designation="carrier_beam" Annotation="EdgeStraightElement" Count="1" Length="520" Height="220" Width="120" ProcessingQuality="automatic">
+        <Transformations>
+          <Transformation GUID="{A30D6408-0DCF-475C-8D1A-C3F21F5DBD4D}">
+            <Position>
+              <ReferencePoint X="-260" Y="0" Z="-110"/>
+              <XVector X="1" Y="0" Z="0"/>
+              <YVector X="0" Y="0" Z="1"/>
+            </Position>
+          </Transformation>
+        </Transformations>
+        <GrainDirection X="1" Y="0" Z="0" Align="no"/>
+        <ReferenceSide Side="3" Align="no"/>
+        <Processings>
+          <Drilling Name="Drilling" Process="yes" ProcessID="1" ReferencePlaneID="4" Comment="Drillings">
+            <StartX>224</StartX>
+            <StartY>34</StartY>
+            <Angle>0</Angle>
+            <Inclination>90</Inclination>
+            <DepthLimited>no</DepthLimited>
+            <Depth>120</Depth>
+            <Diameter>14</Diameter>
+          </Drilling>
+          <Drilling Name="Drilling" Process="yes" ProcessID="2" ReferencePlaneID="4" Comment="Drillings">
+            <StartX>224</StartX>
+            <StartY>186</StartY>
+            <Angle>0</Angle>
+            <Inclination>90</Inclination>
+            <DepthLimited>no</DepthLimited>
+            <Depth>120</Depth>
+            <Diameter>14</Diameter>
+          </Drilling>
+          <Drilling Name="Drilling" Process="yes" ProcessID="3" ReferencePlaneID="4" Comment="Drillings">
+            <StartX>296</StartX>
+            <StartY>186</StartY>
+            <Angle>0</Angle>
+            <Inclination>90</Inclination>
+            <DepthLimited>no</DepthLimited>
+            <Depth>120</Depth>
+            <Diameter>14</Diameter>
+          </Drilling>
+          <Drilling Name="Drilling" Process="yes" ProcessID="4" ReferencePlaneID="4" Comment="Drillings">
+            <StartX>296</StartX>
+            <StartY>34</StartY>
+            <Angle>0</Angle>
+            <Inclination>90</Inclination>
+            <DepthLimited>no</DepthLimited>
+            <Depth>120</Depth>
+            <Diameter>14</Diameter>
+          </Drilling>
+          <Drilling Name="Drilling" Process="yes" ProcessID="5" ReferencePlaneID="4" Comment="Drillings">
+            <StartX>224</StartX>
+            <StartY>34</StartY>
+            <Angle>0</Angle>
+            <Inclination>90</Inclination>
+            <DepthLimited>yes</DepthLimited>
+            <Depth>24</Depth>
+            <Diameter>32</Diameter>
+          </Drilling>
+          <Drilling Name="Drilling" Process="yes" ProcessID="6" ReferencePlaneID="4" Comment="Drillings">
+            <StartX>224</StartX>
+            <StartY>186</StartY>
+            <Angle>0</Angle>
+            <Inclination>90</Inclination>
+            <DepthLimited>yes</DepthLimited>
+            <Depth>24</Depth>
+            <Diameter>32</Diameter>
+          </Drilling>
+          <Drilling Name="Drilling" Process="yes" ProcessID="7" ReferencePlaneID="4" Comment="Drillings">
+            <StartX>296</StartX>
+            <StartY>186</StartY>
+            <Angle>0</Angle>
+            <Inclination>90</Inclination>
+            <DepthLimited>yes</DepthLimited>
+            <Depth>24</Depth>
+            <Diameter>32</Diameter>
+          </Drilling>
+          <Drilling Name="Drilling" Process="yes" ProcessID="8" ReferencePlaneID="4" Comment="Drillings">
+            <StartX>296</StartX>
+            <StartY>34</StartY>
+            <Angle>0</Angle>
+            <Inclination>90</Inclination>
+            <DepthLimited>yes</DepthLimited>
+            <Depth>24</Depth>
+            <Diameter>32</Diameter>
+          </Drilling>
+          <Text Name="PartLabel" Process="yes" ProcessID="9" ReferencePlaneID="3">
+            <StartX>20</StartX>
+            <StartY>20</StartY>
+            <Angle>0</Angle>
+            <TextHeightAuto>no</TextHeightAuto>
+            <TextHeight>18</TextHeight>
+            <Text>#1 carrier_beam</Text>
+          </Text>
+        </Processings>
+      </Part>
+      <Part SingleMemberNumber="2" OrderNumber="2" Designation="tee_joist" Annotation="EdgeStraightElement" Count="1" Length="520" Height="220" Width="140" ProcessingQuality="automatic">
+        <Transformations>
+          <Transformation GUID="{DCD7B65B-29BB-4342-B4FB-98D6F0A22072}">
+            <Position>
+              <ReferencePoint X="70" Y="0" Z="110"/>
+              <XVector X="0" Y="1" Z="0"/>
+              <YVector X="0" Y="0" Z="-1"/>
+            </Position>
+          </Transformation>
+        </Transformations>
+        <GrainDirection X="1" Y="0" Z="0" Align="no"/>
+        <ReferenceSide Side="3" Align="no"/>
+        <Processings>
+          <Drilling Name="Drilling" Process="yes" ProcessID="1" ReferencePlaneID="5" Comment="Drillings">
+            <StartX>106</StartX>
+            <StartY>186</StartY>
+            <Angle>0</Angle>
+            <Inclination>90</Inclination>
+            <DepthLimited>yes</DepthLimited>
+            <Depth>80</Depth>
+            <Diameter>14</Diameter>
+          </Drilling>
+          <Drilling Name="Drilling" Process="yes" ProcessID="2" ReferencePlaneID="5" Comment="Drillings">
+            <StartX>106</StartX>
+            <StartY>34</StartY>
+            <Angle>0</Angle>
+            <Inclination>90</Inclination>
+            <DepthLimited>yes</DepthLimited>
+            <Depth>80</Depth>
+            <Diameter>14</Diameter>
+          </Drilling>
+          <Drilling Name="Drilling" Process="yes" ProcessID="3" ReferencePlaneID="5" Comment="Drillings">
+            <StartX>34</StartX>
+            <StartY>34</StartY>
+            <Angle>0</Angle>
+            <Inclination>90</Inclination>
+            <DepthLimited>yes</DepthLimited>
+            <Depth>80</Depth>
+            <Diameter>14</Diameter>
+          </Drilling>
+          <Drilling Name="Drilling" Process="yes" ProcessID="4" ReferencePlaneID="5" Comment="Drillings">
+            <StartX>34</StartX>
+            <StartY>186</StartY>
+            <Angle>0</Angle>
+            <Inclination>90</Inclination>
+            <DepthLimited>yes</DepthLimited>
+            <Depth>80</Depth>
+            <Diameter>14</Diameter>
+          </Drilling>
+          <Text Name="PartLabel" Process="yes" ProcessID="5" ReferencePlaneID="3">
+            <StartX>20</StartX>
+            <StartY>20</StartY>
+            <Angle>0</Angle>
+            <TextHeightAuto>no</TextHeightAuto>
+            <TextHeight>21</TextHeight>
+            <Text>#2 tee_joist</Text>
+          </Text>
+        </Processings>
+      </Part>
+    </Parts>
+  </Project>
+</BTLx>

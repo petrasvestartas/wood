@@ -3,13 +3,13 @@
   <FileHistory>
     <InitialExportProgram CompanyName="TimberCraft" ProgramName="wood" ProgramVersion="0.1.0" FileName="btl_dovetail_half_lap.btlx"/>
   </FileHistory>
-  <Project Name="btl_dovetail_half_lap" GUID="{17CA0156-8BF8-4786-ABAF-2489ED1BA758}" ProcessingQuality="automatic" Recess="automatic">
+  <Project Name="btl_dovetail_half_lap" GUID="{47EFFBE5-E14B-4588-9896-5AEACC1D2A80}" ProcessingQuality="automatic" Recess="automatic">
     <Parts>
-      <Part SingleMemberNumber="1" OrderNumber="1" Designation="stopped_dovetail_half_lap_member" Annotation="EdgeStraightElement" Count="1" Length="540" Height="120" Width="120" ProcessingQuality="automatic">
+      <Part SingleMemberNumber="1" OrderNumber="1" Designation="stopped_dovetail_half_lap_member" Annotation="EdgeStraightElement" Count="1" Length="396" Height="120" Width="120" ProcessingQuality="automatic">
         <Transformations>
-          <Transformation GUID="{A54D6FA9-66E6-4FFE-A215-9BB6ED2C5B4F}">
+          <Transformation GUID="{DE5C7767-5598-443F-9910-0090B952941C}">
             <Position>
-              <ReferencePoint X="60" Y="-60" Z="-180"/>
+              <ReferencePoint X="60" Y="-60" Z="-36"/>
               <XVector X="0" Y="0" Z="1"/>
               <YVector X="0" Y="1" Z="0"/>
             </Position>
@@ -18,17 +18,9 @@
         <GrainDirection X="1" Y="0" Z="0" Align="no"/>
         <ReferenceSide Side="3" Align="no"/>
         <Processings>
-          <JackRafterCut Name="stopped_dovetail_half_lap" Process="yes" ProcessID="1" ReferencePlaneID="3" Comment="stopped_dovetail_half_lap">
+          <Lap Name="stopped_dovetail_half_lap" Process="yes" ProcessID="1" ReferencePlaneID="3" Comment="stopped_dovetail_half_lap">
             <Orientation>start</Orientation>
-            <StartX>144</StartX>
-            <StartY>0</StartY>
-            <StartDepth>0</StartDepth>
-            <Angle>90</Angle>
-            <Inclination>90</Inclination>
-          </JackRafterCut>
-          <Lap Name="stopped_dovetail_half_lap" Process="yes" ProcessID="2" ReferencePlaneID="3" Comment="stopped_dovetail_half_lap">
-            <Orientation>start</Orientation>
-            <StartX>144</StartX>
+            <StartX>0</StartX>
             <StartY>0</StartY>
             <Angle>90</Angle>
             <Inclination>90</Inclination>
@@ -36,40 +28,40 @@
             <Length>96</Length>
             <Width>120</Width>
             <Depth>60</Depth>
-            <MachiningLimits FaceLimitedStart="yes" FaceLimitedEnd="yes" FaceLimitedFront="no" FaceLimitedBack="no" FaceLimitedTop="no" FaceLimitedBottom="yes"/>
+            <MachiningLimits FaceLimitedStart="no" FaceLimitedEnd="yes" FaceLimitedFront="no" FaceLimitedBack="no" FaceLimitedTop="no" FaceLimitedBottom="yes"/>
           </Lap>
-          <MillContour Name="stopped_dovetail_half_lap" Process="yes" ProcessID="3" ReferencePlaneID="1" Comment="stopped_dovetail_half_lap" CounterSink="yes" ToolPosition="left">
-            <Contour DepthBounded="yes" Depth="107.4" Inclination="0">
-              <StartPoint X="144" Y="0" Z="0"/>
-              <Line FaceLimited="no">
-                <EndPoint X="240" Y="0" Z="0"/>
-              </Line>
-              <Line FaceLimited="yes">
-                <EndPoint X="240" Y="25.2" Z="0"/>
-              </Line>
-              <Line FaceLimited="yes">
-                <EndPoint X="144" Y="0" Z="0"/>
-              </Line>
-              <MachiningLimits FaceLimitedTop="no" FaceLimitedBottom="yes"/>
-            </Contour>
-          </MillContour>
-          <MillContour Name="stopped_dovetail_half_lap" Process="yes" ProcessID="4" ReferencePlaneID="1" Comment="stopped_dovetail_half_lap" CounterSink="yes" ToolPosition="left">
+          <MillContour Name="stopped_dovetail_half_lap" Process="yes" ProcessID="2" ReferencePlaneID="1" Comment="stopped_dovetail_half_lap" CounterSink="yes" ToolPosition="left">
             <Contour DepthBounded="yes" Depth="60" Inclination="0">
-              <StartPoint X="144" Y="120" Z="0"/>
-              <Line FaceLimited="yes">
-                <EndPoint X="240" Y="94.8" Z="0"/>
-              </Line>
-              <Line FaceLimited="yes">
-                <EndPoint X="240" Y="120" Z="0"/>
-              </Line>
+              <StartPoint X="0" Y="0" Z="0"/>
               <Line FaceLimited="no">
-                <EndPoint X="144" Y="120" Z="0"/>
+                <EndPoint X="96" Y="0" Z="0"/>
+              </Line>
+              <Line FaceLimited="yes">
+                <EndPoint X="96" Y="25.2" Z="0"/>
+              </Line>
+              <Line FaceLimited="yes">
+                <EndPoint X="0" Y="0" Z="0"/>
               </Line>
               <MachiningLimits FaceLimitedTop="no" FaceLimitedBottom="yes"/>
             </Contour>
           </MillContour>
-          <Text Name="PartLabel" Process="yes" ProcessID="5" ReferencePlaneID="3">
-            <StartX>164</StartX>
+          <MillContour Name="stopped_dovetail_half_lap" Process="yes" ProcessID="3" ReferencePlaneID="1" Comment="stopped_dovetail_half_lap" CounterSink="yes" ToolPosition="left">
+            <Contour DepthBounded="yes" Depth="60" Inclination="0">
+              <StartPoint X="0" Y="120" Z="0"/>
+              <Line FaceLimited="yes">
+                <EndPoint X="96" Y="94.8" Z="0"/>
+              </Line>
+              <Line FaceLimited="yes">
+                <EndPoint X="96" Y="120" Z="0"/>
+              </Line>
+              <Line FaceLimited="no">
+                <EndPoint X="0" Y="120" Z="0"/>
+              </Line>
+              <MachiningLimits FaceLimitedTop="no" FaceLimitedBottom="yes"/>
+            </Contour>
+          </MillContour>
+          <Text Name="PartLabel" Process="yes" ProcessID="4" ReferencePlaneID="3">
+            <StartX>20</StartX>
             <StartY>20</StartY>
             <Angle>0</Angle>
             <TextHeightAuto>no</TextHeightAuto>
@@ -80,7 +72,7 @@
       </Part>
       <Part SingleMemberNumber="2" OrderNumber="2" Designation="stopped_dovetail_half_lap_carrier" Annotation="EdgeStraightElement" Count="1" Length="300" Height="120" Width="120" ProcessingQuality="automatic">
         <Transformations>
-          <Transformation GUID="{DC0AD736-A7E0-474A-ABE8-F42FE9E1208F}">
+          <Transformation GUID="{D6952EDF-9920-47A2-8562-FE94E9AA2DF6}">
             <Position>
               <ReferencePoint X="-150" Y="-60" Z="-60"/>
               <XVector X="1" Y="0" Z="0"/>

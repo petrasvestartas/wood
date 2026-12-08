@@ -3,11 +3,11 @@
   <FileHistory>
     <InitialExportProgram CompanyName="TimberCraft" ProgramName="wood" ProgramVersion="0.1.0" FileName="btl_plate_outplane_fingers.btlx"/>
   </FileHistory>
-  <Project Name="btl_plate_outplane_fingers" GUID="{533BD37E-CF7B-44F8-932A-C0608B44D8D2}" ProcessingQuality="automatic" Recess="automatic">
+  <Project Name="btl_plate_outplane_fingers" GUID="{C2A06A43-0D8B-48DF-9366-48A324F6CACF}" ProcessingQuality="automatic" Recess="automatic">
     <Parts>
       <Part SingleMemberNumber="1" OrderNumber="1" Designation="floor_plate" Annotation="FacePlanarElement" Count="1" Length="400" Height="40" Width="150" ProcessingQuality="automatic">
         <Transformations>
-          <Transformation GUID="{01709576-9BB8-4196-9FFD-CC58C15E00E8}">
+          <Transformation GUID="{3F73A0BC-DF35-4EC1-9134-05729E57B61C}">
             <Position>
               <ReferencePoint X="0" Y="0" Z="0"/>
               <XVector X="0" Y="1" Z="0"/>
@@ -23,32 +23,116 @@
                 <EndPoint X="0" Y="40" Z="0"/>
               </Line>
               <Line Process="yes">
-                <EndPoint X="124.1446" Y="40" Z="0"/>
+                <EndPoint X="34.4394" Y="40" Z="0"/>
               </Line>
               <Arc Process="yes">
-                <EndPoint X="129.2405" Y="47.2036" Z="0"/>
-                <PointOnArc X="124.6176" Y="45.0697" Z="0"/>
+                <EndPoint X="39.9282" Y="45.8525" Z="0"/>
+                <PointOnArc X="35.7607" Y="44.261" Z="0"/>
               </Arc>
               <Arc Process="yes">
-                <EndPoint X="132.9612" Y="39.2025" Z="0"/>
-                <PointOnArc X="133.4056" Y="44.2748" Z="0"/>
+                <EndPoint X="44.3092" Y="39.1304" Z="0"/>
+                <PointOnArc X="43.7533" Y="43.5568" Z="0"/>
               </Arc>
               <Line Process="yes">
-                <EndPoint X="114.6667" Y="0" Z="0"/>
+                <EndPoint X="38.2222" Y="0" Z="0"/>
+              </Line>
+              <Line Process="yes">
+                <EndPoint X="88.8889" Y="0" Z="0"/>
+              </Line>
+              <Line Process="yes">
+                <EndPoint X="82.8019" Y="39.1304" Z="0"/>
+              </Line>
+              <Arc Process="yes">
+                <EndPoint X="87.1829" Y="45.8525" Z="0"/>
+                <PointOnArc X="83.3578" Y="43.5568" Z="0"/>
+              </Arc>
+              <Arc Process="yes">
+                <EndPoint X="92.6717" Y="40" Z="0"/>
+                <PointOnArc X="91.3504" Y="44.261" Z="0"/>
+              </Arc>
+              <Line Process="yes">
+                <EndPoint X="123.3283" Y="40" Z="0"/>
+              </Line>
+              <Arc Process="yes">
+                <EndPoint X="128.8171" Y="45.8525" Z="0"/>
+                <PointOnArc X="124.6496" Y="44.261" Z="0"/>
+              </Arc>
+              <Arc Process="yes">
+                <EndPoint X="133.1981" Y="39.1304" Z="0"/>
+                <PointOnArc X="132.6422" Y="43.5568" Z="0"/>
+              </Arc>
+              <Line Process="yes">
+                <EndPoint X="127.1111" Y="0" Z="0"/>
+              </Line>
+              <Line Process="yes">
+                <EndPoint X="177.7778" Y="0" Z="0"/>
+              </Line>
+              <Line Process="yes">
+                <EndPoint X="171.6908" Y="39.1304" Z="0"/>
+              </Line>
+              <Arc Process="yes">
+                <EndPoint X="176.0718" Y="45.8525" Z="0"/>
+                <PointOnArc X="172.2467" Y="43.5568" Z="0"/>
+              </Arc>
+              <Arc Process="yes">
+                <EndPoint X="181.5606" Y="40" Z="0"/>
+                <PointOnArc X="180.2393" Y="44.261" Z="0"/>
+              </Arc>
+              <Line Process="yes">
+                <EndPoint X="212.2172" Y="40" Z="0"/>
+              </Line>
+              <Arc Process="yes">
+                <EndPoint X="217.706" Y="45.8525" Z="0"/>
+                <PointOnArc X="213.5385" Y="44.261" Z="0"/>
+              </Arc>
+              <Arc Process="yes">
+                <EndPoint X="222.087" Y="39.1304" Z="0"/>
+                <PointOnArc X="221.5311" Y="43.5568" Z="0"/>
+              </Arc>
+              <Line Process="yes">
+                <EndPoint X="216" Y="0" Z="0"/>
               </Line>
               <Line Process="yes">
                 <EndPoint X="266.6667" Y="0" Z="0"/>
               </Line>
               <Line Process="yes">
-                <EndPoint X="248.3722" Y="39.2025" Z="0"/>
+                <EndPoint X="260.5797" Y="39.1304" Z="0"/>
               </Line>
               <Arc Process="yes">
-                <EndPoint X="252.0928" Y="47.2036" Z="0"/>
-                <PointOnArc X="247.9278" Y="44.2748" Z="0"/>
+                <EndPoint X="264.9606" Y="45.8525" Z="0"/>
+                <PointOnArc X="261.1356" Y="43.5568" Z="0"/>
               </Arc>
               <Arc Process="yes">
-                <EndPoint X="257.1887" Y="40" Z="0"/>
-                <PointOnArc X="256.7157" Y="45.0697" Z="0"/>
+                <EndPoint X="270.4495" Y="40" Z="0"/>
+                <PointOnArc X="269.1282" Y="44.261" Z="0"/>
+              </Arc>
+              <Line Process="yes">
+                <EndPoint X="301.1061" Y="40" Z="0"/>
+              </Line>
+              <Arc Process="yes">
+                <EndPoint X="306.5949" Y="45.8525" Z="0"/>
+                <PointOnArc X="302.4273" Y="44.261" Z="0"/>
+              </Arc>
+              <Arc Process="yes">
+                <EndPoint X="310.9758" Y="39.1304" Z="0"/>
+                <PointOnArc X="310.42" Y="43.5568" Z="0"/>
+              </Arc>
+              <Line Process="yes">
+                <EndPoint X="304.8889" Y="0" Z="0"/>
+              </Line>
+              <Line Process="yes">
+                <EndPoint X="355.5556" Y="0" Z="0"/>
+              </Line>
+              <Line Process="yes">
+                <EndPoint X="349.4686" Y="39.1304" Z="0"/>
+              </Line>
+              <Arc Process="yes">
+                <EndPoint X="353.8495" Y="45.8525" Z="0"/>
+                <PointOnArc X="350.0245" Y="43.5568" Z="0"/>
+              </Arc>
+              <Arc Process="yes">
+                <EndPoint X="359.3383" Y="40" Z="0"/>
+                <PointOnArc X="358.0171" Y="44.261" Z="0"/>
               </Arc>
               <Line Process="yes">
                 <EndPoint X="400" Y="40" Z="0"/>
@@ -77,7 +161,7 @@
       </Part>
       <Part SingleMemberNumber="2" OrderNumber="2" Designation="wall_plate" Annotation="FacePlanarElement" Count="1" Length="400" Height="40" Width="150" ProcessingQuality="automatic">
         <Transformations>
-          <Transformation GUID="{F5BD1B86-BA78-47E2-8F8E-9EE8EFB48D53}">
+          <Transformation GUID="{643918E2-1A8C-4FEC-82A9-82D993A53F40}">
             <Position>
               <ReferencePoint X="150" Y="0" Z="0"/>
               <XVector X="0" Y="1" Z="0"/>
@@ -89,7 +173,10 @@
           <Outline ReferencePlaneID="3" Process="yes">
             <DualContour>
               <PrincipalContour>
-                <StartPoint X="0" Y="0" Z="0"/>
+                <StartPoint X="0" Y="150" Z="0"/>
+                <Line Process="yes">
+                  <EndPoint X="0" Y="0" Z="0"/>
+                </Line>
                 <Line Process="yes">
                   <EndPoint X="400" Y="0" Z="0"/>
                 </Line>
@@ -97,26 +184,126 @@
                   <EndPoint X="400" Y="150" Z="0"/>
                 </Line>
                 <Line Process="yes">
-                  <EndPoint X="248" Y="150" Z="0"/>
+                  <EndPoint X="349.3333" Y="150" Z="0"/>
                 </Line>
                 <Line Process="yes">
-                  <EndPoint X="248" Y="110" Z="0"/>
+                  <EndPoint X="349.3333" Y="117.2117" Z="0"/>
+                </Line>
+                <Arc Process="yes">
+                  <EndPoint X="349.3874" Y="109.9459" Z="0"/>
+                  <PointOnArc X="350.881" Y="113.5901" Z="0"/>
+                </Arc>
+                <Arc Process="yes">
+                  <EndPoint X="342.1216" Y="110" Z="0"/>
+                  <PointOnArc X="345.7432" Y="108.4523" Z="0"/>
+                </Arc>
+                <Line Process="yes">
+                  <EndPoint X="318.3228" Y="110" Z="0"/>
+                </Line>
+                <Arc Process="yes">
+                  <EndPoint X="311.057" Y="109.9459" Z="0"/>
+                  <PointOnArc X="314.7012" Y="108.4523" Z="0"/>
+                </Arc>
+                <Arc Process="yes">
+                  <EndPoint X="311.1111" Y="117.2117" Z="0"/>
+                  <PointOnArc X="309.5634" Y="113.5901" Z="0"/>
+                </Arc>
+                <Line Process="yes">
+                  <EndPoint X="311.1111" Y="150" Z="0"/>
                 </Line>
                 <Line Process="yes">
-                  <EndPoint X="133.3333" Y="110" Z="0"/>
+                  <EndPoint X="260.4444" Y="150" Z="0"/>
                 </Line>
+                <Line Process="yes">
+                  <EndPoint X="260.4444" Y="117.2117" Z="0"/>
+                </Line>
+                <Arc Process="yes">
+                  <EndPoint X="260.4985" Y="109.9459" Z="0"/>
+                  <PointOnArc X="261.9922" Y="113.5901" Z="0"/>
+                </Arc>
+                <Arc Process="yes">
+                  <EndPoint X="253.2328" Y="110" Z="0"/>
+                  <PointOnArc X="256.8543" Y="108.4523" Z="0"/>
+                </Arc>
+                <Line Process="yes">
+                  <EndPoint X="229.4339" Y="110" Z="0"/>
+                </Line>
+                <Arc Process="yes">
+                  <EndPoint X="222.1681" Y="109.9459" Z="0"/>
+                  <PointOnArc X="225.8123" Y="108.4523" Z="0"/>
+                </Arc>
+                <Arc Process="yes">
+                  <EndPoint X="222.2222" Y="117.2117" Z="0"/>
+                  <PointOnArc X="220.6745" Y="113.5901" Z="0"/>
+                </Arc>
+                <Line Process="yes">
+                  <EndPoint X="222.2222" Y="150" Z="0"/>
+                </Line>
+                <Line Process="yes">
+                  <EndPoint X="171.5556" Y="150" Z="0"/>
+                </Line>
+                <Line Process="yes">
+                  <EndPoint X="171.5556" Y="117.2117" Z="0"/>
+                </Line>
+                <Arc Process="yes">
+                  <EndPoint X="171.6096" Y="109.9459" Z="0"/>
+                  <PointOnArc X="173.1033" Y="113.5901" Z="0"/>
+                </Arc>
+                <Arc Process="yes">
+                  <EndPoint X="164.3439" Y="110" Z="0"/>
+                  <PointOnArc X="167.9654" Y="108.4523" Z="0"/>
+                </Arc>
+                <Line Process="yes">
+                  <EndPoint X="140.545" Y="110" Z="0"/>
+                </Line>
+                <Arc Process="yes">
+                  <EndPoint X="133.2792" Y="109.9459" Z="0"/>
+                  <PointOnArc X="136.9235" Y="108.4523" Z="0"/>
+                </Arc>
+                <Arc Process="yes">
+                  <EndPoint X="133.3333" Y="117.2117" Z="0"/>
+                  <PointOnArc X="131.7856" Y="113.5901" Z="0"/>
+                </Arc>
                 <Line Process="yes">
                   <EndPoint X="133.3333" Y="150" Z="0"/>
                 </Line>
                 <Line Process="yes">
-                  <EndPoint X="0" Y="150" Z="0"/>
+                  <EndPoint X="82.6667" Y="150" Z="0"/>
                 </Line>
                 <Line Process="yes">
-                  <EndPoint X="0" Y="0" Z="0"/>
+                  <EndPoint X="82.6667" Y="117.2117" Z="0"/>
+                </Line>
+                <Arc Process="yes">
+                  <EndPoint X="82.7208" Y="109.9459" Z="0"/>
+                  <PointOnArc X="84.2144" Y="113.5901" Z="0"/>
+                </Arc>
+                <Arc Process="yes">
+                  <EndPoint X="75.455" Y="110" Z="0"/>
+                  <PointOnArc X="79.0765" Y="108.4523" Z="0"/>
+                </Arc>
+                <Line Process="yes">
+                  <EndPoint X="51.6561" Y="110" Z="0"/>
+                </Line>
+                <Arc Process="yes">
+                  <EndPoint X="44.3904" Y="109.9459" Z="0"/>
+                  <PointOnArc X="48.0346" Y="108.4523" Z="0"/>
+                </Arc>
+                <Arc Process="yes">
+                  <EndPoint X="44.4444" Y="117.2117" Z="0"/>
+                  <PointOnArc X="42.8967" Y="113.5901" Z="0"/>
+                </Arc>
+                <Line Process="yes">
+                  <EndPoint X="44.4444" Y="150" Z="0"/>
+                </Line>
+                <Line Process="yes">
+                  <EndPoint X="0" Y="150" Z="0"/>
                 </Line>
               </PrincipalContour>
               <AssociatedContour>
-                <StartPoint X="0" Y="0" Z="-40"/>
+                <StartPoint X="0" Y="150" Z="-40"/>
+                <Line>
+                  <EndPoint X="0" Y="0" Z="-40"/>
+                </Line>
                 <Line>
                   <EndPoint X="400" Y="0" Z="-40"/>
                 </Line>
@@ -124,22 +311,119 @@
                   <EndPoint X="400" Y="150" Z="-40"/>
                 </Line>
                 <Line>
+                  <EndPoint X="355.5556" Y="150" Z="-40"/>
+                </Line>
+                <Line>
+                  <EndPoint X="355.5556" Y="117.2117" Z="-40"/>
+                </Line>
+                <Arc>
+                  <EndPoint X="355.6096" Y="109.9459" Z="-40"/>
+                  <PointOnArc X="357.1033" Y="113.5901" Z="-40"/>
+                </Arc>
+                <Arc>
+                  <EndPoint X="348.3439" Y="110" Z="-40"/>
+                  <PointOnArc X="351.9654" Y="108.4523" Z="-40"/>
+                </Arc>
+                <Line>
+                  <EndPoint X="312.1006" Y="110" Z="-40"/>
+                </Line>
+                <Arc>
+                  <EndPoint X="304.8348" Y="109.9459" Z="-40"/>
+                  <PointOnArc X="308.479" Y="108.4523" Z="-40"/>
+                </Arc>
+                <Arc>
+                  <EndPoint X="304.8889" Y="117.2117" Z="-40"/>
+                  <PointOnArc X="303.3412" Y="113.5901" Z="-40"/>
+                </Arc>
+                <Line>
+                  <EndPoint X="304.8889" Y="150" Z="-40"/>
+                </Line>
+                <Line>
                   <EndPoint X="266.6667" Y="150" Z="-40"/>
                 </Line>
                 <Line>
-                  <EndPoint X="266.6667" Y="110" Z="-40"/>
+                  <EndPoint X="266.6667" Y="117.2117" Z="-40"/>
+                </Line>
+                <Arc>
+                  <EndPoint X="266.7208" Y="109.9459" Z="-40"/>
+                  <PointOnArc X="268.2144" Y="113.5901" Z="-40"/>
+                </Arc>
+                <Arc>
+                  <EndPoint X="259.455" Y="110" Z="-40"/>
+                  <PointOnArc X="263.0765" Y="108.4523" Z="-40"/>
+                </Arc>
+                <Line>
+                  <EndPoint X="223.2117" Y="110" Z="-40"/>
+                </Line>
+                <Arc>
+                  <EndPoint X="215.9459" Y="109.9459" Z="-40"/>
+                  <PointOnArc X="219.5901" Y="108.4523" Z="-40"/>
+                </Arc>
+                <Arc>
+                  <EndPoint X="216" Y="117.2117" Z="-40"/>
+                  <PointOnArc X="214.4523" Y="113.5901" Z="-40"/>
+                </Arc>
+                <Line>
+                  <EndPoint X="216" Y="150" Z="-40"/>
                 </Line>
                 <Line>
-                  <EndPoint X="114.6667" Y="110" Z="-40"/>
+                  <EndPoint X="177.7778" Y="150" Z="-40"/>
                 </Line>
                 <Line>
-                  <EndPoint X="114.6667" Y="150" Z="-40"/>
+                  <EndPoint X="177.7778" Y="117.2117" Z="-40"/>
+                </Line>
+                <Arc>
+                  <EndPoint X="177.8319" Y="109.9459" Z="-40"/>
+                  <PointOnArc X="179.3255" Y="113.5901" Z="-40"/>
+                </Arc>
+                <Arc>
+                  <EndPoint X="170.5661" Y="110" Z="-40"/>
+                  <PointOnArc X="174.1877" Y="108.4523" Z="-40"/>
+                </Arc>
+                <Line>
+                  <EndPoint X="134.3228" Y="110" Z="-40"/>
+                </Line>
+                <Arc>
+                  <EndPoint X="127.057" Y="109.9459" Z="-40"/>
+                  <PointOnArc X="130.7012" Y="108.4523" Z="-40"/>
+                </Arc>
+                <Arc>
+                  <EndPoint X="127.1111" Y="117.2117" Z="-40"/>
+                  <PointOnArc X="125.5634" Y="113.5901" Z="-40"/>
+                </Arc>
+                <Line>
+                  <EndPoint X="127.1111" Y="150" Z="-40"/>
+                </Line>
+                <Line>
+                  <EndPoint X="88.8889" Y="150" Z="-40"/>
+                </Line>
+                <Line>
+                  <EndPoint X="88.8889" Y="117.2117" Z="-40"/>
+                </Line>
+                <Arc>
+                  <EndPoint X="88.943" Y="109.9459" Z="-40"/>
+                  <PointOnArc X="90.4366" Y="113.5901" Z="-40"/>
+                </Arc>
+                <Arc>
+                  <EndPoint X="81.6772" Y="110" Z="-40"/>
+                  <PointOnArc X="85.2988" Y="108.4523" Z="-40"/>
+                </Arc>
+                <Line>
+                  <EndPoint X="45.4339" Y="110" Z="-40"/>
+                </Line>
+                <Arc>
+                  <EndPoint X="38.1681" Y="109.9459" Z="-40"/>
+                  <PointOnArc X="41.8123" Y="108.4523" Z="-40"/>
+                </Arc>
+                <Arc>
+                  <EndPoint X="38.2222" Y="117.2117" Z="-40"/>
+                  <PointOnArc X="36.6745" Y="113.5901" Z="-40"/>
+                </Arc>
+                <Line>
+                  <EndPoint X="38.2222" Y="150" Z="-40"/>
                 </Line>
                 <Line>
                   <EndPoint X="0" Y="150" Z="-40"/>
-                </Line>
-                <Line>
-                  <EndPoint X="0" Y="0" Z="-40"/>
                 </Line>
               </AssociatedContour>
             </DualContour>

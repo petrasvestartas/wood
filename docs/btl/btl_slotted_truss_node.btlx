@@ -3,11 +3,11 @@
   <FileHistory>
     <InitialExportProgram CompanyName="TimberCraft" ProgramName="wood" ProgramVersion="0.1.0" FileName="btl_slotted_truss_node.btlx"/>
   </FileHistory>
-  <Project Name="btl_slotted_truss_node" GUID="{0289A81B-FAD5-413D-90E9-EF324BF371E9}" ProcessingQuality="automatic" Recess="automatic">
+  <Project Name="btl_slotted_truss_node" GUID="{399A26AE-9362-403E-8433-6426373AFF4A}" ProcessingQuality="automatic" Recess="automatic">
     <Parts>
       <Part SingleMemberNumber="1" OrderNumber="1" Designation="chord" Annotation="EdgeStraightElement" Count="1" Length="900" Height="160" Width="160" ProcessingQuality="automatic">
         <Transformations>
-          <Transformation GUID="{9FEC0843-9684-4989-803D-26E16164AD1C}">
+          <Transformation GUID="{98853E4A-4BDF-436D-8A4F-F2ED133394D5}">
             <Position>
               <ReferencePoint X="-450" Y="80" Z="-80"/>
               <XVector X="1" Y="0" Z="0"/>
@@ -17,15 +17,6 @@
         </Transformations>
         <GrainDirection X="1" Y="0" Z="0" Align="no"/>
         <ReferenceSide Side="3" Align="no"/>
-        <UserReferencePlanes>
-          <UserReferencePlane ID="100">
-            <Position>
-              <ReferencePoint X="270" Y="73" Z="0"/>
-              <XVector X="1" Y="0" Z="0"/>
-              <YVector X="0" Y="0" Z="1"/>
-            </Position>
-          </UserReferencePlane>
-        </UserReferencePlanes>
         <Processings>
           <Drilling Name="Drilling" Process="yes" ProcessID="1" ReferencePlaneID="3" Comment="Drillings">
             <StartX>342</StartX>
@@ -63,46 +54,20 @@
             <Depth>160</Depth>
             <Diameter>14</Diameter>
           </Drilling>
-          <MillContour Name="connector_gusset_pins" Process="yes" ProcessID="5" ReferencePlaneID="100" Comment="connector_gusset_pins" CounterSink="yes" ToolPosition="left">
-            <Contour DepthBounded="yes" Depth="14" Inclination="0">
-              <StartPoint X="0" Y="0" Z="0"/>
-              <Line Recess="noPassOver" FaceLimited="no">
-                <EndPoint X="360" Y="0" Z="0"/>
-              </Line>
-              <Line Recess="noPassOver" FaceLimited="yes">
-                <EndPoint X="360" Y="139.4886" Z="0"/>
-              </Line>
-              <Arc Recess="noPassOver" FaceLimited="yes">
-                <EndPoint X="360.0755" Y="145.0263" Z="0"/>
-                <PointOnArc X="360.5258" Y="142.2508" Z="0"/>
-              </Arc>
-              <Arc Recess="noPassOver" FaceLimited="yes">
-                <EndPoint X="356.5752" Y="149.3182" Z="0"/>
-                <PointOnArc X="358.7036" Y="147.4807" Z="0"/>
-              </Arc>
-              <Line Recess="noPassOver" FaceLimited="yes">
-                <EndPoint X="348.1034" Y="160" Z="0"/>
-              </Line>
-              <Line Recess="noPassOver" FaceLimited="no">
-                <EndPoint X="11.8966" Y="160" Z="0"/>
-              </Line>
-              <Line Recess="noPassOver" FaceLimited="yes">
-                <EndPoint X="3.4248" Y="149.3182" Z="0"/>
-              </Line>
-              <Arc Recess="noPassOver" FaceLimited="yes">
-                <EndPoint X="-0.0755" Y="145.0263" Z="0"/>
-                <PointOnArc X="1.2964" Y="147.4807" Z="0"/>
-              </Arc>
-              <Arc Recess="noPassOver" FaceLimited="yes">
-                <EndPoint X="0" Y="139.4886" Z="0"/>
-                <PointOnArc X="-0.5258" Y="142.2508" Z="0"/>
-              </Arc>
-              <Line Recess="noPassOver" FaceLimited="yes">
-                <EndPoint X="0" Y="0" Z="0"/>
-              </Line>
-              <MachiningLimits FaceLimitedTop="yes" FaceLimitedBottom="yes"/>
-            </Contour>
-          </MillContour>
+          <Slot Name="connector_gusset_pins" Process="yes" ProcessID="5" ReferencePlaneID="2" Comment="connector_gusset_pins">
+            <Orientation>start</Orientation>
+            <StartX>270</StartX>
+            <StartY>80</StartY>
+            <StartDepth>0</StartDepth>
+            <Angle>0</Angle>
+            <Inclination>90</Inclination>
+            <Length>360</Length>
+            <Depth>160</Depth>
+            <Thickness>14</Thickness>
+            <AngleRefPoint>90</AngleRefPoint>
+            <AngleOppPoint>90</AngleOppPoint>
+            <MachiningLimits FaceLimitedStart="yes" FaceLimitedEnd="yes" FaceLimitedFront="yes" FaceLimitedBack="yes" FaceLimitedTop="no" FaceLimitedBottom="no"/>
+          </Slot>
           <Text Name="PartLabel" Process="yes" ProcessID="6" ReferencePlaneID="3">
             <StartX>20</StartX>
             <StartY>20</StartY>
@@ -115,7 +80,7 @@
       </Part>
       <Part SingleMemberNumber="2" OrderNumber="2" Designation="web" Annotation="EdgeStraightElement" Count="1" Length="410" Height="160" Width="160" ProcessingQuality="automatic">
         <Transformations>
-          <Transformation GUID="{FC3DEB2C-C326-4BBD-A5C2-667F9F2241B1}">
+          <Transformation GUID="{EA5C9DBA-FB46-4162-B619-C602EA34CE16}">
             <Position>
               <ReferencePoint X="-80" Y="110" Z="-80"/>
               <XVector X="0" Y="1" Z="0"/>
@@ -168,47 +133,22 @@
           </Text>
         </Processings>
       </Part>
-      <Part SingleMemberNumber="3" OrderNumber="3" Designation="connector_gusset" Annotation="FacePlanarElement" Count="1" Length="341.6693" Height="14" Width="372.1614" ProcessingQuality="automatic">
+      <Part SingleMemberNumber="3" OrderNumber="3" Designation="connector_gusset" Annotation="FacePlanarElement" Count="1" Length="360" Height="14" Width="160" ProcessingQuality="automatic">
         <Transformations>
-          <Transformation GUID="{54AE4FFE-DE09-4364-A07B-B3E2CAF52DD3}">
+          <Transformation GUID="{AC9D0B76-FD7F-4BFA-A0E7-82F8E1ED95CE}">
             <Position>
-              <ReferencePoint X="-38.2834" Y="-243.6861" Z="-7"/>
-              <XVector X="-0.6214" Y="0.7835" Z="0"/>
+              <ReferencePoint X="180" Y="-80" Z="-7"/>
+              <XVector X="-1" Y="0" Z="0"/>
               <YVector X="0" Y="0" Z="1"/>
             </Position>
           </Transformation>
         </Transformations>
-        <Outlines>
-          <Outline ReferencePlaneID="3" Process="yes">
-            <Contour>
-              <StartPoint X="208.9172" Y="372.1614" Z="0"/>
-              <Line Process="yes">
-                <EndPoint X="0" Y="108.7441" Z="0"/>
-              </Line>
-              <Line Process="yes">
-                <EndPoint X="4.36" Y="90.1022" Z="0"/>
-              </Line>
-              <Line Process="yes">
-                <EndPoint X="117.9672" Y="0" Z="0"/>
-              </Line>
-              <Line Process="yes">
-                <EndPoint X="341.6693" Y="282.0592" Z="0"/>
-              </Line>
-              <Line Process="yes">
-                <EndPoint X="228.0621" Y="372.1614" Z="0"/>
-              </Line>
-              <Line Process="yes">
-                <EndPoint X="208.9172" Y="372.1614" Z="0"/>
-              </Line>
-            </Contour>
-          </Outline>
-        </Outlines>
         <GrainDirection X="1" Y="0" Z="0" Align="no"/>
         <ReferenceSide Side="3" Align="no"/>
         <Processings>
           <Drilling Name="Drilling" Process="yes" ProcessID="1" ReferencePlaneID="3" Comment="Drillings">
-            <StartX>262.455</StartX>
-            <StartY>252.9887</StartY>
+            <StartX>288</StartX>
+            <StartY>44</StartY>
             <Angle>0</Angle>
             <Inclination>90</Inclination>
             <DepthLimited>no</DepthLimited>
@@ -216,8 +156,8 @@
             <Diameter>14</Diameter>
           </Drilling>
           <Drilling Name="Drilling" Process="yes" ProcessID="2" ReferencePlaneID="3" Comment="Drillings">
-            <StartX>206.0431</StartX>
-            <StartY>297.7291</StartY>
+            <StartX>288</StartX>
+            <StartY>116</StartY>
             <Angle>0</Angle>
             <Inclination>90</Inclination>
             <DepthLimited>no</DepthLimited>
@@ -225,8 +165,8 @@
             <Diameter>14</Diameter>
           </Drilling>
           <Drilling Name="Drilling" Process="yes" ProcessID="3" ReferencePlaneID="3" Comment="Drillings">
-            <StartX>71.8219</StartX>
-            <StartY>128.4936</StartY>
+            <StartX>72</StartX>
+            <StartY>116</StartY>
             <Angle>0</Angle>
             <Inclination>90</Inclination>
             <DepthLimited>no</DepthLimited>
@@ -234,8 +174,8 @@
             <Diameter>14</Diameter>
           </Drilling>
           <Drilling Name="Drilling" Process="yes" ProcessID="4" ReferencePlaneID="3" Comment="Drillings">
-            <StartX>128.2337</StartX>
-            <StartY>83.7532</StartY>
+            <StartX>72</StartX>
+            <StartY>44</StartY>
             <Angle>0</Angle>
             <Inclination>90</Inclination>
             <DepthLimited>no</DepthLimited>
@@ -247,7 +187,7 @@
             <StartY>20</StartY>
             <Angle>0</Angle>
             <TextHeightAuto>no</TextHeightAuto>
-            <TextHeight>21.2295</TextHeight>
+            <TextHeight>22</TextHeight>
             <Text>#3 connector_gusset</Text>
           </Text>
         </Processings>

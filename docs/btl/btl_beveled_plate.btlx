@@ -3,11 +3,11 @@
   <FileHistory>
     <InitialExportProgram CompanyName="TimberCraft" ProgramName="wood" ProgramVersion="0.1.0" FileName="btl_beveled_plate.btlx"/>
   </FileHistory>
-  <Project Name="btl_beveled_plate" GUID="{4ED93D6D-1F7B-4C14-AD81-3651159D8DC5}" ProcessingQuality="automatic" Recess="automatic">
+  <Project Name="btl_beveled_plate" GUID="{7F4CA776-2BBD-44B1-8610-D35060A5C412}" ProcessingQuality="automatic" Recess="automatic">
     <Parts>
       <Part SingleMemberNumber="1" OrderNumber="1" Designation="plate" Annotation="FacePlanarElement" Count="1" Length="300" Height="40" Width="400" ProcessingQuality="automatic">
         <Transformations>
-          <Transformation GUID="{4CDF9A30-7A06-4234-A4B9-F63B6FE70D0C}">
+          <Transformation GUID="{E29A5E7D-52D4-43DA-9272-ACA1C119BE61}">
             <Position>
               <ReferencePoint X="0" Y="0" Z="0"/>
               <XVector X="0" Y="1" Z="0"/>
@@ -19,7 +19,10 @@
           <Outline ReferencePlaneID="3" Process="yes">
             <DualContour>
               <PrincipalContour>
-                <StartPoint X="0" Y="35" Z="0"/>
+                <StartPoint X="0" Y="400" Z="0"/>
+                <Line Process="yes">
+                  <EndPoint X="0" Y="35" Z="0"/>
+                </Line>
                 <Line Process="yes">
                   <EndPoint X="300" Y="35" Z="0"/>
                 </Line>
@@ -29,12 +32,12 @@
                 <Line Process="yes">
                   <EndPoint X="0" Y="400" Z="0"/>
                 </Line>
-                <Line Process="yes">
-                  <EndPoint X="0" Y="35" Z="0"/>
-                </Line>
               </PrincipalContour>
               <AssociatedContour>
-                <StartPoint X="0" Y="0" Z="-40"/>
+                <StartPoint X="0" Y="400" Z="-40"/>
+                <Line>
+                  <EndPoint X="0" Y="0" Z="-40"/>
+                </Line>
                 <Line>
                   <EndPoint X="300" Y="0" Z="-40"/>
                 </Line>
@@ -44,11 +47,59 @@
                 <Line>
                   <EndPoint X="0" Y="400" Z="-40"/>
                 </Line>
-                <Line>
-                  <EndPoint X="0" Y="0" Z="-40"/>
-                </Line>
               </AssociatedContour>
             </DualContour>
+            <Apertures>
+              <Aperture Process="yes">
+                <Contour>
+                  <StartPoint X="90" Y="282.7883" Z="0"/>
+                  <Line Process="yes">
+                    <EndPoint X="90" Y="157.2117" Z="0"/>
+                  </Line>
+                  <Arc Process="yes">
+                    <EndPoint X="89.9459" Y="149.9459" Z="0"/>
+                    <PointOnArc X="88.4523" Y="153.5901" Z="0"/>
+                  </Arc>
+                  <Arc Process="yes">
+                    <EndPoint X="97.2117" Y="150" Z="0"/>
+                    <PointOnArc X="93.5901" Y="148.4523" Z="0"/>
+                  </Arc>
+                  <Line Process="yes">
+                    <EndPoint X="202.7883" Y="150" Z="0"/>
+                  </Line>
+                  <Arc Process="yes">
+                    <EndPoint X="210.0541" Y="149.9459" Z="0"/>
+                    <PointOnArc X="206.4099" Y="148.4523" Z="0"/>
+                  </Arc>
+                  <Arc Process="yes">
+                    <EndPoint X="210" Y="157.2117" Z="0"/>
+                    <PointOnArc X="211.5477" Y="153.5901" Z="0"/>
+                  </Arc>
+                  <Line Process="yes">
+                    <EndPoint X="210" Y="282.7883" Z="0"/>
+                  </Line>
+                  <Arc Process="yes">
+                    <EndPoint X="210.0541" Y="290.0541" Z="0"/>
+                    <PointOnArc X="211.5477" Y="286.4099" Z="0"/>
+                  </Arc>
+                  <Arc Process="yes">
+                    <EndPoint X="202.7883" Y="290" Z="0"/>
+                    <PointOnArc X="206.4099" Y="291.5477" Z="0"/>
+                  </Arc>
+                  <Line Process="yes">
+                    <EndPoint X="97.2117" Y="290" Z="0"/>
+                  </Line>
+                  <Arc Process="yes">
+                    <EndPoint X="89.9459" Y="290.0541" Z="0"/>
+                    <PointOnArc X="93.5901" Y="291.5477" Z="0"/>
+                  </Arc>
+                  <Arc Process="yes">
+                    <EndPoint X="90" Y="282.7883" Z="0"/>
+                    <PointOnArc X="88.4523" Y="286.4099" Z="0"/>
+                  </Arc>
+                </Contour>
+              </Aperture>
+            </Apertures>
           </Outline>
         </Outlines>
         <GrainDirection X="1" Y="0" Z="0" Align="no"/>
@@ -63,57 +114,7 @@
             <Depth>40</Depth>
             <Diameter>28</Diameter>
           </Drilling>
-          <MillContour Name="JointProfileCutter" Process="yes" ProcessID="2" ReferencePlaneID="3" Comment="JointProfileCutter" CounterSink="yes" ToolPosition="left">
-            <Contour DepthBounded="no" Depth="40" Inclination="0">
-              <StartPoint X="90" Y="282.7883" Z="0"/>
-              <Line Recess="noPassOver" FaceLimited="yes">
-                <EndPoint X="90" Y="157.2117" Z="0"/>
-              </Line>
-              <Arc Recess="noPassOver" FaceLimited="yes">
-                <EndPoint X="89.9459" Y="149.9459" Z="0"/>
-                <PointOnArc X="88.4523" Y="153.5901" Z="0"/>
-              </Arc>
-              <Arc Recess="noPassOver" FaceLimited="yes">
-                <EndPoint X="97.2117" Y="150" Z="0"/>
-                <PointOnArc X="93.5901" Y="148.4523" Z="0"/>
-              </Arc>
-              <Line Recess="noPassOver" FaceLimited="yes">
-                <EndPoint X="202.7883" Y="150" Z="0"/>
-              </Line>
-              <Arc Recess="noPassOver" FaceLimited="yes">
-                <EndPoint X="210.0541" Y="149.9459" Z="0"/>
-                <PointOnArc X="206.4099" Y="148.4523" Z="0"/>
-              </Arc>
-              <Arc Recess="noPassOver" FaceLimited="yes">
-                <EndPoint X="210" Y="157.2117" Z="0"/>
-                <PointOnArc X="211.5477" Y="153.5901" Z="0"/>
-              </Arc>
-              <Line Recess="noPassOver" FaceLimited="yes">
-                <EndPoint X="210" Y="282.7883" Z="0"/>
-              </Line>
-              <Arc Recess="noPassOver" FaceLimited="yes">
-                <EndPoint X="210.0541" Y="290.0541" Z="0"/>
-                <PointOnArc X="211.5477" Y="286.4099" Z="0"/>
-              </Arc>
-              <Arc Recess="noPassOver" FaceLimited="yes">
-                <EndPoint X="202.7883" Y="290" Z="0"/>
-                <PointOnArc X="206.4099" Y="291.5477" Z="0"/>
-              </Arc>
-              <Line Recess="noPassOver" FaceLimited="yes">
-                <EndPoint X="97.2117" Y="290" Z="0"/>
-              </Line>
-              <Arc Recess="noPassOver" FaceLimited="yes">
-                <EndPoint X="89.9459" Y="290.0541" Z="0"/>
-                <PointOnArc X="93.5901" Y="291.5477" Z="0"/>
-              </Arc>
-              <Arc Recess="noPassOver" FaceLimited="yes">
-                <EndPoint X="90" Y="282.7883" Z="0"/>
-                <PointOnArc X="88.4523" Y="286.4099" Z="0"/>
-              </Arc>
-              <MachiningLimits FaceLimitedTop="no" FaceLimitedBottom="no"/>
-            </Contour>
-          </MillContour>
-          <Text Name="PartLabel" Process="yes" ProcessID="3" ReferencePlaneID="3">
+          <Text Name="PartLabel" Process="yes" ProcessID="2" ReferencePlaneID="3">
             <StartX>20</StartX>
             <StartY>20</StartY>
             <Angle>0</Angle>

@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<BTLx xmlns="https://www.design2machine.com" Version="2.2.0" Language="en" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="https://www.design2machine.com https://www.design2machine.com/btlx/BTLx_2_2_0.xsd">
+  <FileHistory>
+    <InitialExportProgram CompanyName="TimberCraft" ProgramName="wood" ProgramVersion="0.1.0" FileName="btl_edge_round.btlx"/>
+  </FileHistory>
+  <Project Name="btl_edge_round" GUID="{D4581032-1AA2-4106-B975-EB43963A3AED}" ProcessingQuality="automatic" Recess="automatic">
+    <Parts>
+      <Part SingleMemberNumber="1" OrderNumber="1" Designation="round_beam" Annotation="EdgeStraightElement" Count="1" Length="590.276" Height="170" Width="170" ProcessingQuality="automatic">
+        <Transformations>
+          <Transformation GUID="{C00FB0B7-1F04-4E4A-BEA9-14DD919858C9}">
+            <Position>
+              <ReferencePoint X="0" Y="85" Z="-85"/>
+              <XVector X="1" Y="0" Z="0"/>
+              <YVector X="0" Y="0" Z="1"/>
+            </Position>
+          </Transformation>
+        </Transformations>
+        <Outlines>
+          <Outline ReferencePlaneID="5" Process="yes">
+            <Contour>
+              <StartPoint X="170" Y="85" Z="0"/>
+              <Arc Process="yes">
+                <EndPoint X="0" Y="85" Z="0"/>
+                <PointOnArc X="85" Y="170" Z="0"/>
+              </Arc>
+              <Arc Process="yes">
+                <EndPoint X="170" Y="85" Z="0"/>
+                <PointOnArc X="85" Y="0" Z="0"/>
+              </Arc>
+            </Contour>
+          </Outline>
+        </Outlines>
+        <GrainDirection X="1" Y="0" Z="0" Align="no"/>
+        <ReferenceSide Side="3" Align="no"/>
+        <Processings>
+          <JackRafterCut Name="JackRafterCut" Process="yes" ProcessID="1" ReferencePlaneID="3" Comment="PlaneCut">
+            <Orientation>end</Orientation>
+            <StartX>462.1429</StartX>
+            <StartY>0</StartY>
+            <StartDepth>0</StartDepth>
+            <Angle>104.6764</Angle>
+            <Inclination>119.9341</Inclination>
+          </JackRafterCut>
+          <Drilling Name="Drilling" Process="yes" ProcessID="2" ReferencePlaneID="3" Comment="Drillings">
+            <StartX>210</StartX>
+            <StartY>85</StartY>
+            <Angle>0</Angle>
+            <Inclination>90</Inclination>
+            <DepthLimited>no</DepthLimited>
+            <Depth>170</Depth>
+            <Diameter>28</Diameter>
+          </Drilling>
+          <Drilling Name="Drilling" Process="yes" ProcessID="3" ReferencePlaneID="2" Comment="Drillings">
+            <StartX>340</StartX>
+            <StartY>85</StartY>
+            <Angle>0</Angle>
+            <Inclination>90</Inclination>
+            <DepthLimited>no</DepthLimited>
+            <Depth>170</Depth>
+            <Diameter>28</Diameter>
+          </Drilling>
+          <Text Name="PartLabel" Process="yes" ProcessID="4" ReferencePlaneID="3">
+            <StartX>20</StartX>
+            <StartY>20</StartY>
+            <Angle>0</Angle>
+            <TextHeightAuto>no</TextHeightAuto>
+            <TextHeight>22</TextHeight>
+            <Text>#1 round_beam</Text>
+          </Text>
+        </Processings>
+      </Part>
+    </Parts>
+  </Project>
+</BTLx>

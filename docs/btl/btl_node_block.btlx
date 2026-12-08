@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<BTLx xmlns="https://www.design2machine.com" Version="2.2.0" Language="en" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="https://www.design2machine.com https://www.design2machine.com/btlx/BTLx_2_2_0.xsd">
+  <FileHistory>
+    <InitialExportProgram CompanyName="TimberCraft" ProgramName="wood" ProgramVersion="0.1.0" FileName="btl_node_block.btlx"/>
+  </FileHistory>
+  <Project Name="btl_node_block" GUID="{3226A38C-F4F0-4075-91A5-9E6FA875C6C1}" ProcessingQuality="automatic" Recess="automatic">
+    <Parts>
+      <Part SingleMemberNumber="1" OrderNumber="1" Designation="node_block" Annotation="NodeBlockElement" Count="1" Length="300" Height="200" Width="300" ProcessingQuality="automatic">
+        <Transformations>
+          <Transformation GUID="{61527156-EF4D-452E-9581-63A975B111FE}">
+            <Position>
+              <ReferencePoint X="0" Y="300" Z="0"/>
+              <XVector X="1" Y="0" Z="0"/>
+              <YVector X="0" Y="0" Z="1"/>
+            </Position>
+          </Transformation>
+        </Transformations>
+        <Outlines>
+          <Outline ReferencePlaneID="3" Process="yes">
+            <DualContour>
+              <PrincipalContour>
+                <StartPoint X="0" Y="250" Z="0"/>
+                <Line Process="yes">
+                  <EndPoint X="0" Y="0" Z="0"/>
+                </Line>
+                <Line Process="yes">
+                  <EndPoint X="250" Y="0" Z="0"/>
+                </Line>
+                <Line Process="yes">
+                  <EndPoint X="250" Y="250" Z="0"/>
+                </Line>
+                <Line Process="yes">
+                  <EndPoint X="0" Y="250" Z="0"/>
+                </Line>
+              </PrincipalContour>
+              <AssociatedContour>
+                <StartPoint X="0" Y="300" Z="-200"/>
+                <Line>
+                  <EndPoint X="0" Y="0" Z="-200"/>
+                </Line>
+                <Line>
+                  <EndPoint X="300" Y="0" Z="-200"/>
+                </Line>
+                <Line>
+                  <EndPoint X="300" Y="300" Z="-200"/>
+                </Line>
+                <Line>
+                  <EndPoint X="0" Y="300" Z="-200"/>
+                </Line>
+              </AssociatedContour>
+            </DualContour>
+          </Outline>
+        </Outlines>
+        <GrainDirection X="1" Y="0" Z="0" Align="no"/>
+        <ReferenceSide Side="3" Align="no"/>
+        <Processings>
+          <JackRafterCut Name="JackRafterCut" Process="yes" ProcessID="1" ReferencePlaneID="2" Comment="PlaneCut">
+            <Orientation>end</Orientation>
+            <StartX>69.9091</StartX>
+            <StartY>0</StartY>
+            <StartDepth>0</StartDepth>
+            <Angle>138.8785</Angle>
+            <Inclination>123.3312</Inclination>
+          </JackRafterCut>
+          <Drilling Name="Drilling" Process="yes" ProcessID="2" ReferencePlaneID="3" Comment="Drillings">
+            <StartX>120</StartX>
+            <StartY>120</StartY>
+            <Angle>0</Angle>
+            <Inclination>90</Inclination>
+            <DepthLimited>no</DepthLimited>
+            <Depth>200</Depth>
+            <Diameter>28</Diameter>
+          </Drilling>
+          <MillContour Name="JointProfileCutter" Process="yes" ProcessID="3" ReferencePlaneID="3" Comment="JointProfileCutter" CounterSink="yes" ToolPosition="left">
+            <Contour DepthBounded="yes" Depth="60" Inclination="0">
+              <StartPoint X="65" Y="163.5454" Z="0"/>
+              <Line Recess="noPassOver" FaceLimited="yes">
+                <EndPoint X="65" Y="76.4546" Z="0"/>
+              </Line>
+              <Arc Recess="noPassOver" FaceLimited="yes">
+                <EndPoint X="64.9434" Y="64.9434" Z="0"/>
+                <PointOnArc X="62.5711" Y="70.7108" Z="0"/>
+              </Arc>
+              <Arc Recess="noPassOver" FaceLimited="yes">
+                <EndPoint X="76.4546" Y="65" Z="0"/>
+                <PointOnArc X="70.7108" Y="62.5711" Z="0"/>
+              </Arc>
+              <Line Recess="noPassOver" FaceLimited="yes">
+                <EndPoint X="163.5454" Y="65" Z="0"/>
+              </Line>
+              <Arc Recess="noPassOver" FaceLimited="yes">
+                <EndPoint X="175.0566" Y="64.9434" Z="0"/>
+                <PointOnArc X="169.2892" Y="62.5711" Z="0"/>
+              </Arc>
+              <Arc Recess="noPassOver" FaceLimited="yes">
+                <EndPoint X="175" Y="76.4546" Z="0"/>
+                <PointOnArc X="177.4289" Y="70.7108" Z="0"/>
+              </Arc>
+              <Line Recess="noPassOver" FaceLimited="yes">
+                <EndPoint X="175" Y="163.5454" Z="0"/>
+              </Line>
+              <Arc Recess="noPassOver" FaceLimited="yes">
+                <EndPoint X="175.0566" Y="175.0566" Z="0"/>
+                <PointOnArc X="177.4289" Y="169.2892" Z="0"/>
+              </Arc>
+              <Arc Recess="noPassOver" FaceLimited="yes">
+                <EndPoint X="163.5454" Y="175" Z="0"/>
+                <PointOnArc X="169.2892" Y="177.4289" Z="0"/>
+              </Arc>
+              <Line Recess="noPassOver" FaceLimited="yes">
+                <EndPoint X="76.4546" Y="175" Z="0"/>
+              </Line>
+              <Arc Recess="noPassOver" FaceLimited="yes">
+                <EndPoint X="64.9434" Y="175.0566" Z="0"/>
+                <PointOnArc X="70.7108" Y="177.4289" Z="0"/>
+              </Arc>
+              <Arc Recess="noPassOver" FaceLimited="yes">
+                <EndPoint X="65" Y="163.5454" Z="0"/>
+                <PointOnArc X="62.5711" Y="169.2892" Z="0"/>
+              </Arc>
+              <MachiningLimits FaceLimitedTop="no" FaceLimitedBottom="yes"/>
+            </Contour>
+          </MillContour>
+          <Text Name="PartLabel" Process="yes" ProcessID="4" ReferencePlaneID="3">
+            <StartX>20</StartX>
+            <StartY>20</StartY>
+            <Angle>0</Angle>
+            <TextHeightAuto>no</TextHeightAuto>
+            <TextHeight>22</TextHeight>
+            <Text>#1 node_block</Text>
+          </Text>
+        </Processings>
+      </Part>
+    </Parts>
+  </Project>
+</BTLx>

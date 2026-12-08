@@ -3,11 +3,11 @@
   <FileHistory>
     <InitialExportProgram CompanyName="TimberCraft" ProgramName="wood" ProgramVersion="0.1.0" FileName="btl_chidori_puzzle.btlx"/>
   </FileHistory>
-  <Project Name="btl_chidori_puzzle" GUID="{0B5F9B8E-2C95-4ADB-ADD7-C5D09BCFA4FF}" ProcessingQuality="automatic" Recess="automatic">
+  <Project Name="btl_chidori_puzzle" GUID="{505B9539-F313-42F9-8A61-DC9E552C8464}" ProcessingQuality="automatic" Recess="automatic">
     <Parts>
       <Part SingleMemberNumber="1" OrderNumber="1" Designation="chidori_puzzle_member" Annotation="EdgeStraightElement" Count="1" Length="300" Height="60" Width="60" ProcessingQuality="automatic">
         <Transformations>
-          <Transformation GUID="{FA4DC402-7BBF-4532-95C7-381C352840AB}">
+          <Transformation GUID="{64E70EF5-9703-432E-857E-4D092AEF2A50}">
             <Position>
               <ReferencePoint X="-150" Y="-30" Z="-30"/>
               <XVector X="1" Y="0" Z="0"/>
@@ -60,7 +60,7 @@
       </Part>
       <Part SingleMemberNumber="2" OrderNumber="2" Designation="chidori_puzzle_carrier" Annotation="EdgeStraightElement" Count="1" Length="300" Height="60" Width="60" ProcessingQuality="automatic">
         <Transformations>
-          <Transformation GUID="{F886D0F3-C57D-4BAB-B882-80E3414F1810}">
+          <Transformation GUID="{50920C31-2A0C-45EB-91C7-332E0A24F1AD}">
             <Position>
               <ReferencePoint X="-30" Y="-150" Z="-30"/>
               <XVector X="0" Y="1" Z="0"/>
@@ -133,9 +133,9 @@
           </Text>
         </Processings>
       </Part>
-      <Part SingleMemberNumber="3" OrderNumber="3" Designation="chidori_puzzle_c" Annotation="EdgeStraightElement" Count="1" Length="300" Height="60" Width="60" ProcessingQuality="automatic">
+      <Part SingleMemberNumber="3" OrderNumber="3" Designation="chidori_puzzle_c" Annotation="EdgeStraightElement" Count="1" Length="181" Height="60" Width="60" ProcessingQuality="automatic">
         <Transformations>
-          <Transformation GUID="{72713FD8-E5C9-4384-937F-E5040723421E}">
+          <Transformation GUID="{3A9FBD0B-0EF3-4E55-997A-D639D16B69BE}">
             <Position>
               <ReferencePoint X="-30" Y="-30" Z="-150"/>
               <XVector X="0" Y="0" Z="1"/>
@@ -146,14 +146,14 @@
         <GrainDirection X="1" Y="0" Z="0" Align="no"/>
         <ReferenceSide Side="3" Align="no"/>
         <Processings>
-          <FreeContour Name="chidori_puzzle" Process="yes" ProcessID="1" ReferencePlaneID="1" Recess="manual" Comment="chidori_puzzle" CounterSink="yes" ToolPosition="left">
+          <FreeContour Name="chidori_puzzle" Process="yes" ProcessID="1" ReferencePlaneID="4" Recess="manual" Comment="chidori_puzzle" CounterSink="yes" ToolPosition="left">
             <Contour DepthBounded="yes" Depth="60" Inclination="0">
               <StartPoint X="120" Y="0" Z="0"/>
               <Line>
-                <EndPoint X="180" Y="0" Z="0"/>
+                <EndPoint X="181" Y="0" Z="0"/>
               </Line>
               <Line>
-                <EndPoint X="180" Y="60" Z="0"/>
+                <EndPoint X="181" Y="60" Z="0"/>
               </Line>
               <Line>
                 <EndPoint X="120" Y="60" Z="0"/>
@@ -164,33 +164,7 @@
               <MachiningLimits FaceLimitedTop="no" FaceLimitedBottom="yes"/>
             </Contour>
           </FreeContour>
-          <JackRafterCut Name="StockTrimCut" Process="yes" ProcessID="2" ReferencePlaneID="3" Comment="StockTrim">
-            <Orientation>end</Orientation>
-            <StartX>181</StartX>
-            <StartY>0</StartY>
-            <StartDepth>0</StartDepth>
-            <Angle>90</Angle>
-            <Inclination>90</Inclination>
-          </JackRafterCut>
-          <FreeContour Name="StockTrim" Process="yes" ProcessID="3" ReferencePlaneID="5" Recess="manual" Comment="StockTrim" CounterSink="yes" ToolPosition="left">
-            <Contour DepthBounded="yes" Depth="181" Inclination="0">
-              <StartPoint X="0" Y="0" Z="-120"/>
-              <Line>
-                <EndPoint X="60" Y="0" Z="-120"/>
-              </Line>
-              <Line>
-                <EndPoint X="60" Y="60" Z="-120"/>
-              </Line>
-              <Line>
-                <EndPoint X="0" Y="60" Z="-120"/>
-              </Line>
-              <Line>
-                <EndPoint X="0" Y="0" Z="-120"/>
-              </Line>
-              <MachiningLimits FaceLimitedTop="no" FaceLimitedBottom="yes"/>
-            </Contour>
-          </FreeContour>
-          <Text Name="PartLabel" Process="yes" ProcessID="4" ReferencePlaneID="3">
+          <Text Name="PartLabel" Process="yes" ProcessID="2" ReferencePlaneID="3">
             <StartX>18.1</StartX>
             <StartY>15</StartY>
             <Angle>0</Angle>

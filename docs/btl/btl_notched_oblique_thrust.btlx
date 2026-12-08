@@ -3,13 +3,13 @@
   <FileHistory>
     <InitialExportProgram CompanyName="TimberCraft" ProgramName="wood" ProgramVersion="0.1.0" FileName="btl_notched_oblique_thrust.btlx"/>
   </FileHistory>
-  <Project Name="btl_notched_oblique_thrust" GUID="{5437FF20-7AC3-48A9-B287-9F6CD609FD4C}" ProcessingQuality="automatic" Recess="automatic">
+  <Project Name="btl_notched_oblique_thrust" GUID="{C0DF068E-926E-4AF9-903E-27DA37A733D7}" ProcessingQuality="automatic" Recess="automatic">
     <Parts>
-      <Part SingleMemberNumber="1" OrderNumber="1" Designation="notched_oblique_thrust_member" Annotation="EdgeStraightElement" Count="1" Length="558.3244" Height="120" Width="120" ProcessingQuality="automatic">
+      <Part SingleMemberNumber="1" OrderNumber="1" Designation="notched_oblique_thrust_member" Annotation="EdgeStraightElement" Count="1" Length="361.5374" Height="120" Width="120" ProcessingQuality="automatic">
         <Transformations>
-          <Transformation GUID="{672660EC-537B-4B2E-8E4C-01CBA8D01672}">
+          <Transformation GUID="{5FB853EF-364B-4930-82D4-6D42E2BA68E2}">
             <Position>
-              <ReferencePoint X="161.6644" Y="-60" Z="-99.3207"/>
+              <ReferencePoint X="35.1721" Y="-60" Z="51.4269"/>
               <XVector X="-0.6428" Y="0" Z="0.766"/>
               <YVector X="0" Y="1" Z="0"/>
             </Position>
@@ -20,7 +20,7 @@
         <Processings>
           <JackRafterCut Name="notched_oblique_thrust" Process="yes" ProcessID="1" ReferencePlaneID="1" Comment="notched_oblique_thrust">
             <Orientation>start</Orientation>
-            <StartX>207.9785</StartX>
+            <StartX>11.1914</StartX>
             <StartY>0</StartY>
             <StartDepth>0</StartDepth>
             <Angle>115</Angle>
@@ -28,14 +28,14 @@
           </JackRafterCut>
           <JackRafterCut Name="notched_oblique_thrust" Process="yes" ProcessID="2" ReferencePlaneID="3" Comment="notched_oblique_thrust">
             <Orientation>start</Orientation>
-            <StartX>308.6704</StartX>
+            <StartX>111.8833</StartX>
             <StartY>0</StartY>
             <StartDepth>0</StartDepth>
             <Angle>139.3692</Angle>
             <Inclination>90</Inclination>
           </JackRafterCut>
           <Text Name="PartLabel" Process="yes" ProcessID="3" ReferencePlaneID="3">
-            <StartX>216.7871</StartX>
+            <StartX>20</StartX>
             <StartY>20</StartY>
             <Angle>0</Angle>
             <TextHeightAuto>no</TextHeightAuto>
@@ -46,7 +46,7 @@
       </Part>
       <Part SingleMemberNumber="2" OrderNumber="2" Designation="notched_oblique_thrust_carrier" Annotation="EdgeStraightElement" Count="1" Length="540" Height="120" Width="120" ProcessingQuality="automatic">
         <Transformations>
-          <Transformation GUID="{657015AC-0757-4A64-8477-A7B79956E248}">
+          <Transformation GUID="{29942818-07BA-4BE2-9D9C-9DF45638B5DD}">
             <Position>
               <ReferencePoint X="-270" Y="-60" Z="-60"/>
               <XVector X="1" Y="0" Z="0"/>

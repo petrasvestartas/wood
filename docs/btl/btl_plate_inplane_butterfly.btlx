@@ -3,11 +3,11 @@
   <FileHistory>
     <InitialExportProgram CompanyName="TimberCraft" ProgramName="wood" ProgramVersion="0.1.0" FileName="btl_plate_inplane_butterfly.btlx"/>
   </FileHistory>
-  <Project Name="btl_plate_inplane_butterfly" GUID="{BD1303D8-D769-47D3-9125-B03CF8716ECC}" ProcessingQuality="automatic" Recess="automatic">
+  <Project Name="btl_plate_inplane_butterfly" GUID="{8C08FC38-7AFC-4E3E-BCEB-324190BBA43D}" ProcessingQuality="automatic" Recess="automatic">
     <Parts>
       <Part SingleMemberNumber="1" OrderNumber="1" Designation="left_plate" Annotation="FacePlanarElement" Count="1" Length="150" Height="40" Width="400" ProcessingQuality="automatic">
         <Transformations>
-          <Transformation GUID="{DC84BC44-E30B-4CD6-9869-A9C04D6D2C4F}">
+          <Transformation GUID="{DF027C5E-248B-40D0-8134-DCF765C3B149}">
             <Position>
               <ReferencePoint X="150" Y="0" Z="0"/>
               <XVector X="-1" Y="0" Z="0"/>
@@ -105,7 +105,7 @@
       </Part>
       <Part SingleMemberNumber="2" OrderNumber="2" Designation="right_plate" Annotation="FacePlanarElement" Count="1" Length="400" Height="40" Width="150" ProcessingQuality="automatic">
         <Transformations>
-          <Transformation GUID="{7A73D097-4877-4CCC-ABAF-581CBF739E3B}">
+          <Transformation GUID="{0BE0E550-9FC1-4EFB-A307-6337C53B11D1}">
             <Position>
               <ReferencePoint X="150" Y="0" Z="0"/>
               <XVector X="0" Y="1" Z="0"/>
@@ -203,7 +203,7 @@
       </Part>
       <Part SingleMemberNumber="3" OrderNumber="3" Designation="side_side_inplane_butterfly_keys_key_0" Annotation="JointPlateKey" Count="1" Length="32" Height="40" Width="40" ProcessingQuality="automatic">
         <Transformations>
-          <Transformation GUID="{7868B3C4-FAA1-488A-8F38-619956C2C5CD}">
+          <Transformation GUID="{A5887A62-1388-4372-83FA-CC1846929953}">
             <Position>
               <ReferencePoint X="170" Y="84" Z="40"/>
               <XVector X="0" Y="1" Z="0"/>
@@ -211,40 +211,35 @@
             </Position>
           </Transformation>
         </Transformations>
+        <Outlines>
+          <Outline ReferencePlaneID="3" Process="yes">
+            <Contour>
+              <StartPoint X="0" Y="0" Z="0"/>
+              <Line Process="yes">
+                <EndPoint X="32" Y="0" Z="0"/>
+              </Line>
+              <Line Process="yes">
+                <EndPoint X="20.6667" Y="20" Z="0"/>
+              </Line>
+              <Line Process="yes">
+                <EndPoint X="32" Y="40" Z="0"/>
+              </Line>
+              <Line Process="yes">
+                <EndPoint X="0" Y="40" Z="0"/>
+              </Line>
+              <Line Process="yes">
+                <EndPoint X="11.3333" Y="20" Z="0"/>
+              </Line>
+              <Line Process="yes">
+                <EndPoint X="0" Y="0" Z="0"/>
+              </Line>
+            </Contour>
+          </Outline>
+        </Outlines>
         <GrainDirection X="1" Y="0" Z="0" Align="no"/>
         <ReferenceSide Side="3" Align="no"/>
         <Processings>
-          <MillContour Name="StockTrim" Process="yes" ProcessID="1" ReferencePlaneID="3" Comment="StockTrim" CounterSink="yes" ToolPosition="left">
-            <Contour DepthBounded="no" Depth="40" Inclination="0">
-              <StartPoint X="0" Y="40" Z="0"/>
-              <Line FaceLimited="no">
-                <EndPoint X="0" Y="0" Z="0"/>
-              </Line>
-              <Line FaceLimited="yes">
-                <EndPoint X="11.3333" Y="20" Z="0"/>
-              </Line>
-              <Line FaceLimited="yes">
-                <EndPoint X="0" Y="40" Z="0"/>
-              </Line>
-              <MachiningLimits FaceLimitedTop="no" FaceLimitedBottom="no"/>
-            </Contour>
-          </MillContour>
-          <MillContour Name="StockTrim" Process="yes" ProcessID="2" ReferencePlaneID="3" Comment="StockTrim" CounterSink="yes" ToolPosition="left">
-            <Contour DepthBounded="no" Depth="40" Inclination="0">
-              <StartPoint X="20.6667" Y="20" Z="0"/>
-              <Line FaceLimited="yes">
-                <EndPoint X="32" Y="0" Z="0"/>
-              </Line>
-              <Line FaceLimited="no">
-                <EndPoint X="32" Y="40" Z="0"/>
-              </Line>
-              <Line FaceLimited="yes">
-                <EndPoint X="20.6667" Y="20" Z="0"/>
-              </Line>
-              <MachiningLimits FaceLimitedTop="no" FaceLimitedBottom="no"/>
-            </Contour>
-          </MillContour>
-          <Text Name="PartLabel" Process="yes" ProcessID="3" ReferencePlaneID="3">
+          <Text Name="PartLabel" Process="yes" ProcessID="1" ReferencePlaneID="3">
             <StartX>3.2</StartX>
             <StartY>10</StartY>
             <Angle>0</Angle>
@@ -256,7 +251,7 @@
       </Part>
       <Part SingleMemberNumber="4" OrderNumber="4" Designation="side_side_inplane_butterfly_keys_key_1" Annotation="JointPlateKey" Count="1" Length="32" Height="40" Width="40" ProcessingQuality="automatic">
         <Transformations>
-          <Transformation GUID="{B023B59F-9F86-4F6D-88CB-4EE8C12793E9}">
+          <Transformation GUID="{794D6A99-03CB-40E9-81DB-8F036B6310E6}">
             <Position>
               <ReferencePoint X="170" Y="284" Z="40"/>
               <XVector X="0" Y="1" Z="0"/>
@@ -264,40 +259,35 @@
             </Position>
           </Transformation>
         </Transformations>
+        <Outlines>
+          <Outline ReferencePlaneID="3" Process="yes">
+            <Contour>
+              <StartPoint X="0" Y="0" Z="0"/>
+              <Line Process="yes">
+                <EndPoint X="32" Y="0" Z="0"/>
+              </Line>
+              <Line Process="yes">
+                <EndPoint X="20.6667" Y="20" Z="0"/>
+              </Line>
+              <Line Process="yes">
+                <EndPoint X="32" Y="40" Z="0"/>
+              </Line>
+              <Line Process="yes">
+                <EndPoint X="0" Y="40" Z="0"/>
+              </Line>
+              <Line Process="yes">
+                <EndPoint X="11.3333" Y="20" Z="0"/>
+              </Line>
+              <Line Process="yes">
+                <EndPoint X="0" Y="0" Z="0"/>
+              </Line>
+            </Contour>
+          </Outline>
+        </Outlines>
         <GrainDirection X="1" Y="0" Z="0" Align="no"/>
         <ReferenceSide Side="3" Align="no"/>
         <Processings>
-          <MillContour Name="StockTrim" Process="yes" ProcessID="1" ReferencePlaneID="3" Comment="StockTrim" CounterSink="yes" ToolPosition="left">
-            <Contour DepthBounded="no" Depth="40" Inclination="0">
-              <StartPoint X="0" Y="40" Z="0"/>
-              <Line FaceLimited="no">
-                <EndPoint X="0" Y="0" Z="0"/>
-              </Line>
-              <Line FaceLimited="yes">
-                <EndPoint X="11.3333" Y="20" Z="0"/>
-              </Line>
-              <Line FaceLimited="yes">
-                <EndPoint X="0" Y="40" Z="0"/>
-              </Line>
-              <MachiningLimits FaceLimitedTop="no" FaceLimitedBottom="no"/>
-            </Contour>
-          </MillContour>
-          <MillContour Name="StockTrim" Process="yes" ProcessID="2" ReferencePlaneID="3" Comment="StockTrim" CounterSink="yes" ToolPosition="left">
-            <Contour DepthBounded="no" Depth="40" Inclination="0">
-              <StartPoint X="20.6667" Y="20" Z="0"/>
-              <Line FaceLimited="yes">
-                <EndPoint X="32" Y="0" Z="0"/>
-              </Line>
-              <Line FaceLimited="no">
-                <EndPoint X="32" Y="40" Z="0"/>
-              </Line>
-              <Line FaceLimited="yes">
-                <EndPoint X="20.6667" Y="20" Z="0"/>
-              </Line>
-              <MachiningLimits FaceLimitedTop="no" FaceLimitedBottom="no"/>
-            </Contour>
-          </MillContour>
-          <Text Name="PartLabel" Process="yes" ProcessID="3" ReferencePlaneID="3">
+          <Text Name="PartLabel" Process="yes" ProcessID="1" ReferencePlaneID="3">
             <StartX>3.2</StartX>
             <StartY>10</StartY>
             <Angle>0</Angle>

@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<BTLx xmlns="https://www.design2machine.com" Version="2.2.0" Language="en" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="https://www.design2machine.com https://www.design2machine.com/btlx/BTLx_2_2_0.xsd">
+  <FileHistory>
+    <InitialExportProgram CompanyName="TimberCraft" ProgramName="wood" ProgramVersion="0.1.0" FileName="btl_edge_profile.btlx"/>
+  </FileHistory>
+  <Project Name="btl_edge_profile" GUID="{45831BBF-4096-4B3F-84B8-D79E4DB344B8}" ProcessingQuality="automatic" Recess="automatic">
+    <Parts>
+      <Part SingleMemberNumber="1" OrderNumber="1" Designation="t_profile_beam" Annotation="EdgeStraightElement" Count="1" Length="608.4091" Height="200" Width="220" ProcessingQuality="automatic">
+        <Transformations>
+          <Transformation GUID="{AC5D0339-B1E8-4F33-87DE-841137ED9515}">
+            <Position>
+              <ReferencePoint X="0" Y="110" Z="-100"/>
+              <XVector X="1" Y="0" Z="0"/>
+              <YVector X="0" Y="0" Z="1"/>
+            </Position>
+          </Transformation>
+        </Transformations>
+        <Outlines>
+          <Outline ReferencePlaneID="5" Process="yes">
+            <Contour>
+              <StartPoint X="138" Y="148" Z="0"/>
+              <Line Process="yes">
+                <EndPoint X="220" Y="148" Z="0"/>
+              </Line>
+              <Line Process="yes">
+                <EndPoint X="220" Y="200" Z="0"/>
+              </Line>
+              <Line Process="yes">
+                <EndPoint X="0" Y="200" Z="0"/>
+              </Line>
+              <Line Process="yes">
+                <EndPoint X="0" Y="148" Z="0"/>
+              </Line>
+              <Line Process="yes">
+                <EndPoint X="82" Y="148" Z="0"/>
+              </Line>
+              <Line Process="yes">
+                <EndPoint X="82" Y="0" Z="0"/>
+              </Line>
+              <Line Process="yes">
+                <EndPoint X="138" Y="0" Z="0"/>
+              </Line>
+              <Line Process="yes">
+                <EndPoint X="138" Y="148" Z="0"/>
+              </Line>
+            </Contour>
+          </Outline>
+        </Outlines>
+        <GrainDirection X="1" Y="0" Z="0" Align="no"/>
+        <ReferenceSide Side="3" Align="no"/>
+        <UserReferencePlanes>
+          <UserReferencePlane ID="100">
+            <Position>
+              <ReferencePoint X="260" Y="65" Z="138"/>
+              <XVector X="1" Y="0" Z="0"/>
+              <YVector X="0" Y="1" Z="0"/>
+            </Position>
+          </UserReferencePlane>
+        </UserReferencePlanes>
+        <Processings>
+          <JackRafterCut Name="JackRafterCut" Process="yes" ProcessID="1" ReferencePlaneID="3" Comment="PlaneCut">
+            <Orientation>end</Orientation>
+            <StartX>501.5909</StartX>
+            <StartY>0</StartY>
+            <StartDepth>0</StartDepth>
+            <Angle>90</Angle>
+            <Inclination>118.1063</Inclination>
+          </JackRafterCut>
+          <Drilling Name="Drilling" Process="yes" ProcessID="2" ReferencePlaneID="100" Comment="Drillings">
+            <StartX>0</StartX>
+            <StartY>0</StartY>
+            <Angle>0</Angle>
+            <Inclination>90</Inclination>
+            <DepthLimited>no</DepthLimited>
+            <Depth>56</Depth>
+            <Diameter>28</Diameter>
+          </Drilling>
+          <Text Name="PartLabel" Process="yes" ProcessID="3" ReferencePlaneID="3">
+            <StartX>20</StartX>
+            <StartY>20</StartY>
+            <Angle>0</Angle>
+            <TextHeightAuto>no</TextHeightAuto>
+            <TextHeight>22</TextHeight>
+            <Text>#1 t_profile_beam</Text>
+          </Text>
+        </Processings>
+      </Part>
+    </Parts>
+  </Project>
+</BTLx>

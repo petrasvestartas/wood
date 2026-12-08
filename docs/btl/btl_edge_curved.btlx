@@ -1,0 +1,518 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<BTLx xmlns="https://www.design2machine.com" Version="2.2.0" Language="en" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="https://www.design2machine.com https://www.design2machine.com/btlx/BTLx_2_2_0.xsd">
+  <FileHistory>
+    <InitialExportProgram CompanyName="TimberCraft" ProgramName="wood" ProgramVersion="0.1.0" FileName="btl_edge_curved.btlx"/>
+  </FileHistory>
+  <Project Name="btl_edge_curved" GUID="{73ED7CA9-CDAE-4AAD-AA77-E077B285E821}" ProcessingQuality="automatic" Recess="automatic">
+    <Parts>
+      <Part SingleMemberNumber="1" OrderNumber="1" Designation="arch_left" Annotation="EdgeCurvedElement" Count="1" Length="946.5715" Height="234.9744" Width="110" ProcessingQuality="automatic">
+        <Transformations>
+          <Transformation GUID="{ABB3774F-0973-475A-8677-1F4B64F4492B}">
+            <Position>
+              <ReferencePoint X="104.4758" Y="-55" Z="197.169"/>
+              <XVector X="-0.9448" Y="0" Z="-0.3275"/>
+              <YVector X="-0.3275" Y="0" Z="0.9448"/>
+            </Position>
+          </Transformation>
+        </Transformations>
+        <GrainDirection X="1" Y="0" Z="0" Align="no"/>
+        <ReferenceSide Side="3" Align="no"/>
+        <UserReferencePlanes>
+          <UserReferencePlane ID="100">
+            <Position>
+              <ReferencePoint X="63.1369" Y="136.8421" Z="76"/>
+              <XVector X="0.3275" Y="-0.9448" Z="0"/>
+              <YVector X="0" Y="0" Z="1"/>
+            </Position>
+          </UserReferencePlane>
+          <UserReferencePlane ID="101">
+            <Position>
+              <ReferencePoint X="63.1369" Y="136.8421" Z="34"/>
+              <XVector X="0.3275" Y="-0.9448" Z="0"/>
+              <YVector X="0" Y="0" Z="1"/>
+            </Position>
+          </UserReferencePlane>
+          <UserReferencePlane ID="102">
+            <Position>
+              <ReferencePoint X="93.2644" Y="49.9361" Z="34"/>
+              <XVector X="0.3275" Y="-0.9448" Z="0"/>
+              <YVector X="0" Y="0" Z="1"/>
+            </Position>
+          </UserReferencePlane>
+          <UserReferencePlane ID="103">
+            <Position>
+              <ReferencePoint X="93.2644" Y="49.9361" Z="76"/>
+              <XVector X="0.3275" Y="-0.9448" Z="0"/>
+              <YVector X="0" Y="0" Z="1"/>
+            </Position>
+          </UserReferencePlane>
+        </UserReferencePlanes>
+        <Processings>
+          <FreeSurface Name="FreeSurface_1" Process="yes" ProcessID="1" ReferencePlaneID="3">
+            <Surface DegreeU="3" DegreeV="1" CountU="34" CountV="2">
+              <ControlPoints>
+                <ControlPoint X="0" Y="0" Z="-83.7672" W="1"/>
+                <ControlPoint X="40.5505" Y="0" Z="-69.7387" W="1"/>
+                <ControlPoint X="87.792" Y="0" Z="-53.6267" W="1"/>
+                <ControlPoint X="102.5775" Y="0" Z="-49.5558" W="1"/>
+                <ControlPoint X="132.6412" Y="0" Z="-40.9" W="1"/>
+                <ControlPoint X="158.8551" Y="0" Z="-34.2829" W="1"/>
+                <ControlPoint X="186.2866" Y="0" Z="-27.9461" W="1"/>
+                <ControlPoint X="213.546" Y="0" Z="-22.3576" W="1"/>
+                <ControlPoint X="240.9857" Y="0" Z="-17.3849" W="1"/>
+                <ControlPoint X="268.4906" Y="0" Z="-13.0568" W="1"/>
+                <ControlPoint X="296.0655" Y="0" Z="-9.3574" W="1"/>
+                <ControlPoint X="323.6895" Y="0" Z="-6.2808" W="1"/>
+                <ControlPoint X="351.3525" Y="0" Z="-3.8179" W="1"/>
+                <ControlPoint X="379.0329" Y="0" Z="-1.9611" W="1"/>
+                <ControlPoint X="406.7124" Y="0" Z="-0.6986" W="1"/>
+                <ControlPoint X="434.3798" Y="0" Z="-0.0179" W="1"/>
+                <ControlPoint X="462.0246" Y="0" Z="0.0929" W="1"/>
+                <ControlPoint X="489.6293" Y="0" Z="-0.3535" W="1"/>
+                <ControlPoint X="517.1828" Y="0" Z="-1.3425" W="1"/>
+                <ControlPoint X="544.6759" Y="0" Z="-2.8596" W="1"/>
+                <ControlPoint X="572.0998" Y="0" Z="-4.8906" W="1"/>
+                <ControlPoint X="599.4488" Y="0" Z="-7.4218" W="1"/>
+                <ControlPoint X="626.7156" Y="0" Z="-10.4403" W="1"/>
+                <ControlPoint X="653.8924" Y="0" Z="-13.9324" W="1"/>
+                <ControlPoint X="680.9774" Y="0" Z="-17.8868" W="1"/>
+                <ControlPoint X="707.9396" Y="0" Z="-22.2835" W="1"/>
+                <ControlPoint X="734.8018" Y="0" Z="-27.1105" W="1"/>
+                <ControlPoint X="761.4632" Y="0" Z="-32.3225" W="1"/>
+                <ControlPoint X="788.2835" Y="0" Z="-38.0026" W="1"/>
+                <ControlPoint X="813.9251" Y="0" Z="-43.758" W="1"/>
+                <ControlPoint X="843.6053" Y="0" Z="-51.0675" W="1"/>
+                <ControlPoint X="857.8409" Y="0" Z="-54.441" W="1"/>
+                <ControlPoint X="905.486" Y="0" Z="-67.7347" W="1"/>
+                <ControlPoint X="946.5715" Y="0" Z="-79.3221" W="1"/>
+                <ControlPoint X="0" Y="110" Z="-83.7672" W="1"/>
+                <ControlPoint X="40.5505" Y="110" Z="-69.7387" W="1"/>
+                <ControlPoint X="87.792" Y="110" Z="-53.6267" W="1"/>
+                <ControlPoint X="102.5775" Y="110" Z="-49.5558" W="1"/>
+                <ControlPoint X="132.6412" Y="110" Z="-40.9" W="1"/>
+                <ControlPoint X="158.8551" Y="110" Z="-34.2829" W="1"/>
+                <ControlPoint X="186.2866" Y="110" Z="-27.9461" W="1"/>
+                <ControlPoint X="213.546" Y="110" Z="-22.3576" W="1"/>
+                <ControlPoint X="240.9857" Y="110" Z="-17.3849" W="1"/>
+                <ControlPoint X="268.4906" Y="110" Z="-13.0568" W="1"/>
+                <ControlPoint X="296.0655" Y="110" Z="-9.3574" W="1"/>
+                <ControlPoint X="323.6895" Y="110" Z="-6.2808" W="1"/>
+                <ControlPoint X="351.3525" Y="110" Z="-3.8179" W="1"/>
+                <ControlPoint X="379.0329" Y="110" Z="-1.9611" W="1"/>
+                <ControlPoint X="406.7124" Y="110" Z="-0.6986" W="1"/>
+                <ControlPoint X="434.3798" Y="110" Z="-0.0179" W="1"/>
+                <ControlPoint X="462.0246" Y="110" Z="0.0929" W="1"/>
+                <ControlPoint X="489.6293" Y="110" Z="-0.3535" W="1"/>
+                <ControlPoint X="517.1828" Y="110" Z="-1.3425" W="1"/>
+                <ControlPoint X="544.6759" Y="110" Z="-2.8596" W="1"/>
+                <ControlPoint X="572.0998" Y="110" Z="-4.8906" W="1"/>
+                <ControlPoint X="599.4488" Y="110" Z="-7.4218" W="1"/>
+                <ControlPoint X="626.7156" Y="110" Z="-10.4403" W="1"/>
+                <ControlPoint X="653.8924" Y="110" Z="-13.9324" W="1"/>
+                <ControlPoint X="680.9774" Y="110" Z="-17.8868" W="1"/>
+                <ControlPoint X="707.9396" Y="110" Z="-22.2835" W="1"/>
+                <ControlPoint X="734.8018" Y="110" Z="-27.1105" W="1"/>
+                <ControlPoint X="761.4632" Y="110" Z="-32.3225" W="1"/>
+                <ControlPoint X="788.2835" Y="110" Z="-38.0026" W="1"/>
+                <ControlPoint X="813.9251" Y="110" Z="-43.758" W="1"/>
+                <ControlPoint X="843.6053" Y="110" Z="-51.0675" W="1"/>
+                <ControlPoint X="857.8409" Y="110" Z="-54.441" W="1"/>
+                <ControlPoint X="905.486" Y="110" Z="-67.7347" W="1"/>
+                <ControlPoint X="946.5715" Y="110" Z="-79.3221" W="1"/>
+              </ControlPoints>
+              <KnotsU>0 0 0 0 0.0323 0.0645 0.0968 0.129 0.1613 0.1935 0.2258 0.2581 0.2903 0.3226 0.3548 0.3871 0.4194 0.4516 0.4839 0.5161 0.5484 0.5806 0.6129 0.6452 0.6774 0.7097 0.7419 0.7742 0.8065 0.8387 0.871 0.9032 0.9355 0.9677 1 1 1 1</KnotsU>
+              <KnotsV>0 0 1 1</KnotsV>
+            </Surface>
+          </FreeSurface>
+          <FreeSurface Name="FreeSurface_2" Process="yes" ProcessID="2" ReferencePlaneID="3">
+            <Surface DegreeU="3" DegreeV="1" CountU="34" CountV="2">
+              <ControlPoints>
+                <ControlPoint X="52.3103" Y="0" Z="-234.9744" W="1"/>
+                <ControlPoint X="91.676" Y="0" Z="-221.3558" W="1"/>
+                <ControlPoint X="136.5334" Y="0" Z="-206.0374" W="1"/>
+                <ControlPoint X="147.697" Y="0" Z="-203.0779" W="1"/>
+                <ControlPoint X="174.0945" Y="0" Z="-195.4526" W="1"/>
+                <ControlPoint X="196.582" Y="0" Z="-189.7871" W="1"/>
+                <ControlPoint X="220.311" Y="0" Z="-184.3017" W="1"/>
+                <ControlPoint X="243.8928" Y="0" Z="-179.4682" W="1"/>
+                <ControlPoint X="267.6799" Y="0" Z="-175.1568" W="1"/>
+                <ControlPoint X="291.5604" Y="0" Z="-171.3988" W="1"/>
+                <ControlPoint X="315.5527" Y="0" Z="-168.1798" W="1"/>
+                <ControlPoint X="339.635" Y="0" Z="-165.4974" W="1"/>
+                <ControlPoint X="363.7938" Y="0" Z="-163.3462" W="1"/>
+                <ControlPoint X="388.0232" Y="0" Z="-161.7206" W="1"/>
+                <ControlPoint X="412.316" Y="0" Z="-160.6122" W="1"/>
+                <ControlPoint X="436.6592" Y="0" Z="-160.013" W="1"/>
+                <ControlPoint X="461.0401" Y="0" Z="-159.915" W="1"/>
+                <ControlPoint X="485.4546" Y="0" Z="-160.3094" W="1"/>
+                <ControlPoint X="509.8937" Y="0" Z="-161.1862" W="1"/>
+                <ControlPoint X="534.3474" Y="0" Z="-162.5353" W="1"/>
+                <ControlPoint X="558.8072" Y="0" Z="-164.3465" W="1"/>
+                <ControlPoint X="583.2623" Y="0" Z="-166.6096" W="1"/>
+                <ControlPoint X="607.7053" Y="0" Z="-169.3152" W="1"/>
+                <ControlPoint X="632.1291" Y="0" Z="-172.4533" W="1"/>
+                <ControlPoint X="656.5262" Y="0" Z="-176.015" W="1"/>
+                <ControlPoint X="680.9019" Y="0" Z="-179.9894" W="1"/>
+                <ControlPoint X="705.2787" Y="0" Z="-184.3697" W="1"/>
+                <ControlPoint X="729.5491" Y="0" Z="-189.1133" W="1"/>
+                <ControlPoint X="754.0972" Y="0" Z="-194.3134" W="1"/>
+                <ControlPoint X="777.4574" Y="0" Z="-199.5526" W="1"/>
+                <ControlPoint X="804.8356" Y="0" Z="-206.3053" W="1"/>
+                <ControlPoint X="816.7514" Y="0" Z="-209.0812" W="1"/>
+                <ControlPoint X="862.8376" Y="0" Z="-221.9481" W="1"/>
+                <ControlPoint X="903.1406" Y="0" Z="-233.3148" W="1"/>
+                <ControlPoint X="52.3103" Y="110" Z="-234.9744" W="1"/>
+                <ControlPoint X="91.676" Y="110" Z="-221.3558" W="1"/>
+                <ControlPoint X="136.5334" Y="110" Z="-206.0374" W="1"/>
+                <ControlPoint X="147.697" Y="110" Z="-203.0779" W="1"/>
+                <ControlPoint X="174.0945" Y="110" Z="-195.4526" W="1"/>
+                <ControlPoint X="196.582" Y="110" Z="-189.7871" W="1"/>
+                <ControlPoint X="220.311" Y="110" Z="-184.3017" W="1"/>
+                <ControlPoint X="243.8928" Y="110" Z="-179.4682" W="1"/>
+                <ControlPoint X="267.6799" Y="110" Z="-175.1568" W="1"/>
+                <ControlPoint X="291.5604" Y="110" Z="-171.3988" W="1"/>
+                <ControlPoint X="315.5527" Y="110" Z="-168.1798" W="1"/>
+                <ControlPoint X="339.635" Y="110" Z="-165.4974" W="1"/>
+                <ControlPoint X="363.7938" Y="110" Z="-163.3462" W="1"/>
+                <ControlPoint X="388.0232" Y="110" Z="-161.7206" W="1"/>
+                <ControlPoint X="412.316" Y="110" Z="-160.6122" W="1"/>
+                <ControlPoint X="436.6592" Y="110" Z="-160.013" W="1"/>
+                <ControlPoint X="461.0401" Y="110" Z="-159.915" W="1"/>
+                <ControlPoint X="485.4546" Y="110" Z="-160.3094" W="1"/>
+                <ControlPoint X="509.8937" Y="110" Z="-161.1862" W="1"/>
+                <ControlPoint X="534.3474" Y="110" Z="-162.5353" W="1"/>
+                <ControlPoint X="558.8072" Y="110" Z="-164.3465" W="1"/>
+                <ControlPoint X="583.2623" Y="110" Z="-166.6096" W="1"/>
+                <ControlPoint X="607.7053" Y="110" Z="-169.3152" W="1"/>
+                <ControlPoint X="632.1291" Y="110" Z="-172.4533" W="1"/>
+                <ControlPoint X="656.5262" Y="110" Z="-176.015" W="1"/>
+                <ControlPoint X="680.9019" Y="110" Z="-179.9894" W="1"/>
+                <ControlPoint X="705.2787" Y="110" Z="-184.3697" W="1"/>
+                <ControlPoint X="729.5491" Y="110" Z="-189.1133" W="1"/>
+                <ControlPoint X="754.0972" Y="110" Z="-194.3134" W="1"/>
+                <ControlPoint X="777.4574" Y="110" Z="-199.5526" W="1"/>
+                <ControlPoint X="804.8356" Y="110" Z="-206.3053" W="1"/>
+                <ControlPoint X="816.7514" Y="110" Z="-209.0812" W="1"/>
+                <ControlPoint X="862.8376" Y="110" Z="-221.9481" W="1"/>
+                <ControlPoint X="903.1406" Y="110" Z="-233.3148" W="1"/>
+              </ControlPoints>
+              <KnotsU>0 0 0 0 0.0323 0.0645 0.0968 0.129 0.1613 0.1935 0.2258 0.2581 0.2903 0.3226 0.3548 0.3871 0.4194 0.4516 0.4839 0.5161 0.5484 0.5806 0.6129 0.6452 0.6774 0.7097 0.7419 0.7742 0.8065 0.8387 0.871 0.9032 0.9355 0.9677 1 1 1 1</KnotsU>
+              <KnotsV>0 0 1 1</KnotsV>
+            </Surface>
+          </FreeSurface>
+          <JackRafterCut Name="JackRafterCut" Process="yes" ProcessID="3" ReferencePlaneID="1" Comment="EndCut">
+            <Orientation>start</Orientation>
+            <StartX>110.5755</StartX>
+            <StartY>0</StartY>
+            <StartDepth>0</StartDepth>
+            <Angle>90</Angle>
+            <Inclination>109.1197</Inclination>
+          </JackRafterCut>
+          <Drilling Name="Drilling" Process="yes" ProcessID="4" ReferencePlaneID="100" Comment="Drillings">
+            <StartX>0</StartX>
+            <StartY>0</StartY>
+            <Angle>0</Angle>
+            <Inclination>90</Inclination>
+            <DepthLimited>yes</DepthLimited>
+            <Depth>65</Depth>
+            <Diameter>16</Diameter>
+          </Drilling>
+          <Drilling Name="Drilling" Process="yes" ProcessID="5" ReferencePlaneID="101" Comment="Drillings">
+            <StartX>0</StartX>
+            <StartY>0</StartY>
+            <Angle>0</Angle>
+            <Inclination>90</Inclination>
+            <DepthLimited>yes</DepthLimited>
+            <Depth>65</Depth>
+            <Diameter>16</Diameter>
+          </Drilling>
+          <Drilling Name="Drilling" Process="yes" ProcessID="6" ReferencePlaneID="102" Comment="Drillings">
+            <StartX>0</StartX>
+            <StartY>0</StartY>
+            <Angle>0</Angle>
+            <Inclination>90</Inclination>
+            <DepthLimited>yes</DepthLimited>
+            <Depth>65</Depth>
+            <Diameter>16</Diameter>
+          </Drilling>
+          <Drilling Name="Drilling" Process="yes" ProcessID="7" ReferencePlaneID="103" Comment="Drillings">
+            <StartX>0</StartX>
+            <StartY>0</StartY>
+            <Angle>0</Angle>
+            <Inclination>90</Inclination>
+            <DepthLimited>yes</DepthLimited>
+            <Depth>65</Depth>
+            <Diameter>16</Diameter>
+          </Drilling>
+          <Text Name="PartLabel" Process="yes" ProcessID="8" ReferencePlaneID="3">
+            <StartX>72.0005</StartX>
+            <StartY>20</StartY>
+            <Angle>0</Angle>
+            <TextHeightAuto>no</TextHeightAuto>
+            <TextHeight>16.5</TextHeight>
+            <Text>#1 arch_left</Text>
+          </Text>
+        </Processings>
+        <Shape>
+          <IndexedFaceSet convex="false" coordIndex="84 240 241 85 -1 84 85 99 98 -1 98 99 255 254 -1 240 254 255 241 -1 83 239 240 84 -1 83 84 98 97 -1 97 98 254 253 -1 239 253 254 240 -1 82 238 239 83 -1 82 83 97 96 -1 96 97 253 252 -1 238 252 253 239 -1 81 237 238 82 -1 81 82 96 95 -1 95 96 252 245 -1 237 245 252 238 -1 80 230 237 81 -1 80 81 95 94 -1 94 95 245 244 -1 230 244 245 237 -1 79 229 230 80 -1 79 80 94 93 -1 93 94 244 243 -1 229 243 244 230 -1 78 228 229 79 -1 78 79 93 92 -1 92 93 243 242 -1 228 242 243 229 -1 77 227 228 78 -1 76 77 78 92 -1 76 92 242 174 -1 174 242 228 227 -1 68 166 227 77 -1 68 77 76 75 -1 75 76 174 173 -1 166 173 174 227 -1 67 165 166 68 -1 67 68 75 74 -1 74 75 173 172 -1 165 172 173 166 -1 66 164 165 67 -1 66 67 74 73 -1 73 74 172 171 -1 164 171 172 165 -1 65 163 164 66 -1 65 66 73 72 -1 72 73 171 170 -1 163 170 171 164 -1 64 162 163 65 -1 64 65 72 71 -1 71 72 170 169 -1 162 169 170 163 -1 63 161 162 64 -1 63 64 71 70 -1 70 71 169 168 -1 161 168 169 162 -1 62 160 161 63 -1 62 63 70 69 -1 69 70 168 167 -1 160 167 168 161 -1 61 159 160 62 -1 29 61 62 69 -1 29 69 167 59 -1 59 167 160 159 -1 60 158 159 61 -1 28 60 61 29 -1 28 29 59 58 -1 58 59 159 158 -1 17 47 158 60 -1 17 60 28 27 -1 27 28 58 57 -1 47 57 58 158 -1 16 46 47 17 -1 16 17 27 26 -1 26 27 57 56 -1 46 56 57 47 -1 15 45 46 16 -1 15 16 26 25 -1 25 26 56 55 -1 45 55 56 46 -1 14 44 45 15 -1 14 15 25 24 -1 24 25 55 54 -1 44 54 55 45 -1 13 43 44 14 -1 13 14 24 23 -1 23 24 54 53 -1 43 53 54 44 -1 12 42 43 13 -1 12 13 23 22 -1 22 23 53 52 -1 42 52 53 43 -1 11 41 42 12 -1 11 12 22 21 -1 21 22 52 51 -1 41 51 52 42 -1 10 40 41 11 -1 10 11 21 20 -1 20 21 51 50 -1 40 50 51 41 -1 9 39 40 10 -1 9 10 20 19 -1 19 20 50 49 -1 39 49 50 40 -1 8 38 39 9 -1 8 9 19 18 -1 18 19 49 48 -1 38 48 49 39 -1 3 33 38 8 -1 3 8 18 7 -1 7 18 48 37 -1 33 37 48 38 -1 2 32 33 3 -1 2 3 7 6 -1 6 7 37 36 -1 32 36 37 33 -1 1 31 32 2 -1 1 2 6 5 -1 5 6 36 35 -1 31 35 36 32 -1 0 30 31 1 -1 0 1 5 4 -1 4 5 35 34 -1 30 34 35 31 -1 0 4 34 30 -1 85 241 255 99 -1 201 207 209 211 212 213 246 248 247 214 216 215 210 208 203 202 -1 246 249 251 248 -1 247 248 251 250 -1 214 247 250 224 -1 214 224 226 216 -1 215 216 226 225 -1 210 215 225 220 -1 208 210 220 218 -1 203 208 218 206 -1 202 203 206 205 -1 201 202 205 204 -1 201 204 217 207 -1 207 217 219 209 -1 209 219 221 211 -1 211 221 222 212 -1 212 222 223 213 -1 213 223 249 246 -1 100 132 134 135 138 139 152 154 153 140 141 137 136 133 102 101 -1 152 155 157 154 -1 153 154 157 156 -1 140 153 156 150 -1 140 150 151 141 -1 137 141 151 147 -1 136 137 147 146 -1 133 136 146 143 -1 102 133 143 105 -1 101 102 105 104 -1 100 101 104 103 -1 100 103 142 132 -1 132 142 144 134 -1 134 144 145 135 -1 135 145 148 138 -1 138 148 149 139 -1 139 149 155 152 -1 86 106 108 109 112 114 126 128 127 115 113 111 110 107 88 87 -1 126 129 131 128 -1 127 128 131 130 -1 115 127 130 125 -1 113 115 125 123 -1 111 113 123 121 -1 110 111 121 120 -1 107 110 120 117 -1 88 107 117 91 -1 87 88 91 90 -1 86 87 90 89 -1 86 89 116 106 -1 106 116 118 108 -1 108 118 119 109 -1 109 119 122 112 -1 112 122 124 114 -1 114 124 129 126 -1 175 181 183 185 186 189 231 233 232 190 188 187 184 182 177 176 -1 231 234 236 233 -1 232 233 236 235 -1 190 232 235 200 -1 188 190 200 198 -1 187 188 198 197 -1 184 187 197 194 -1 182 184 194 192 -1 177 182 192 180 -1 176 177 180 179 -1 175 176 179 178 -1 175 178 191 181 -1 181 191 193 183 -1 183 193 195 185 -1 185 195 196 186 -1 186 196 199 189 -1 189 199 234 231 -1">
+            <Coordinate point="903.1406 1.6596 0 826.287 23.1391 0 802.2585 29.3319 0 778.1271 35.1696 0 946.5715 155.6523 0 867.3796 177.7722 0 841.0312 184.5629 0 814.5982 190.9574 0 753.8992 40.6545 0 729.5954 45.785 0 705.261 50.5441 0 680.9021 54.9173 0 656.5226 58.8906 0 632.1247 62.4505 0 607.7021 65.5871 0 583.2603 68.2911 0 558.8064 70.5526 0 534.3484 72.3621 0 788.0871 196.9593 0 761.4897 202.5739 0 734.7683 207.7997 0 707.9229 212.6192 0 680.9569 217.0139 0 653.8771 220.9649 0 626.7006 224.4552 0 599.4351 227.4714 0 572.0873 230.0005 0 544.6643 232.0292 0 517.1727 233.5439 0 489.6208 234.5305 0 903.1406 1.6596 110 826.287 23.1391 110 802.2585 29.3319 110 778.1271 35.1696 110 946.5715 155.6523 110 867.3796 177.7722 110 841.0312 184.5629 110 814.5982 190.9574 110 753.8992 40.6545 110 729.5954 45.785 110 705.261 50.5441 110 680.9021 54.9173 110 656.5226 58.8906 110 632.1247 62.4505 110 607.7021 65.5871 110 583.2603 68.2911 110 558.8064 70.5526 110 534.3484 72.3621 110 788.0871 196.9593 110 761.4897 202.5739 110 734.7683 207.7997 110 707.9229 212.6192 110 680.9569 217.0139 110 653.8771 220.9649 110 626.7006 224.4552 110 599.4351 227.4714 110 572.0873 230.0005 110 544.6643 232.0292 110 517.1727 233.5439 110 489.6208 234.5305 110 509.8961 73.7095 0 485.4587 74.5846 0 461.0457 74.9774 0 436.6655 74.8779 0 412.3244 74.2774 0 388.0338 73.1676 0 363.8056 71.5407 0 339.6478 69.3885 0 315.5677 66.7052 0 462.0179 234.9744 0 434.376 234.8615 0 406.7104 234.1788 0 379.0328 232.9143 0 351.3554 231.0555 0 323.696 228.5913 0 296.0737 225.5132 0 268.5023 221.8129 0 291.579 63.4858 0 267.6955 59.7254 0 243.927 55.4192 0 220.2865 50.564 0 196.7889 45.1573 0 173.4428 39.1952 0 150.236 32.6741 0 127.1796 25.6006 0 104.4008 17.8117 0 155.6815 68.3338 26.609 154.6787 71.2264 26 153.676 74.119 26.609 94.2671 47.0435 26.609 93.2644 49.9361 26 92.2616 52.8287 26.609 240.9966 217.4821 0 213.576 212.5141 0 186.2579 206.9036 0 159.058 200.6448 0 131.9996 193.7347 0 105.1239 186.1828 0 78.4459 177.9982 0 52.0005 168.9665 0 125.5541 155.2399 26.609 124.5513 158.1324 26 123.5485 161.025 26.609 64.1397 133.9496 26.609 63.1369 136.8421 26 62.1342 139.7347 26.609 156.5316 65.8816 28.3431 152.8258 76.5712 28.3431 157.0996 64.2431 30.9385 157.2991 63.6677 34 152.2578 78.2097 30.9385 152.0584 78.7851 34 157.0996 64.2431 37.0615 152.2578 78.2097 37.0615 156.5316 65.8816 39.6569 152.8258 76.5712 39.6569 95.1172 44.5913 28.3431 91.4115 55.2809 28.3431 95.6852 42.9528 30.9385 95.8847 42.3774 34 90.8435 56.9194 30.9385 90.644 57.4948 34 95.6852 42.9528 37.0615 90.8435 56.9194 37.0615 95.1172 44.5913 39.6569 91.4115 55.2809 39.6569 155.6815 68.3338 41.391 153.676 74.119 41.391 154.6787 71.2264 42 94.2671 47.0435 41.391 92.2616 52.8287 41.391 93.2644 49.9361 42 126.4042 152.7876 28.3431 122.6984 163.4772 28.3431 126.9722 151.1491 30.9385 127.1716 150.5738 34 122.1304 165.1158 30.9385 121.9309 165.6911 34 126.9722 151.1491 37.0615 126.4042 152.7876 39.6569 122.6984 163.4772 39.6569 122.1304 165.1158 37.0615 64.9898 131.4973 28.3431 61.2841 142.1869 28.3431 65.5578 129.8588 30.9385 65.7573 129.2835 34 60.7161 143.8255 30.9385 60.5166 144.4008 34 65.5578 129.8588 37.0615 64.9898 131.4973 39.6569 61.2841 142.1869 39.6569 60.7161 143.8255 37.0615 125.5541 155.2399 41.391 123.5485 161.025 41.391 124.5513 158.1324 42 64.1397 133.9496 41.391 62.1342 139.7347 41.391 63.1369 136.8421 42 509.8961 73.7095 110 485.4587 74.5846 110 461.0457 74.9774 110 436.6655 74.8779 110 412.3244 74.2774 110 388.0338 73.1676 110 363.8056 71.5407 110 339.6478 69.3885 110 315.5677 66.7052 110 462.0179 234.9744 110 434.376 234.8615 110 406.7104 234.1788 110 379.0328 232.9143 110 351.3554 231.0555 110 323.696 228.5913 110 296.0737 225.5132 110 268.5023 221.8129 110 155.6815 68.3338 68.609 154.6787 71.2264 68 153.676 74.119 68.609 94.2671 47.0435 68.609 93.2644 49.9361 68 92.2616 52.8287 68.609 156.5316 65.8816 70.3431 152.8258 76.5712 70.3431 157.0996 64.2431 72.9385 152.2578 78.2097 72.9385 157.2991 63.6677 76 157.0996 64.2431 79.0615 152.0584 78.7851 76 152.2578 78.2097 79.0615 156.5316 65.8816 81.6569 152.8258 76.5712 81.6569 95.1172 44.5913 70.3431 91.4115 55.2809 70.3431 95.6852 42.9528 72.9385 90.8435 56.9194 72.9385 95.8847 42.3774 76 95.6852 42.9528 79.0615 90.644 57.4948 76 90.8435 56.9194 79.0615 95.1172 44.5913 81.6569 91.4115 55.2809 81.6569 125.5541 155.2399 68.609 124.5513 158.1324 68 123.5485 161.025 68.609 64.1397 133.9496 68.609 63.1369 136.8421 68 62.1342 139.7347 68.609 126.4042 152.7876 70.3431 122.6984 163.4772 70.3431 126.9722 151.1491 72.9385 122.1304 165.1158 72.9385 127.1716 150.5738 76 126.9722 151.1491 79.0615 126.4042 152.7876 81.6569 122.6984 163.4772 81.6569 121.9309 165.6911 76 122.1304 165.1158 79.0615 64.9898 131.4973 70.3431 61.2841 142.1869 70.3431 65.5578 129.8588 72.9385 60.7161 143.8255 72.9385 65.7573 129.2835 76 65.5578 129.8588 79.0615 64.9898 131.4973 81.6569 61.2841 142.1869 81.6569 60.5166 144.4008 76 60.7161 143.8255 79.0615 291.579 63.4858 110 267.6955 59.7254 110 243.927 55.4192 110 220.2865 50.564 110 155.6815 68.3338 83.391 153.676 74.119 83.391 154.6787 71.2264 84 94.2671 47.0435 83.391 92.2616 52.8287 83.391 93.2644 49.9361 84 196.7889 45.1573 110 173.4428 39.1952 110 150.236 32.6741 110 127.1796 25.6006 110 104.4008 17.8117 110 240.9966 217.4821 110 213.576 212.5141 110 186.2579 206.9036 110 159.058 200.6448 110 125.5541 155.2399 83.391 123.5485 161.025 83.391 124.5513 158.1324 84 64.1397 133.9496 83.391 62.1342 139.7347 83.391 63.1369 136.8421 84 131.9996 193.7347 110 105.1239 186.1828 110 78.4459 177.9982 110 52.0005 168.9665 110"/>
+          </IndexedFaceSet>
+        </Shape>
+      </Part>
+      <Part SingleMemberNumber="2" OrderNumber="2" Designation="arch_right" Annotation="EdgeCurvedElement" Count="1" Length="946.5715" Height="234.9744" Width="110" ProcessingQuality="automatic">
+        <Transformations>
+          <Transformation GUID="{C58DC171-D27A-410A-AA25-B2FA35ACC6C8}">
+            <Position>
+              <ReferencePoint X="-104.4758" Y="55" Z="197.169"/>
+              <XVector X="0.9448" Y="0" Z="-0.3275"/>
+              <YVector X="0.3275" Y="0" Z="0.9448"/>
+            </Position>
+          </Transformation>
+        </Transformations>
+        <GrainDirection X="1" Y="0" Z="0" Align="no"/>
+        <ReferenceSide Side="3" Align="no"/>
+        <UserReferencePlanes>
+          <UserReferencePlane ID="100">
+            <Position>
+              <ReferencePoint X="63.1369" Y="136.8421" Z="34"/>
+              <XVector X="0.3275" Y="-0.9448" Z="0"/>
+              <YVector X="0" Y="0" Z="1"/>
+            </Position>
+          </UserReferencePlane>
+          <UserReferencePlane ID="101">
+            <Position>
+              <ReferencePoint X="63.1369" Y="136.8421" Z="76"/>
+              <XVector X="0.3275" Y="-0.9448" Z="0"/>
+              <YVector X="0" Y="0" Z="1"/>
+            </Position>
+          </UserReferencePlane>
+          <UserReferencePlane ID="102">
+            <Position>
+              <ReferencePoint X="93.2644" Y="49.9361" Z="76"/>
+              <XVector X="0.3275" Y="-0.9448" Z="0"/>
+              <YVector X="0" Y="0" Z="1"/>
+            </Position>
+          </UserReferencePlane>
+          <UserReferencePlane ID="103">
+            <Position>
+              <ReferencePoint X="93.2644" Y="49.9361" Z="34"/>
+              <XVector X="0.3275" Y="-0.9448" Z="0"/>
+              <YVector X="0" Y="0" Z="1"/>
+            </Position>
+          </UserReferencePlane>
+        </UserReferencePlanes>
+        <Processings>
+          <FreeSurface Name="FreeSurface_1" Process="yes" ProcessID="1" ReferencePlaneID="3">
+            <Surface DegreeU="3" DegreeV="1" CountU="34" CountV="2">
+              <ControlPoints>
+                <ControlPoint X="0" Y="0" Z="-83.7672" W="1"/>
+                <ControlPoint X="40.5505" Y="0" Z="-69.7387" W="1"/>
+                <ControlPoint X="87.792" Y="0" Z="-53.6267" W="1"/>
+                <ControlPoint X="102.5775" Y="0" Z="-49.5558" W="1"/>
+                <ControlPoint X="132.6412" Y="0" Z="-40.9" W="1"/>
+                <ControlPoint X="158.8551" Y="0" Z="-34.2829" W="1"/>
+                <ControlPoint X="186.2866" Y="0" Z="-27.9461" W="1"/>
+                <ControlPoint X="213.546" Y="0" Z="-22.3576" W="1"/>
+                <ControlPoint X="240.9857" Y="0" Z="-17.3849" W="1"/>
+                <ControlPoint X="268.4906" Y="0" Z="-13.0568" W="1"/>
+                <ControlPoint X="296.0655" Y="0" Z="-9.3574" W="1"/>
+                <ControlPoint X="323.6895" Y="0" Z="-6.2808" W="1"/>
+                <ControlPoint X="351.3525" Y="0" Z="-3.8179" W="1"/>
+                <ControlPoint X="379.0329" Y="0" Z="-1.9611" W="1"/>
+                <ControlPoint X="406.7124" Y="0" Z="-0.6986" W="1"/>
+                <ControlPoint X="434.3798" Y="0" Z="-0.0179" W="1"/>
+                <ControlPoint X="462.0246" Y="0" Z="0.0929" W="1"/>
+                <ControlPoint X="489.6293" Y="0" Z="-0.3535" W="1"/>
+                <ControlPoint X="517.1828" Y="0" Z="-1.3425" W="1"/>
+                <ControlPoint X="544.6759" Y="0" Z="-2.8596" W="1"/>
+                <ControlPoint X="572.0998" Y="0" Z="-4.8906" W="1"/>
+                <ControlPoint X="599.4488" Y="0" Z="-7.4218" W="1"/>
+                <ControlPoint X="626.7156" Y="0" Z="-10.4403" W="1"/>
+                <ControlPoint X="653.8924" Y="0" Z="-13.9324" W="1"/>
+                <ControlPoint X="680.9774" Y="0" Z="-17.8868" W="1"/>
+                <ControlPoint X="707.9396" Y="0" Z="-22.2835" W="1"/>
+                <ControlPoint X="734.8018" Y="0" Z="-27.1105" W="1"/>
+                <ControlPoint X="761.4632" Y="0" Z="-32.3225" W="1"/>
+                <ControlPoint X="788.2835" Y="0" Z="-38.0026" W="1"/>
+                <ControlPoint X="813.9251" Y="0" Z="-43.758" W="1"/>
+                <ControlPoint X="843.6053" Y="0" Z="-51.0675" W="1"/>
+                <ControlPoint X="857.8409" Y="0" Z="-54.441" W="1"/>
+                <ControlPoint X="905.486" Y="0" Z="-67.7347" W="1"/>
+                <ControlPoint X="946.5715" Y="0" Z="-79.3221" W="1"/>
+                <ControlPoint X="0" Y="110" Z="-83.7672" W="1"/>
+                <ControlPoint X="40.5505" Y="110" Z="-69.7387" W="1"/>
+                <ControlPoint X="87.792" Y="110" Z="-53.6267" W="1"/>
+                <ControlPoint X="102.5775" Y="110" Z="-49.5558" W="1"/>
+                <ControlPoint X="132.6412" Y="110" Z="-40.9" W="1"/>
+                <ControlPoint X="158.8551" Y="110" Z="-34.2829" W="1"/>
+                <ControlPoint X="186.2866" Y="110" Z="-27.9461" W="1"/>
+                <ControlPoint X="213.546" Y="110" Z="-22.3576" W="1"/>
+                <ControlPoint X="240.9857" Y="110" Z="-17.3849" W="1"/>
+                <ControlPoint X="268.4906" Y="110" Z="-13.0568" W="1"/>
+                <ControlPoint X="296.0655" Y="110" Z="-9.3574" W="1"/>
+                <ControlPoint X="323.6895" Y="110" Z="-6.2808" W="1"/>
+                <ControlPoint X="351.3525" Y="110" Z="-3.8179" W="1"/>
+                <ControlPoint X="379.0329" Y="110" Z="-1.9611" W="1"/>
+                <ControlPoint X="406.7124" Y="110" Z="-0.6986" W="1"/>
+                <ControlPoint X="434.3798" Y="110" Z="-0.0179" W="1"/>
+                <ControlPoint X="462.0246" Y="110" Z="0.0929" W="1"/>
+                <ControlPoint X="489.6293" Y="110" Z="-0.3535" W="1"/>
+                <ControlPoint X="517.1828" Y="110" Z="-1.3425" W="1"/>
+                <ControlPoint X="544.6759" Y="110" Z="-2.8596" W="1"/>
+                <ControlPoint X="572.0998" Y="110" Z="-4.8906" W="1"/>
+                <ControlPoint X="599.4488" Y="110" Z="-7.4218" W="1"/>
+                <ControlPoint X="626.7156" Y="110" Z="-10.4403" W="1"/>
+                <ControlPoint X="653.8924" Y="110" Z="-13.9324" W="1"/>
+                <ControlPoint X="680.9774" Y="110" Z="-17.8868" W="1"/>
+                <ControlPoint X="707.9396" Y="110" Z="-22.2835" W="1"/>
+                <ControlPoint X="734.8018" Y="110" Z="-27.1105" W="1"/>
+                <ControlPoint X="761.4632" Y="110" Z="-32.3225" W="1"/>
+                <ControlPoint X="788.2835" Y="110" Z="-38.0026" W="1"/>
+                <ControlPoint X="813.9251" Y="110" Z="-43.758" W="1"/>
+                <ControlPoint X="843.6053" Y="110" Z="-51.0675" W="1"/>
+                <ControlPoint X="857.8409" Y="110" Z="-54.441" W="1"/>
+                <ControlPoint X="905.486" Y="110" Z="-67.7347" W="1"/>
+                <ControlPoint X="946.5715" Y="110" Z="-79.3221" W="1"/>
+              </ControlPoints>
+              <KnotsU>0 0 0 0 0.0323 0.0645 0.0968 0.129 0.1613 0.1935 0.2258 0.2581 0.2903 0.3226 0.3548 0.3871 0.4194 0.4516 0.4839 0.5161 0.5484 0.5806 0.6129 0.6452 0.6774 0.7097 0.7419 0.7742 0.8065 0.8387 0.871 0.9032 0.9355 0.9677 1 1 1 1</KnotsU>
+              <KnotsV>0 0 1 1</KnotsV>
+            </Surface>
+          </FreeSurface>
+          <FreeSurface Name="FreeSurface_2" Process="yes" ProcessID="2" ReferencePlaneID="3">
+            <Surface DegreeU="3" DegreeV="1" CountU="34" CountV="2">
+              <ControlPoints>
+                <ControlPoint X="52.3103" Y="0" Z="-234.9744" W="1"/>
+                <ControlPoint X="91.676" Y="0" Z="-221.3558" W="1"/>
+                <ControlPoint X="136.5334" Y="0" Z="-206.0374" W="1"/>
+                <ControlPoint X="147.697" Y="0" Z="-203.0779" W="1"/>
+                <ControlPoint X="174.0945" Y="0" Z="-195.4526" W="1"/>
+                <ControlPoint X="196.582" Y="0" Z="-189.7871" W="1"/>
+                <ControlPoint X="220.311" Y="0" Z="-184.3017" W="1"/>
+                <ControlPoint X="243.8928" Y="0" Z="-179.4682" W="1"/>
+                <ControlPoint X="267.6799" Y="0" Z="-175.1568" W="1"/>
+                <ControlPoint X="291.5604" Y="0" Z="-171.3988" W="1"/>
+                <ControlPoint X="315.5527" Y="0" Z="-168.1798" W="1"/>
+                <ControlPoint X="339.635" Y="0" Z="-165.4974" W="1"/>
+                <ControlPoint X="363.7938" Y="0" Z="-163.3462" W="1"/>
+                <ControlPoint X="388.0232" Y="0" Z="-161.7206" W="1"/>
+                <ControlPoint X="412.316" Y="0" Z="-160.6122" W="1"/>
+                <ControlPoint X="436.6592" Y="0" Z="-160.013" W="1"/>
+                <ControlPoint X="461.0401" Y="0" Z="-159.915" W="1"/>
+                <ControlPoint X="485.4546" Y="0" Z="-160.3094" W="1"/>
+                <ControlPoint X="509.8937" Y="0" Z="-161.1862" W="1"/>
+                <ControlPoint X="534.3474" Y="0" Z="-162.5353" W="1"/>
+                <ControlPoint X="558.8072" Y="0" Z="-164.3465" W="1"/>
+                <ControlPoint X="583.2623" Y="0" Z="-166.6096" W="1"/>
+                <ControlPoint X="607.7053" Y="0" Z="-169.3152" W="1"/>
+                <ControlPoint X="632.1291" Y="0" Z="-172.4533" W="1"/>
+                <ControlPoint X="656.5262" Y="0" Z="-176.015" W="1"/>
+                <ControlPoint X="680.9019" Y="0" Z="-179.9894" W="1"/>
+                <ControlPoint X="705.2787" Y="0" Z="-184.3697" W="1"/>
+                <ControlPoint X="729.5491" Y="0" Z="-189.1133" W="1"/>
+                <ControlPoint X="754.0972" Y="0" Z="-194.3134" W="1"/>
+                <ControlPoint X="777.4574" Y="0" Z="-199.5526" W="1"/>
+                <ControlPoint X="804.8356" Y="0" Z="-206.3053" W="1"/>
+                <ControlPoint X="816.7514" Y="0" Z="-209.0812" W="1"/>
+                <ControlPoint X="862.8376" Y="0" Z="-221.9481" W="1"/>
+                <ControlPoint X="903.1406" Y="0" Z="-233.3148" W="1"/>
+                <ControlPoint X="52.3103" Y="110" Z="-234.9744" W="1"/>
+                <ControlPoint X="91.676" Y="110" Z="-221.3558" W="1"/>
+                <ControlPoint X="136.5334" Y="110" Z="-206.0374" W="1"/>
+                <ControlPoint X="147.697" Y="110" Z="-203.0779" W="1"/>
+                <ControlPoint X="174.0945" Y="110" Z="-195.4526" W="1"/>
+                <ControlPoint X="196.582" Y="110" Z="-189.7871" W="1"/>
+                <ControlPoint X="220.311" Y="110" Z="-184.3017" W="1"/>
+                <ControlPoint X="243.8928" Y="110" Z="-179.4682" W="1"/>
+                <ControlPoint X="267.6799" Y="110" Z="-175.1568" W="1"/>
+                <ControlPoint X="291.5604" Y="110" Z="-171.3988" W="1"/>
+                <ControlPoint X="315.5527" Y="110" Z="-168.1798" W="1"/>
+                <ControlPoint X="339.635" Y="110" Z="-165.4974" W="1"/>
+                <ControlPoint X="363.7938" Y="110" Z="-163.3462" W="1"/>
+                <ControlPoint X="388.0232" Y="110" Z="-161.7206" W="1"/>
+                <ControlPoint X="412.316" Y="110" Z="-160.6122" W="1"/>
+                <ControlPoint X="436.6592" Y="110" Z="-160.013" W="1"/>
+                <ControlPoint X="461.0401" Y="110" Z="-159.915" W="1"/>
+                <ControlPoint X="485.4546" Y="110" Z="-160.3094" W="1"/>
+                <ControlPoint X="509.8937" Y="110" Z="-161.1862" W="1"/>
+                <ControlPoint X="534.3474" Y="110" Z="-162.5353" W="1"/>
+                <ControlPoint X="558.8072" Y="110" Z="-164.3465" W="1"/>
+                <ControlPoint X="583.2623" Y="110" Z="-166.6096" W="1"/>
+                <ControlPoint X="607.7053" Y="110" Z="-169.3152" W="1"/>
+                <ControlPoint X="632.1291" Y="110" Z="-172.4533" W="1"/>
+                <ControlPoint X="656.5262" Y="110" Z="-176.015" W="1"/>
+                <ControlPoint X="680.9019" Y="110" Z="-179.9894" W="1"/>
+                <ControlPoint X="705.2787" Y="110" Z="-184.3697" W="1"/>
+                <ControlPoint X="729.5491" Y="110" Z="-189.1133" W="1"/>
+                <ControlPoint X="754.0972" Y="110" Z="-194.3134" W="1"/>
+                <ControlPoint X="777.4574" Y="110" Z="-199.5526" W="1"/>
+                <ControlPoint X="804.8356" Y="110" Z="-206.3053" W="1"/>
+                <ControlPoint X="816.7514" Y="110" Z="-209.0812" W="1"/>
+                <ControlPoint X="862.8376" Y="110" Z="-221.9481" W="1"/>
+                <ControlPoint X="903.1406" Y="110" Z="-233.3148" W="1"/>
+              </ControlPoints>
+              <KnotsU>0 0 0 0 0.0323 0.0645 0.0968 0.129 0.1613 0.1935 0.2258 0.2581 0.2903 0.3226 0.3548 0.3871 0.4194 0.4516 0.4839 0.5161 0.5484 0.5806 0.6129 0.6452 0.6774 0.7097 0.7419 0.7742 0.8065 0.8387 0.871 0.9032 0.9355 0.9677 1 1 1 1</KnotsU>
+              <KnotsV>0 0 1 1</KnotsV>
+            </Surface>
+          </FreeSurface>
+          <JackRafterCut Name="JackRafterCut" Process="yes" ProcessID="3" ReferencePlaneID="1" Comment="EndCut">
+            <Orientation>start</Orientation>
+            <StartX>110.5755</StartX>
+            <StartY>0</StartY>
+            <StartDepth>0</StartDepth>
+            <Angle>90</Angle>
+            <Inclination>109.1197</Inclination>
+          </JackRafterCut>
+          <Drilling Name="Drilling" Process="yes" ProcessID="4" ReferencePlaneID="100" Comment="Drillings">
+            <StartX>0</StartX>
+            <StartY>0</StartY>
+            <Angle>0</Angle>
+            <Inclination>90</Inclination>
+            <DepthLimited>yes</DepthLimited>
+            <Depth>65</Depth>
+            <Diameter>16</Diameter>
+          </Drilling>
+          <Drilling Name="Drilling" Process="yes" ProcessID="5" ReferencePlaneID="101" Comment="Drillings">
+            <StartX>0</StartX>
+            <StartY>0</StartY>
+            <Angle>0</Angle>
+            <Inclination>90</Inclination>
+            <DepthLimited>yes</DepthLimited>
+            <Depth>65</Depth>
+            <Diameter>16</Diameter>
+          </Drilling>
+          <Drilling Name="Drilling" Process="yes" ProcessID="6" ReferencePlaneID="102" Comment="Drillings">
+            <StartX>0</StartX>
+            <StartY>0</StartY>
+            <Angle>0</Angle>
+            <Inclination>90</Inclination>
+            <DepthLimited>yes</DepthLimited>
+            <Depth>65</Depth>
+            <Diameter>16</Diameter>
+          </Drilling>
+          <Drilling Name="Drilling" Process="yes" ProcessID="7" ReferencePlaneID="103" Comment="Drillings">
+            <StartX>0</StartX>
+            <StartY>0</StartY>
+            <Angle>0</Angle>
+            <Inclination>90</Inclination>
+            <DepthLimited>yes</DepthLimited>
+            <Depth>65</Depth>
+            <Diameter>16</Diameter>
+          </Drilling>
+          <Text Name="PartLabel" Process="yes" ProcessID="8" ReferencePlaneID="3">
+            <StartX>72.0005</StartX>
+            <StartY>20</StartY>
+            <Angle>0</Angle>
+            <TextHeightAuto>no</TextHeightAuto>
+            <TextHeight>16.5</TextHeight>
+            <Text>#2 arch_right</Text>
+          </Text>
+        </Processings>
+        <Shape>
+          <IndexedFaceSet convex="false" coordIndex="4 160 161 5 -1 160 174 175 161 -1 18 19 175 174 -1 4 5 19 18 -1 5 161 162 6 -1 161 175 176 162 -1 19 20 176 175 -1 5 6 20 19 -1 6 162 163 7 -1 162 176 177 163 -1 20 21 177 176 -1 6 7 21 20 -1 3 7 163 159 -1 159 163 177 178 -1 21 28 178 177 -1 3 28 21 7 -1 3 159 164 14 -1 159 178 179 164 -1 28 29 179 178 -1 3 14 29 28 -1 14 164 165 15 -1 164 179 180 165 -1 29 30 180 179 -1 14 15 30 29 -1 15 165 166 16 -1 165 180 181 166 -1 30 31 181 180 -1 15 16 31 30 -1 16 166 167 17 -1 166 181 188 167 -1 31 90 188 181 -1 16 17 90 31 -1 17 167 183 85 -1 167 188 189 183 -1 90 91 189 188 -1 17 85 91 90 -1 85 183 184 86 -1 183 189 190 184 -1 91 92 190 189 -1 85 86 92 91 -1 84 86 184 182 -1 182 184 190 191 -1 92 93 191 190 -1 84 93 92 86 -1 84 182 185 87 -1 182 191 194 185 -1 93 96 194 191 -1 84 87 96 93 -1 87 185 186 88 -1 185 194 195 186 -1 96 97 195 194 -1 87 88 97 96 -1 88 186 187 89 -1 186 195 192 187 -1 94 192 195 97 -1 88 89 94 97 -1 0 89 187 98 -1 98 187 192 193 -1 94 95 193 192 -1 0 95 94 89 -1 0 98 99 1 -1 98 193 250 99 -1 95 220 250 193 -1 0 1 220 95 -1 1 99 100 2 -1 99 250 249 100 -1 219 249 250 220 -1 1 2 219 220 -1 2 100 230 200 -1 100 249 251 230 -1 219 221 251 249 -1 2 200 221 219 -1 200 230 231 201 -1 230 251 244 231 -1 214 244 251 221 -1 200 201 214 221 -1 201 231 232 202 -1 231 244 245 232 -1 214 215 245 244 -1 201 202 215 214 -1 198 202 232 228 -1 228 232 245 246 -1 215 216 246 245 -1 198 216 215 202 -1 198 228 229 199 -1 228 246 247 229 -1 216 217 247 246 -1 198 199 217 216 -1 199 229 233 203 -1 229 247 248 233 -1 217 218 248 247 -1 199 203 218 217 -1 203 233 234 204 -1 233 248 253 234 -1 218 223 253 248 -1 203 204 223 218 -1 204 234 235 205 -1 234 253 254 235 -1 223 224 254 253 -1 204 205 224 223 -1 196 205 235 226 -1 226 235 254 252 -1 222 252 254 224 -1 196 222 224 205 -1 196 226 227 197 -1 226 252 255 227 -1 222 225 255 252 -1 196 197 225 222 -1 197 227 237 207 -1 227 255 240 237 -1 210 240 255 225 -1 197 207 210 225 -1 207 237 238 208 -1 237 240 243 238 -1 210 213 243 240 -1 207 208 213 210 -1 206 208 238 236 -1 236 238 243 242 -1 212 242 243 213 -1 206 212 213 208 -1 206 236 239 209 -1 236 242 241 239 -1 211 241 242 212 -1 206 209 211 212 -1 209 239 241 211 -1 4 18 174 160 -1 130 131 132 144 146 151 152 150 172 173 171 149 148 147 145 143 -1 168 171 173 170 -1 169 170 173 172 -1 140 169 172 150 -1 140 150 152 142 -1 141 142 152 151 -1 136 141 151 146 -1 134 136 146 144 -1 129 134 144 132 -1 128 129 132 131 -1 127 128 131 130 -1 127 130 143 133 -1 133 143 145 135 -1 135 145 147 137 -1 137 147 148 138 -1 138 148 149 139 -1 139 149 171 168 -1 25 26 27 69 72 73 77 76 82 83 81 75 74 71 70 68 -1 78 81 83 80 -1 79 80 83 82 -1 66 79 82 76 -1 66 76 77 67 -1 63 67 77 73 -1 62 63 73 72 -1 59 62 72 69 -1 24 59 69 27 -1 23 24 27 26 -1 22 23 26 25 -1 22 25 68 58 -1 58 68 70 60 -1 60 70 71 61 -1 61 71 74 64 -1 64 74 75 65 -1 65 75 81 78 -1 11 12 13 43 46 47 49 51 56 57 55 50 48 45 44 42 -1 52 55 57 54 -1 53 54 57 56 -1 41 53 56 51 -1 39 41 51 49 -1 37 39 49 47 -1 36 37 47 46 -1 33 36 46 43 -1 10 33 43 13 -1 9 10 13 12 -1 8 9 12 11 -1 8 11 42 32 -1 32 42 44 34 -1 34 44 45 35 -1 35 45 48 38 -1 38 48 50 40 -1 40 50 55 52 -1 104 105 106 118 120 123 124 126 157 158 156 125 122 121 119 117 -1 153 156 158 155 -1 154 155 158 157 -1 116 154 157 126 -1 114 116 126 124 -1 113 114 124 123 -1 110 113 123 120 -1 108 110 120 118 -1 103 108 118 106 -1 102 103 106 105 -1 101 102 105 104 -1 101 104 117 107 -1 107 117 119 109 -1 109 119 121 111 -1 111 121 122 112 -1 112 122 125 115 -1 115 125 156 153 -1">
+            <Coordinate point="461.0457 74.9774 110 485.4587 74.5846 110 509.8961 73.7095 110 196.7889 45.1573 110 104.4008 17.8117 110 127.1796 25.6006 110 150.236 32.6741 110 173.4428 39.1952 110 94.2671 47.0435 83.391 93.2644 49.9361 84 92.2616 52.8287 83.391 155.6815 68.3338 83.391 154.6787 71.2264 84 153.676 74.119 83.391 220.2865 50.564 110 243.927 55.4192 110 267.6955 59.7254 110 291.579 63.4858 110 52.0005 168.9665 110 78.4459 177.9982 110 105.1239 186.1828 110 131.9996 193.7347 110 64.1397 133.9496 83.391 63.1369 136.8421 84 62.1342 139.7347 83.391 125.5541 155.2399 83.391 124.5513 158.1324 84 123.5485 161.025 83.391 159.058 200.6448 110 186.2579 206.9036 110 213.576 212.5141 110 240.9966 217.4821 110 95.1172 44.5913 81.6569 91.4115 55.2809 81.6569 95.6852 42.9528 79.0615 95.8847 42.3774 76 90.8435 56.9194 79.0615 90.644 57.4948 76 95.6852 42.9528 72.9385 90.8435 56.9194 72.9385 95.1172 44.5913 70.3431 91.4115 55.2809 70.3431 156.5316 65.8816 81.6569 152.8258 76.5712 81.6569 157.0996 64.2431 79.0615 157.2991 63.6677 76 152.2578 78.2097 79.0615 152.0584 78.7851 76 157.0996 64.2431 72.9385 152.2578 78.2097 72.9385 156.5316 65.8816 70.3431 152.8258 76.5712 70.3431 94.2671 47.0435 68.609 92.2616 52.8287 68.609 93.2644 49.9361 68 155.6815 68.3338 68.609 153.676 74.119 68.609 154.6787 71.2264 68 64.9898 131.4973 81.6569 61.2841 142.1869 81.6569 65.5578 129.8588 79.0615 65.7573 129.2835 76 60.7161 143.8255 79.0615 60.5166 144.4008 76 65.5578 129.8588 72.9385 64.9898 131.4973 70.3431 61.2841 142.1869 70.3431 60.7161 143.8255 72.9385 126.4042 152.7876 81.6569 122.6984 163.4772 81.6569 126.9722 151.1491 79.0615 127.1716 150.5738 76 122.1304 165.1158 79.0615 121.9309 165.6911 76 126.9722 151.1491 72.9385 126.4042 152.7876 70.3431 122.6984 163.4772 70.3431 122.1304 165.1158 72.9385 64.1397 133.9496 68.609 62.1342 139.7347 68.609 63.1369 136.8421 68 125.5541 155.2399 68.609 123.5485 161.025 68.609 124.5513 158.1324 68 363.8056 71.5407 110 315.5677 66.7052 110 339.6478 69.3885 110 388.0338 73.1676 110 412.3244 74.2774 110 436.6655 74.8779 110 268.5023 221.8129 110 296.0737 225.5132 110 323.696 228.5913 110 351.3554 231.0555 110 434.376 234.8615 110 462.0179 234.9744 110 379.0328 232.9143 110 406.7104 234.1788 110 461.0457 74.9774 0 485.4587 74.5846 0 509.8961 73.7095 0 94.2671 47.0435 41.391 93.2644 49.9361 42 92.2616 52.8287 41.391 155.6815 68.3338 41.391 154.6787 71.2264 42 153.676 74.119 41.391 95.1172 44.5913 39.6569 91.4115 55.2809 39.6569 95.6852 42.9528 37.0615 90.8435 56.9194 37.0615 95.8847 42.3774 34 95.6852 42.9528 30.9385 90.644 57.4948 34 90.8435 56.9194 30.9385 95.1172 44.5913 28.3431 91.4115 55.2809 28.3431 156.5316 65.8816 39.6569 152.8258 76.5712 39.6569 157.0996 64.2431 37.0615 152.2578 78.2097 37.0615 157.2991 63.6677 34 157.0996 64.2431 30.9385 152.0584 78.7851 34 152.2578 78.2097 30.9385 156.5316 65.8816 28.3431 152.8258 76.5712 28.3431 64.1397 133.9496 41.391 63.1369 136.8421 42 62.1342 139.7347 41.391 125.5541 155.2399 41.391 124.5513 158.1324 42 123.5485 161.025 41.391 64.9898 131.4973 39.6569 61.2841 142.1869 39.6569 65.5578 129.8588 37.0615 60.7161 143.8255 37.0615 65.7573 129.2835 34 65.5578 129.8588 30.9385 64.9898 131.4973 28.3431 61.2841 142.1869 28.3431 60.5166 144.4008 34 60.7161 143.8255 30.9385 126.4042 152.7876 39.6569 122.6984 163.4772 39.6569 126.9722 151.1491 37.0615 122.1304 165.1158 37.0615 127.1716 150.5738 34 126.9722 151.1491 30.9385 126.4042 152.7876 28.3431 122.6984 163.4772 28.3431 121.9309 165.6911 34 122.1304 165.1158 30.9385 94.2671 47.0435 26.609 92.2616 52.8287 26.609 93.2644 49.9361 26 155.6815 68.3338 26.609 153.676 74.119 26.609 154.6787 71.2264 26 196.7889 45.1573 0 104.4008 17.8117 0 127.1796 25.6006 0 150.236 32.6741 0 173.4428 39.1952 0 220.2865 50.564 0 243.927 55.4192 0 267.6955 59.7254 0 291.579 63.4858 0 64.1397 133.9496 26.609 62.1342 139.7347 26.609 63.1369 136.8421 26 125.5541 155.2399 26.609 123.5485 161.025 26.609 124.5513 158.1324 26 52.0005 168.9665 0 78.4459 177.9982 0 105.1239 186.1828 0 131.9996 193.7347 0 159.058 200.6448 0 186.2579 206.9036 0 213.576 212.5141 0 240.9966 217.4821 0 363.8056 71.5407 0 315.5677 66.7052 0 339.6478 69.3885 0 388.0338 73.1676 0 412.3244 74.2774 0 436.6655 74.8779 0 268.5023 221.8129 0 296.0737 225.5132 0 323.696 228.5913 0 351.3554 231.0555 0 434.376 234.8615 0 462.0179 234.9744 0 379.0328 232.9143 0 406.7104 234.1788 0 729.5954 45.785 110 753.8992 40.6545 110 607.7021 65.5871 110 632.1247 62.4505 110 534.3484 72.3621 110 558.8064 70.5526 110 583.2603 68.2911 110 656.5226 58.8906 110 680.9021 54.9173 110 705.261 50.5441 110 826.287 23.1391 110 778.1271 35.1696 110 802.2585 29.3319 110 903.1406 1.6596 110 814.5982 190.9574 110 946.5715 155.6523 110 867.3796 177.7722 110 841.0312 184.5629 110 572.0873 230.0005 110 599.4351 227.4714 110 626.7006 224.4552 110 653.8771 220.9649 110 680.9569 217.0139 110 517.1727 233.5439 110 489.6208 234.5305 110 544.6643 232.0292 110 761.4897 202.5739 110 707.9229 212.6192 110 734.7683 207.7997 110 788.0871 196.9593 110 729.5954 45.785 0 753.8992 40.6545 0 607.7021 65.5871 0 632.1247 62.4505 0 534.3484 72.3621 0 558.8064 70.5526 0 583.2603 68.2911 0 656.5226 58.8906 0 680.9021 54.9173 0 705.261 50.5441 0 826.287 23.1391 0 778.1271 35.1696 0 802.2585 29.3319 0 903.1406 1.6596 0 814.5982 190.9574 0 946.5715 155.6523 0 867.3796 177.7722 0 841.0312 184.5629 0 572.0873 230.0005 0 599.4351 227.4714 0 626.7006 224.4552 0 653.8771 220.9649 0 680.9569 217.0139 0 517.1727 233.5439 0 489.6208 234.5305 0 544.6643 232.0292 0 761.4897 202.5739 0 707.9229 212.6192 0 734.7683 207.7997 0 788.0871 196.9593 0"/>
+          </IndexedFaceSet>
+        </Shape>
+      </Part>
+    </Parts>
+  </Project>
+</BTLx>

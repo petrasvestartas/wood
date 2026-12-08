@@ -1,5 +1,6 @@
 #include "wood_session.h"
 #include "wood_btl.h"
+#include "wood_profile.h"
 #include "wood_element_geometry.h"
 #include "wood_assembly_sequence.h"
 #include "wood_joint_library.h"
@@ -201,13 +202,56 @@ void validate_formats(const WoodBtl& btl, const std::string& context) {
     }
 }
 
+double mesh_surface_area_test(const Mesh& m) {
+    double area = 0.0;
+    const auto& tri_map = m.get_triangulation();
+    for (const auto& fkv : m.face) {
+        const auto tit = tri_map.find(fkv.first);
+        if (tit != tri_map.end() && !tit->second.empty()) {
+            for (const auto& t : tit->second) {
+                const auto it0 = m.vertex.find(t[0]);
+                const auto it1 = m.vertex.find(t[1]);
+                const auto it2 = m.vertex.find(t[2]);
+                if (it0 != m.vertex.end() && it1 != m.vertex.end() && it2 != m.vertex.end()) {
+                    const Point p0 = it0->second.position();
+                    const Point p1 = it1->second.position();
+                    const Point p2 = it2->second.position();
+                    area += 0.5 * (p1 - p0).cross(p2 - p0).magnitude();
+                }
+            }
+            continue;
+        }
+        const auto& ring = fkv.second;
+        if (ring.size() < 3) {
+            continue;
+        }
+        Vector n_sum(0.0, 0.0, 0.0);
+        const auto it_o = m.vertex.find(ring[0]);
+        if (it_o == m.vertex.end()) {
+            continue;
+        }
+        const Point p0 = it_o->second.position();
+        for (size_t i = 1; i + 1 < ring.size(); i++) {
+            const auto it1 = m.vertex.find(ring[i]);
+            const auto it2 = m.vertex.find(ring[i + 1]);
+            if (it1 != m.vertex.end() && it2 != m.vertex.end()) {
+                n_sum += (it1->second.position() - p0).cross(it2->second.position() - p0);
+            }
+        }
+        area += 0.5 * n_sum.magnitude();
+    }
+    return area;
+}
+
 void assert_brep_faces_valid(const WoodSession& machined, const std::string& context) {
     for (const std::shared_ptr<Element>& el : machined.world_elements()) {
         if (!el) {
             continue;
         }
         const BRep& br = el->geometry_brep();
-        const double mesh_vol = compute_volume(el->model_geometry_mesh());
+        const Mesh& ref_mesh = el->model_geometry_mesh();
+        const double mesh_vol = compute_volume(ref_mesh);
+        const double mesh_area = mesh_surface_area_test(ref_mesh);
         const double brep_vol = std::abs(br.volume());
         const bool closed_or_pinched_solid =
             br.face_count() > 0 &&
@@ -232,6 +276,7 @@ void assert_brep_faces_valid(const WoodSession& machined, const std::string& con
                 static_cast<int>(fms.size()) == br.face_count(),
                 fmt::format("{}: {} face_meshes count mismatch", context, el->name)
             );
+            double brep_area = 0.0;
             for (size_t fi = 0; fi < fms.size(); fi++) {
                 check(
                     fms[fi].number_of_faces() > 0,
@@ -240,6 +285,19 @@ void assert_brep_faces_valid(const WoodSession& machined, const std::string& con
                         context,
                         el->name,
                         fi
+                    )
+                );
+                brep_area += mesh_surface_area_test(fms[fi]);
+            }
+            if (mesh_area > 1.0) {
+                check(
+                    std::abs(brep_area - mesh_area) <= std::max(60.0, 0.06 * mesh_area),
+                    fmt::format(
+                        "{}: {} BRep tessellated area {:.1f} mismatches mesh area {:.1f} (missing/inverted NURBS face)",
+                        context,
+                        el->name,
+                        brep_area,
+                        mesh_area
                     )
                 );
             }
@@ -331,9 +389,17 @@ void elements_and_features() {
         const WoodSession machined = btl.machined_session();
         assert_brep_faces_valid(machined, "round_column_support");
         const auto mcol = machined.get_element_by_name<Element>("column");
+        int curved_srf_count = 0;
+        if (mcol) {
+            for (const auto& srf : mcol->geometry_brep().m_surfaces) {
+                if (srf.nurbs().is_valid() && !srf.nurbs().is_planar()) {
+                    curved_srf_count++;
+                }
+            }
+        }
         check(
             mcol && mcol->geometry_brep().face_count() >= 5 &&
-                mcol->geometry_brep().face_count() < 25,
+                mcol->geometry_brep().face_count() <= 36 && curved_srf_count >= 16,
             "round_column_support: machined round column is an exact BRep with exact bores, not faceted"
         );
     }
@@ -1505,7 +1571,9 @@ void beam_joints_and_compendium() {
 
 /// Exports verified downloadable .btlx files and exact-BRep stored + machined .pb scenes for wood/docs/fabrication.md.
 void export_docs_showcase(
-    const std::filesystem::path& btl_dir, const std::filesystem::path& pb_dir
+    const std::filesystem::path& btl_dir,
+    const std::filesystem::path& pb_dir,
+    const std::unordered_set<std::string>& filter = {}
 ) {
     std::filesystem::create_directories(btl_dir);
     std::filesystem::create_directories(pb_dir);
@@ -1522,6 +1590,9 @@ void export_docs_showcase(
     auto save_item = [&](const std::string& stem,
                          WoodSession& scene,
                          const std::function<void(WoodSession&)>& explode_fn = {}) {
+        if (!filter.empty() && !filter.contains(stem)) {
+            return;
+        }
         const WoodBtl btl(scene);
         assert_all_checks_ok(btl, scene, stem);
         scene.btlx_dump(btl_dir / (stem + ".btlx"));
@@ -1531,7 +1602,6 @@ void export_docs_showcase(
         assert_brep_faces_valid(stored, stem + "_stored");
         assert_brep_faces_valid(machined, stem);
         if (explode_fn) {
-            explode_fn(stored);
             explode_fn(machined);
         }
         stored.pb_dump(pb_dir / (stem + "_stored.pb"));
@@ -1539,11 +1609,11 @@ void export_docs_showcase(
         std::cout << fmt::format("exported {}: {} parts", stem, btl.parts().size()) << std::endl;
     };
 
-    // 1. Compound beam cut + inclined drill
+    // 1. EdgeStraightElement (rectangular) + JointCutPlaneElement + JointElement::drill
     {
         WoodSession scene("btl_beam_cut_drill");
         const auto beam = EdgeStraightElement::square(
-            Polyline({Point(0.0, 0.0, 0.0), Point(600.0, 0.0, 0.0)}), 120.0, "beam"
+            Polyline({Point(0.0, 0.0, 0.0), Point(600.0, 0.0, 0.0)}), 60.0, "beam"
         );
         scene.add(beam);
         const auto cut = std::make_shared<JointCutPlaneElement>(Plane::from_point_normal(
@@ -1552,33 +1622,169 @@ void export_docs_showcase(
         scene.add(cut);
         scene.add_interaction(cut, beam, cut->interaction(0));
         const auto drill = JointElement::drill(
-            Line::from_points(Point(220.0, -35.0, 90.0), Point(310.0, 25.0, -90.0)), 18.0
+            Line::from_points(Point(220.0, -35.0, 90.0), Point(310.0, 25.0, -90.0)), 14.0
         );
         scene.add(drill);
         scene.add_interaction(drill, beam, drill->interaction(0));
         save_item("btl_beam_cut_drill", scene);
     }
 
-    // 2. Square column on steel support (circular counterbore <Drilling> + inclined pin bores)
+    // 2. EdgeStraightElement (round): 2-<Arc> circular <Outline ReferencePlaneID="5" Process="no"> + oblique <JackRafterCut> + cross <Drilling>s
     {
-        WoodSession scene("btl_column_support");
-        const auto support = std::make_shared<NodeSupportElement>(Plane::xy_plane(), "support");
-        const Line axis = support->column_axis(550.0);
-        const auto column = EdgeStraightElement::corner_square(
-            axis,
-            Plane(axis.start() - Vector(110.0, 110.0, 0.0), {1.0, 0.0, 0.0}, {0.0, 1.0, 0.0}),
-            220.0,
-            "column"
+        WoodSession scene("btl_edge_round");
+        const auto log = EdgeStraightElement::round(
+            Line::from_points(Point(0.0, 0.0, 0.0), Point(620.0, 0.0, 0.0)),
+            85.0,
+            0.015,
+            "round_beam"
         );
-        const auto seat = JointElement::support(*support, *column);
-        scene.add(support);
-        scene.add(column);
-        scene.add(seat);
-        scene.add_interaction(seat, column, seat->interaction(0));
-        save_item("btl_column_support", scene);
+        scene.add(log);
+        const auto cut = std::make_shared<JointCutPlaneElement>(Plane::from_point_normal(
+            Point(535.0, 0.0, 0.0), Vector(-0.84, 0.22, -0.50).normalized()
+        ));
+        scene.add(cut);
+        scene.add_interaction(cut, log, cut->interaction(0));
+        const auto d1 = JointElement::drill(
+            Line::from_points(Point(210.0, 0.0, 120.0), Point(210.0, 0.0, -120.0)), 14.0
+        );
+        const auto d2 = JointElement::drill(
+            Line::from_points(Point(340.0, 120.0, 0.0), Point(340.0, -120.0, 0.0)), 14.0
+        );
+        scene.add(d1);
+        scene.add(d2);
+        scene.add_interaction(d1, log, d1->interaction(0));
+        scene.add_interaction(d2, log, d2->interaction(0));
+        save_item("btl_edge_round", scene);
     }
 
-    // 3. Beveled planar plate (<DualContour> <Outline> + interior <Aperture> with Ø16 mm dogbones + through-bore)
+    // 3. EdgeStraightElement (profile): custom T-section <Outline ReferencePlaneID="5" Process="yes"><Contour> + <JackRafterCut> + <Drilling>
+    {
+        WoodSession scene("btl_edge_profile");
+        const auto t_beam = std::make_shared<EdgeStraightElement>(
+            Polyline({Point(0.0, 0.0, 0.0), Point(640.0, 0.0, 0.0)}),
+            profile_t(220.0, 200.0, 56.0, 52.0),
+            std::vector<Vector>{Vector(0.0, 0.0, 1.0)},
+            "t_profile_beam"
+        );
+        scene.add(t_beam);
+        const auto cut = std::make_shared<JointCutPlaneElement>(
+            Plane::from_point_normal(Point(555.0, 0.0, 0.0), Vector(-0.88, 0.0, -0.47).normalized())
+        );
+        scene.add(cut);
+        scene.add_interaction(cut, t_beam, cut->interaction(0));
+        const auto bore = JointElement::drill(
+            Line::from_points(Point(260.0, -90.0, -35.0), Point(260.0, 90.0, -35.0)), 14.0
+        );
+        scene.add(bore);
+        scene.add_interaction(bore, t_beam, bore->interaction(0));
+        save_item("btl_edge_profile", scene);
+    }
+
+    // 4. EdgeVariableElement: tapered glulam beam (<Outline ReferencePlaneID="5" Process="yes"><DualContour> + <JackRafterCut> + <Drilling>)
+    {
+        WoodSession scene("btl_edge_variable");
+        const Polyline s0({
+            Point(0.0, -80.0, -130.0),
+            Point(0.0, 80.0, -130.0),
+            Point(0.0, 80.0, 130.0),
+            Point(0.0, -80.0, 130.0),
+            Point(0.0, -80.0, -130.0),
+        });
+        const Polyline s1({
+            Point(720.0, -80.0, -130.0),
+            Point(720.0, 35.0, -130.0),
+            Point(720.0, 35.0, 25.0),
+            Point(720.0, -80.0, 25.0),
+            Point(720.0, -80.0, -130.0),
+        });
+        const auto tapered = EdgeVariableElement::between(s0, s1, "tapered_rafter");
+        scene.add(tapered);
+        const auto cut = std::make_shared<JointCutPlaneElement>(Plane::from_point_normal(
+            Point(655.0, -20.0, -45.0), Vector(-0.88, 0.0, -0.47).normalized()
+        ));
+        scene.add(cut);
+        scene.add_interaction(cut, tapered, cut->interaction(0));
+        const auto bore = JointElement::drill(
+            Line::from_points(Point(260.0, -110.0, -40.0), Point(260.0, 110.0, -40.0)), 14.0
+        );
+        scene.add(bore);
+        scene.add_interaction(bore, tapered, bore->interaction(0));
+        save_item("btl_edge_variable", scene);
+    }
+
+    // 5. EdgeCurvedElement: curved glulam arch pair (<FreeSurface> NURBS patches + crown <JackRafterCut>s + blind centred_pins <Drilling>s)
+    {
+        WoodSession scene("btl_edge_curved");
+        auto make_half_arch = [](double side, const std::string& name) {
+            std::vector<Point> pts;
+            for (int i = 0; i <= 8; i++) {
+                const double u = static_cast<double>(i) / 8.0;
+                pts.emplace_back(side * 750.0 * u, 0.0, 260.0 * (1.0 - u * u));
+            }
+            auto half = EdgeCurvedElement::single_curved(
+                NurbsCurve::create_interpolated(pts), 110.0, 160.0, 6, 32, name
+            );
+            half->extension = 55.0;
+            half->cuts = {Plane::from_point_normal(Point(0.0, 0.0, 260.0), Vector(side, 0.0, 0.0))};
+            return half;
+        };
+        const auto arch_a = make_half_arch(-1.0, "arch_left");
+        const auto arch_b = make_half_arch(1.0, "arch_right");
+        scene.add(arch_a);
+        scene.add(arch_b);
+        const auto contact = scene.compute_face_contact(arch_a, arch_b);
+        check(contact != nullptr, "btl_edge_curved: crown contact");
+        if (contact) {
+            const auto pins =
+                JointBeamElement::centred_pins(*arch_a, *arch_b, *contact, 8.0, 130.0, 34.0);
+            check(pins != nullptr, "btl_edge_curved: crown pins");
+            if (pins) {
+                pins->name = "crown_pins";
+                scene.add(pins);
+                scene.add_interaction(pins, arch_a, pins->interaction(0));
+                scene.add_interaction(pins, arch_b, pins->interaction(1));
+            }
+        }
+        save_item("btl_edge_curved", scene, [&move_part_and_cuts](WoodSession& m) {
+            move_part_and_cuts(m, "arch_right", Xform::translation(140.0, 0.0, 0.0));
+        });
+    }
+
+    // 6. EdgeRawElement: scanned bifurcated spruce tree fork (<Rawpart PartType="blank"><Shape><PartRefs> + 3 <JackRafterCut>s + <Drilling>)
+    {
+        WoodSession scene("btl_edge_raw");
+        const auto fork = EdgeRawElement::from_stock(
+            Line::from_points(Point(0.0, 0.0, 0.0), Point(0.0, 0.0, 960.0)),
+            65.0,
+            "raw_fork_1",
+            150.0,
+            false,
+            "spruce_fork"
+        );
+        scene.add(fork);
+        const std::vector<Point> branch = fork->placed_branch_axes().back().get_points();
+        const Vector along_branch = (branch.back() - branch[branch.size() - 2]).normalized();
+        const Point on_branch = branch.back() - along_branch * 85.0;
+        const std::array<Plane, 3> planes = {
+            Plane::from_point_normal(Point(-8.0, -10.0, 80.0), Vector(0.0, 0.0, 1.0)),
+            Plane::from_point_normal(Point(-12.0, 18.0, 810.0), Vector(0.0, 0.0, -1.0)),
+            Plane::from_point_normal(on_branch, along_branch * -1.0),
+        };
+        for (size_t i = 0; i < planes.size(); i++) {
+            const auto cut =
+                std::make_shared<JointCutPlaneElement>(planes[i], 230.0, fmt::format("cut_{}", i));
+            scene.add(cut);
+            scene.add_interaction(cut, fork, cut->interaction(0));
+        }
+        const auto bore = JointElement::drill(
+            Line::from_points(Point(-140.0, -10.0, 240.0), Point(140.0, -10.0, 240.0)), 14.0
+        );
+        scene.add(bore);
+        scene.add_interaction(bore, fork, bore->interaction(0));
+        save_item("btl_edge_raw", scene);
+    }
+
+    // 7. FacePlanarElement: beveled planar plate (<DualContour> <Outline> + <MillContour> cutout with Ø10 mm <Arc> reliefs + <Drilling>)
     {
         WoodSession scene("btl_beveled_plate");
         const Polyline bot({
@@ -1615,6 +1821,199 @@ void export_docs_showcase(
         scene.add(bore);
         scene.add_interaction(bore, plate, bore->interaction(0));
         save_item("btl_beveled_plate", scene);
+    }
+
+    // 8. FaceCurvedElement: barrel-vault shell strips (<FreeSurface> NURBS patches + springing <JackRafterCut> + seam centred_pins <Drilling>s)
+    {
+        WoodSession scene("btl_face_curved");
+        auto vault_arc = [](double r, double y) {
+            std::vector<Point> pts;
+            for (int k = 0; k <= 6; k++) {
+                const double ang = 0.5 * Tolerance::PI * static_cast<double>(k) / 6.0;
+                pts.emplace_back(r * std::cos(ang), y, r * std::sin(ang));
+            }
+            return pts;
+        };
+        auto make_strip = [&](double y0, double y1, const std::string& name) {
+            return std::make_shared<FaceCurvedElement>(
+                NurbsCurve::create_interpolated(vault_arc(900.0, y0)),
+                NurbsCurve::create_interpolated(vault_arc(900.0, y1)),
+                NurbsCurve::create_interpolated(vault_arc(780.0, y0)),
+                NurbsCurve::create_interpolated(vault_arc(780.0, y1)),
+                name
+            );
+        };
+        const auto strip_a = make_strip(0.0, 360.0, "vault_a");
+        const auto strip_b = make_strip(360.0, 720.0, "vault_b");
+        scene.add(strip_a);
+        scene.add(strip_b);
+        const auto contact = scene.compute_face_contact(strip_a, strip_b);
+        check(contact != nullptr, "btl_face_curved: seam contact");
+        if (contact) {
+            const auto pins =
+                JointBeamElement::centred_pins(*strip_a, *strip_b, *contact, 7.0, 130.0, 35.0);
+            check(pins != nullptr, "btl_face_curved: seam pins");
+            if (pins) {
+                pins->name = "seam_pins";
+                scene.add(pins);
+                scene.add_interaction(pins, strip_a, pins->interaction(0));
+                scene.add_interaction(pins, strip_b, pins->interaction(1));
+            }
+        }
+        const auto trim = std::make_shared<JointCutPlaneElement>(
+            Plane::from_point_normal(Point(0.0, 55.0, 400.0), Vector(0.0, 1.0, 0.28).normalized())
+        );
+        scene.add(trim);
+        scene.add_interaction(trim, strip_a, trim->interaction(0));
+        save_item("btl_face_curved", scene, [&move_part_and_cuts](WoodSession& m) {
+            move_part_and_cuts(m, "vault_b", Xform::translation(0.0, 130.0, 0.0));
+        });
+    }
+
+    // 9. NodeBlockElement: lofted frustum block (<Outline ReferencePlaneID="3"><DualContour> + corner <JackRafterCut> + blind dogboned <MillContour> + <Drilling>)
+    {
+        WoodSession scene("btl_node_block");
+        const Polyline bot({
+            Point(0.0, 0.0, 0.0),
+            Point(300.0, 0.0, 0.0),
+            Point(300.0, 300.0, 0.0),
+            Point(0.0, 300.0, 0.0),
+            Point(0.0, 0.0, 0.0),
+        });
+        const Polyline top({
+            Point(0.0, 0.0, 200.0),
+            Point(250.0, 0.0, 200.0),
+            Point(250.0, 250.0, 200.0),
+            Point(0.0, 250.0, 200.0),
+            Point(0.0, 0.0, 200.0),
+        });
+        const auto block =
+            std::make_shared<NodeBlockElement>(std::vector<Polyline>{bot, top}, "node_block");
+        scene.add(block);
+        const auto chamfer = std::make_shared<JointCutPlaneElement>(Plane::from_point_normal(
+            Point(205.0, 205.0, 165.0), Vector(-0.55, -0.55, -0.63).normalized()
+        ));
+        scene.add(chamfer);
+        scene.add_interaction(chamfer, block, chamfer->interaction(0));
+        const Polyline seat_loop({
+            Point(65.0, 65.0, 140.0),
+            Point(175.0, 65.0, 140.0),
+            Point(175.0, 175.0, 140.0),
+            Point(65.0, 175.0, 140.0),
+            Point(65.0, 65.0, 140.0),
+        });
+        const auto pocket = std::make_shared<JointElement>(
+            std::vector<Polyline>{seat_loop}, Vector(0.0, 0.0, 75.0), SolidOperation::subtract
+        );
+        scene.add(pocket);
+        scene.add_interaction(pocket, block, pocket->interaction(0));
+        const auto bore = JointElement::drill(
+            Line::from_points(Point(120.0, 120.0, -15.0), Point(120.0, 120.0, 220.0)), 14.0
+        );
+        scene.add(bore);
+        scene.add_interaction(bore, block, bore->interaction(0));
+        save_item("btl_node_block", scene);
+    }
+
+    // 10. NodeSupportElement + JointElement::support (steel support excluded + blind counterbore <Drilling> + 3 blind inclined pin <Drilling>s)
+    {
+        WoodSession scene("btl_column_support");
+        const auto support = std::make_shared<NodeSupportElement>(Plane::xy_plane(), "support");
+        const Line axis = support->column_axis(550.0);
+        const auto column = EdgeStraightElement::corner_square(
+            axis,
+            Plane(axis.start() - Vector(110.0, 110.0, 0.0), {1.0, 0.0, 0.0}, {0.0, 1.0, 0.0}),
+            220.0,
+            "column"
+        );
+        const auto seat = JointElement::support(*support, *column);
+        scene.add(support);
+        scene.add(column);
+        scene.add(seat);
+        scene.add_interaction(seat, column, seat->interaction(0));
+        save_item("btl_column_support", scene);
+    }
+
+    // 11. JointPinElement: headed_pins tee connection (fastener hardware omitted + counterbore <Drilling>s & blind end-grain <Drilling>s)
+    {
+        WoodSession scene("btl_joint_pin");
+        const auto carrier = EdgeStraightElement::from_section(
+            Line::from_points(Point(-260.0, -60.0, 0.0), Point(260.0, -60.0, 0.0)),
+            Polyline({
+                Point(-260.0, -120.0, -110.0),
+                Point(-260.0, 0.0, -110.0),
+                Point(-260.0, 0.0, 110.0),
+                Point(-260.0, -120.0, 110.0),
+                Point(-260.0, -120.0, -110.0),
+            }),
+            "carrier_beam"
+        );
+        const auto joist = EdgeStraightElement::from_section(
+            Line::from_points(Point(0.0, 0.0, 0.0), Point(0.0, 520.0, 0.0)),
+            Polyline({
+                Point(-70.0, 0.0, -110.0),
+                Point(70.0, 0.0, -110.0),
+                Point(70.0, 0.0, 110.0),
+                Point(-70.0, 0.0, 110.0),
+                Point(-70.0, 0.0, -110.0),
+            }),
+            "tee_joist"
+        );
+        scene.add(carrier);
+        scene.add(joist);
+        const auto contact = scene.compute_face_contact(carrier, joist);
+        check(contact != nullptr, "btl_joint_pin: tee contact");
+        if (contact) {
+            const auto pins = JointBeamElement::headed_pins(
+                *carrier, *joist, *contact, PinLayout::corners, 4, 34.0, 0.0, 7.0, 200.0
+            );
+            check(pins != nullptr, "btl_joint_pin: headed_pins");
+            if (pins) {
+                pins->name = "headed_pins";
+                scene.add(pins);
+                scene.add_interaction(pins, carrier, pins->interaction(0));
+                scene.add_interaction(pins, joist, pins->interaction(1));
+                for (size_t pi = 0; pi < pins->drill_lines.size(); pi++) {
+                    const Line& dl = pins->drill_lines[pi];
+                    const Vector dir = dl.to_vector().normalized();
+                    const auto cb = JointElement::drill(
+                        Line::from_points(dl.start() - dir * 10.0, dl.start() + dir * 24.0), 16.0
+                    );
+                    cb->name = fmt::format("counterbore_{}", pi);
+                    scene.add(cb);
+                    scene.add_interaction(cb, carrier, cb->interaction(0));
+                }
+            }
+        }
+        save_item("btl_joint_pin", scene, [&move_part_and_cuts](WoodSession& m) {
+            move_part_and_cuts(m, "tee_joist", Xform::translation(0.0, 145.0, 0.0));
+        });
+    }
+
+    // 12. JointConnectorPartElement: wooden wedge connector (<Part> with <Outline ReferencePlaneID="5"><DualContour> + dogboned <MillContour> housings + <Drilling>s)
+    {
+        WoodSession scene("btl_connector_wedge");
+        const auto beams = EdgeVariableElement::pair_side_by_side(680.0, 130.0, 180.0);
+        beams[0]->name = "left_beam";
+        beams[1]->name = "right_beam";
+        scene.add(beams[0]);
+        scene.add(beams[1]);
+        const auto contact = scene.compute_face_contact(beams[0], beams[1]);
+        check(contact != nullptr, "btl_connector_wedge: side contact");
+        if (contact) {
+            const auto wedge = JointBeamElement::wedge(*beams[0], *beams[1], *contact, 190.0, 86.0);
+            check(wedge != nullptr, "btl_connector_wedge: wedge");
+            if (wedge) {
+                wedge->name = "wedge";
+                scene.add(wedge);
+                scene.add_interaction(wedge, beams[0], wedge->interaction(0));
+                scene.add_interaction(wedge, beams[1], wedge->interaction(1));
+            }
+        }
+        save_item("btl_connector_wedge", scene, [&move_part_and_cuts](WoodSession& m) {
+            move_part_and_cuts(m, "right_beam", Xform::translation(0.0, 155.0, 0.0));
+            move_part_and_cuts(m, "wedge_part", Xform::translation(0.0, 77.5, 145.0));
+        });
     }
 
     // 4 & 5. Orthogonal (3-axis) and 60-degree (5-axis) plate tenon joints
@@ -1655,10 +2054,10 @@ void export_docs_showcase(
         scene.add_interaction(joint, pair[0], joint->interaction(0));
         scene.add_interaction(joint, pair[1], joint->interaction(1));
         save_item("btl_plate_inplane_butterfly", scene, [&move_part_and_cuts](WoodSession& m) {
-            move_part_and_cuts(m, "right_plate", Xform::translation(110.0, 0.0, 0.0));
+            move_part_and_cuts(m, "right_plate", Xform::translation(140.0, 0.0, 0.0));
             for (const auto& el : m.world_elements()) {
                 if (el->name.find("_key_") != std::string::npos) {
-                    el->place(Xform::translation(55.0, 0.0, 90.0));
+                    el->place(Xform::translation(70.0, 0.0, 115.0));
                 }
             }
         });
@@ -1673,7 +2072,7 @@ void export_docs_showcase(
         scene.add(pair[0]);
         scene.add(pair[1]);
         const auto fc = scene.compute_face_contact(pair[0], pair[1]);
-        const auto joint = JointPlateElement::side_side_outplane_fingers();
+        const auto joint = JointPlateElement::side_side_outplane_fingers(8);
         joint->orient(fc, {pair[0], pair[1]});
         scene.add(joint);
         scene.add_interaction(joint, pair[1], joint->interaction(0));
@@ -1701,7 +2100,7 @@ void export_docs_showcase(
             Vector(0.0, 0.0, 1.0),
             {180.0, 210.0},
             14.0,
-            15.0,
+            0.0,
             "connector_gusset",
             0.0,
             Vector(0.0, 1.0, 0.0),
@@ -1764,8 +2163,12 @@ void export_docs_showcase(
 } // namespace
 
 int main(int argc, char** argv) {
-    if (argc == 4 && std::string_view(argv[1]) == "--export-docs") {
-        export_docs_showcase(argv[2], argv[3]);
+    if (argc >= 4 && std::string_view(argv[1]) == "--export-docs") {
+        std::unordered_set<std::string> filter;
+        for (int i = 4; i < argc; i++) {
+            filter.emplace(argv[i]);
+        }
+        export_docs_showcase(argv[2], argv[3], filter);
         if (!g_failures.empty()) {
             return 1;
         }

@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<BTLx xmlns="https://www.design2machine.com" Version="2.2.0" Language="en" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="https://www.design2machine.com https://www.design2machine.com/btlx/BTLx_2_2_0.xsd">
+  <FileHistory>
+    <InitialExportProgram CompanyName="TimberCraft" ProgramName="wood" ProgramVersion="0.1.0" FileName="btl_edge_variable.btlx"/>
+  </FileHistory>
+  <Project Name="btl_edge_variable" GUID="{438F8B90-27EC-4D5B-B97D-D1C0F94F488D}" ProcessingQuality="automatic" Recess="automatic">
+    <Parts>
+      <Part SingleMemberNumber="1" OrderNumber="1" Designation="tapered_rafter" Annotation="EdgeVariableElement" Count="1" Length="700.3977" Height="160" Width="260" ProcessingQuality="automatic">
+        <Transformations>
+          <Transformation GUID="{122CA25F-8AC4-4FA9-BEDF-38D696312ABF}">
+            <Position>
+              <ReferencePoint X="0" Y="-80" Z="-130"/>
+              <XVector X="1" Y="0" Z="0"/>
+              <YVector X="0" Y="1" Z="0"/>
+            </Position>
+          </Transformation>
+        </Transformations>
+        <Outlines>
+          <Outline ReferencePlaneID="5" Process="yes">
+            <DualContour>
+              <PrincipalContour>
+                <StartPoint X="260" Y="0" Z="0"/>
+                <Line Process="yes">
+                  <EndPoint X="260" Y="160" Z="0"/>
+                </Line>
+                <Line Process="yes">
+                  <EndPoint X="0" Y="160" Z="0"/>
+                </Line>
+                <Line Process="yes">
+                  <EndPoint X="0" Y="0" Z="0"/>
+                </Line>
+                <Line Process="yes">
+                  <EndPoint X="260" Y="0" Z="0"/>
+                </Line>
+              </PrincipalContour>
+              <AssociatedContour>
+                <StartPoint X="157.8587" Y="0" Z="-700.3977"/>
+                <Line>
+                  <EndPoint X="157.8587" Y="116.2251" Z="-700.3977"/>
+                </Line>
+                <Line>
+                  <EndPoint X="0" Y="116.2251" Z="-700.3977"/>
+                </Line>
+                <Line>
+                  <EndPoint X="0" Y="0" Z="-700.3977"/>
+                </Line>
+                <Line>
+                  <EndPoint X="157.8587" Y="0" Z="-700.3977"/>
+                </Line>
+              </AssociatedContour>
+            </DualContour>
+          </Outline>
+        </Outlines>
+        <GrainDirection X="1" Y="0" Z="0" Align="no"/>
+        <ReferenceSide Side="3" Align="no"/>
+        <Processings>
+          <JackRafterCut Name="JackRafterCut" Process="yes" ProcessID="1" ReferencePlaneID="3" Comment="PlaneCut">
+            <Orientation>end</Orientation>
+            <StartX>561.5341</StartX>
+            <StartY>0</StartY>
+            <StartDepth>0</StartDepth>
+            <Angle>118.1063</Angle>
+            <Inclination>90</Inclination>
+          </JackRafterCut>
+          <Drilling Name="Drilling" Process="yes" ProcessID="2" ReferencePlaneID="1" Comment="Drillings">
+            <StartX>260</StartX>
+            <StartY>90</StartY>
+            <Angle>0</Angle>
+            <Inclination>90</Inclination>
+            <DepthLimited>no</DepthLimited>
+            <Depth>143.75</Depth>
+            <Diameter>28</Diameter>
+          </Drilling>
+          <Text Name="PartLabel" Process="yes" ProcessID="3" ReferencePlaneID="3">
+            <StartX>20</StartX>
+            <StartY>20</StartY>
+            <Angle>0</Angle>
+            <TextHeightAuto>no</TextHeightAuto>
+            <TextHeight>22</TextHeight>
+            <Text>#1 tapered_rafter</Text>
+          </Text>
+        </Processings>
+      </Part>
+    </Parts>
+  </Project>
+</BTLx>
