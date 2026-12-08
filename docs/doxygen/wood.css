@@ -1716,3 +1716,20 @@ div.contents .wood-legend, div.contents .wood-code-link {
         margin-top: 22px;
     }
 }
+
+/* ==================================================================
+ * Article pages (a div.wood-article in the Markdown, app.js): read in full, figures at text width
+ * ================================================================== */
+
+html.wood-article-page div.textblock img {
+    max-width: 100%;
+    height: auto;
+}
+
+html.wood-article-page div.textblock table.markdownTable img {
+    max-width: 260px;
+}
+
+html.wood-article-page div.textblock div.image {
+    text-align: left;
+}

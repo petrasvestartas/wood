@@ -199,6 +199,12 @@
   if (!block || block.querySelector(".wood-hero") || document.querySelector("table.memberdecls, table.directory"))
     return;
 
+  // a page written as an article (a div.wood-article in its Markdown) reads top to bottom in full: no folds, no tabs
+  if (block.querySelector("div.wood-article")) {
+    document.documentElement.classList.add("wood-article-page");
+    return;
+  }
+
   const make = (tag, name, ...children) => {
     const element = document.createElement(tag);
     element.className = name;

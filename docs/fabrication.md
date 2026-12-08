@@ -1,197 +1,441 @@
 # CNC Fabrication (BTLx 2.2) {#fabrication}
 
+<div class="wood-article"></div>
+
 [TOC]
 
-## What Is BTLx & How It Works {#fab_overview}
+## What BTLx is {#fab_overview}
 
-**BTLx** (*Building Transfer Language — XML*) is the open, vendor-neutral XML standard for transferring CNC-ready timber construction data from architectural/structural CAD software to automated timber joinery machines, 5-axis panel routers, and robotic fabrication cells. Maintained by **design2machine GmbH** (jointly established by **SEMA** and **Dietrich's** as the XML/XSD successor to legacy ASCII `.btl` 10.x), `.btlx` is natively imported by virtually all timber CAD/CAM platforms and machine postprocessors — including Hundegger (`Cambium`), Weinmann, SCM (`Maestro`), Krüsi, Essetre, Cadwork, Dietrich's, SEMA, hsbcad, Compass, and Lignocam.
+**BTLx** (*Building Transfer Language, XML*) is the open file format that timber CAD programs use to send parts to timber CNC machines (Hundegger, Weinmann, SCM, Krüsi, Essetre and others). It is maintained by [design2machine](https://www.design2machine.com/btlx/index.html), founded by SEMA and Dietrich's, and is the XML successor of the older text format BTL.
 
-### How BTLx Works: Declarative Stock + Features (Not G-Code)
+A `.btlx` file does **not** contain tool paths or G-code. It describes, for every timber part:
 
-A `.btlx` file **never** stores machine-specific G-code (`G0`/`G1`), cutter-centerline toolpaths, zig-zag pocket rasters, spindle speeds, feed rates, or head kinematics. Instead, it describes **what geometry must be produced on each timber blank** in four declarative layers:
+1. **the blank** — a rectangular box `Length × Height × Width` (`<Part>`), or a scanned blank (`<Rawpart>`);
+2. **where the box sits** in the project (`<Transformation>`);
+3. **what to cut on it** — named features such as a plane cut, a hole, a lap or a pocket (`<Processings>`), and the outer shape of shaped parts and plates (`<Outlines>`).
 
-1. **Uncut Stock Blank (`<Part>` / `<Rawpart>`)**: Every timber member declares a positive-octant rectangular stock envelope `[0, Length] × [0, Height] × [0, Width]` in millimetres in its local coordinate frame `PartRef` (or links to a 3D scanned/freeform `<Rawpart>`), placed into 3D project coordinates via `<Transformations><Transformation><Position>`.
-2. **Face-Local Reference Planes (`RS 1..6` & `<UserReferencePlane>`)**: Every contour and machining operation attaches via `ReferencePlaneID` to one of the six faces `RS 1..6` of the stock box (or to an oblique `<UserReferencePlane ID="100..">`), with local coordinates `(X_rs, Y_rs)` on the face and cutting `Depth` directed inward along `-Z_rs`.
-3. **Outer Shaping & Semantic Processings (`<Outlines>`, `<Apertures>`, `<Processings>`)**: Cross-sections and continuous plate perimeters are stored as `<Outlines><Outline>` (with interior through-windows as `<Apertures><Aperture>`), while discrete carpentry cuts are stored as typed parametric or contour operations (`<JackRafterCut>`, `<Lap>`, `<Slot>`, `<Drilling>`, `<MillContour>`, `<SawContour>`, `<FreeContour>`, `<FreeSurface>`, `<Text>`).
-4. **CAM Postprocessing & CSG Evaluation**:
-   - **On the CNC machine**, the machine's CAM postprocessor reads each semantic tag and automatically chooses the best physical aggregate from its tool magazine (5-axis circular saw for `<JackRafterCut>`, chain/slot cutter for `<Slot>`, drill bank for `<Drilling>`, end-mill for `<Outline>` / `<MillContour>`), schedules part flips/clamping, and generates machine-specific G-code.
-   - **Geometrically**, the finished 3D solid of every `<Part>` is defined by constructive solid evaluation of its stored tags:
-     `Finished Solid = (Stock Box [0, L] × [0, H] × [0, W] ∩ Outlines) − (Apertures ∪ Processings)`
+The machine's own software (its CAM) reads those features, chooses saw, drill, slot cutter or mill, decides how to clamp and turn the part, and writes the G-code. The finished part is always
 
-### Standards, Schema & External Viewers {#fab_references}
+```text
+finished part = (box ∩ outlines) − (apertures ∪ processings)
+```
 
-- **Specification & Reference Manual**: design2machine GmbH — [*BTL / BTLx Official Documentation & Graphical Parameter Manual*](https://www.design2machine.com/btl/index.html) (defines all processing types, angle conventions, `MachiningLimits`, and `RS 1..6` frames).
-- **XML Schema (`XSD`)**: [`https://www.design2machine.com/btlx/BTLx_2_2_0.xsd`](https://www.design2machine.com/btlx/BTLx_2_2_0.xsd) (XML namespace `https://www.design2machine.com`, `Version="2.2.0"`). Every `.btlx` file exported by `wood` is validated against `BTLx_2_2_0.xsd`.
-- **Browser 3D Inspector — Lignocam BTL Web Viewer**: [btlwebviewer.lignocam.com](https://btlwebviewer.lignocam.com/) — drag-and-drop any `.btlx` file from the showcase below to inspect `RS 1..6` reference sides, `<Outlines>`, `<Processings>`, and toggle between *Raw beam* (stored stock + operations) and *Cut model* (boolean machined solid).
-- **Desktop Inspector — design2machine BTL-Viewer**: [github.com/design2machine/BtlViewer/releases](https://github.com/design2machine/BtlViewer/releases) — offline part-tree, parameter, reference-plane, and XSD validator.
+```mermaid
+flowchart LR
+    A["wood: WoodSession"] --> B["WoodBtl: stock boxes + features"]
+    B --> C[".btlx file"]
+    C --> D["machine CAM: picks tools, clamping, G-code"]
+    D --> E["cut timber"]
+```
 
-## Top-Level `.btlx` XML Structure & C++ API {#fab_format}
+A complete file has this shape; everything below explains one piece of it.
 
-A `.btlx` XML document contains four top-level geometric sections under `<Project>`:
+```xml
+<BTLx xmlns="https://www.design2machine.com" Version="2.2.0">
+  <FileHistory> ... </FileHistory>
+  <Project Name="project">
+    <Rawparts> ... </Rawparts>                        <!-- optional: scanned or curved blanks -->
+    <Parts>
+      <Part Designation="beam" Length="570" Height="120" Width="120">
+        <Transformations> ... </Transformations>      <!-- 1. where the box sits -->
+        <UserReferencePlanes> ... </UserReferencePlanes> <!-- 3. extra faces, ID 100 and up -->
+        <Outlines> ... </Outlines>                    <!-- 4. the outer shape -->
+        <Processings> ... </Processings>              <!-- 5. the features to cut -->
+        <Shape> ... </Shape>                          <!-- optional: the finished part as a mesh -->
+      </Part>
+    </Parts>
+  </Project>
+</BTLx>
+```
 
-| Stored Entity | BTLx 2.2 XML Element | Stored Data |
+## Original documentation {#fab_references}
+
+Everything on this page follows the official design2machine manual for BTLx 2.2. The page numbers link straight into the PDF.
+
+| Document | What it covers | Link |
 |---|---|---|
-| **Header & Project** | `<FileHistory>`, `<Project Name GUID ProcessingQuality Recess>` | Exporter metadata, project identifier, default recess policy |
-| **Raw Blanks** | `<Rawparts><Rawpart PartType Length Height Width><Transformations><Shape><PartRefs>` | Unprocessed curved/scanned blank geometry and `<PartRef>` links to finished parts |
-| **Timber Parts** | `<Parts><Part SingleMemberNumber OrderNumber Designation Count Length Height Width>` | Uncut bounding stock box `[0, L] × [0, H] × [0, W]`, `<Transformations>`, `GrainDirection`, `ReferenceSide`, `<UserReferencePlanes>`, `<Outlines>`, `<Processings>`, and optional X3D `<Shape>` |
-| **Sub-Assemblies** | `<Composites><Modules><Module><Transformations><PartRefs>` | Prefabrication assembly modules referencing placed `<Part>` instances by `GUID` |
+| **BTLx manual 2.2** (PDF, 112 pages) | Part frame, reference sides, every processing with drawings and parameter tables | [BTLx_2_2_0.pdf](https://www.design2machine.com/btlx/BTLx_2_2_0.pdf) |
+| Part frame and reference sides | `Length / Height / Width`, `ReferencePoint`, `XVector`, `YVector`, RS 1 to 6, reference edges | [manual p. 5](https://www.design2machine.com/btlx/BTLx_2_2_0.pdf#page=5) |
+| User reference planes | Planes ID 100 and up, given in the part frame | [manual p. 6](https://www.design2machine.com/btlx/BTLx_2_2_0.pdf#page=6) |
+| Raw parts | A blank that holds one or more parts | [manual p. 7](https://www.design2machine.com/btlx/BTLx_2_2_0.pdf#page=7) |
+| List of processings | Every processing type with its page number | [manual p. 9](https://www.design2machine.com/btlx/BTLx_2_2_0.pdf#page=9) |
+| XML schema | The rules every file must follow; every file `wood` writes is checked against it | [BTLx_2_2_0.xsd](https://www.design2machine.com/btlx/BTLx_2_2_0.xsd) |
+| Schema reference (HTML) | Every element and attribute of the schema | [BTLx_2_2_0.html](https://www.design2machine.com/btlx/documentation22/BTLx_2_2_0.html) |
+| Example files | Small `.btlx` files for laps, tenons, step joints, contours | [design2machine examples](https://www.design2machine.com/example-btlx/index.html) |
+| Lignocam BTL Web Viewer | Drop a `.btlx` into the browser; switch *Raw beam* / *Cut model* | [btlwebviewer.lignocam.com](https://btlwebviewer.lignocam.com/) |
+| design2machine BTL-Viewer | Desktop viewer and checker (Windows) | [GitHub releases](https://github.com/design2machine/BtlViewer/releases) |
+
+## 1. The part: a box with its own frame {#fab_part}
+
+![](btl/btl_explain_part.png)
+
+Every part starts as a box. The box has its **own coordinate frame**, the *part frame*, and in that frame the box always fills `[0, Length] × [0, Height] × [0, Width]`:
+
+- **X** (red) runs along **Length** — for a beam this is the beam axis and the grain.
+- **Y** (green) runs along **Height**. For a plate, Height is the **thickness**.
+- **Z** (blue) runs along **Width** and is not stored: it is always `Z = X × Y` (right-handed).
+
+The `<Transformation>` puts this box into the project. It stores three things, all in project coordinates: the `<ReferencePoint>`, which is the box corner `(0, 0, 0)`, and the two unit vectors `<XVector>` and `<YVector>`. That is all — the box is never rotated or scaled in any other way.
+
+```xml
+<Part Designation="beam" Length="570.1176" Height="120" Width="120">
+  <Transformations>
+    <Transformation GUID="{F8AD37B2-...}">
+      <Position>
+        <ReferencePoint X="0" Y="60" Z="-60"/>   <!-- corner (0, 0, 0) of the box, in the project -->
+        <XVector X="1" Y="0" Z="0"/>             <!-- part X (Length) points along project +X -->
+        <YVector X="0" Y="0" Z="1"/>             <!-- part Y (Height) points along project +Z (up) -->
+      </Position>                                <!-- so part Z (Width) = X × Y = project -Y -->
+    </Transformation>
+  </Transformations>
+  ...
+</Part>
+```
+
+> [!NOTE]
+> The part frame is **not** the project frame. In `wood` the project is Z-up, but inside a `<Part>` the "up" of a lying beam is **Y** (Height). Every number inside `<Outlines>` and `<Processings>` is measured in the part, never in the project.
+
+## 2. The six reference sides {#fab_frames}
+
+![](btl/btl_explain_sides.png)
+
+No feature is written in the part frame directly. Every outline and processing names **one face of the box** with `ReferencePlaneID="1"` … `"6"`, and all its numbers are measured **on that face**. Each face, a *reference side* (RS), has its own small frame:
+
+- the **origin** is one corner of the face;
+- **+X** and **+Y** lie on the face;
+- **+Z** points **out of the wood**, so every `Depth` goes **into** the wood along **−Z**;
+- the edge from the origin along +X is the face's **reference edge** (RE). `StartX` is measured along it, `StartY` across the face along +Y.
+
+The easiest way to read a face: **stand outside the part and look at the face**. Then the origin is at the bottom left, X goes to the right, Y goes up, and Z points at you — exactly like a 2D drawing of that face (the small inset in each picture above).
+
+| Side | Face | Origin in the part frame | +X | +Y | +Z (out of the wood) |
+|---|---|---|---|---|---|
+| RS 1 | bottom, `y = 0` | `(0, 0, 0)` | `+X` (Length) | `+Z` | `−Y` |
+| RS 2 | back, `z = 0` | `(0, H, 0)` | `+X` (Length) | `−Y` | `−Z` |
+| RS 3 | top, `y = H` | `(0, H, W)` | `+X` (Length) | `−Z` | `+Y` |
+| RS 4 | front, `z = W` | `(0, 0, W)` | `+X` (Length) | `+Y` | `+Z` |
+| RS 5 | start end, `x = 0` | `(0, 0, 0)` | `+Z` (Width) | `+Y` | `−X` |
+| RS 6 | far end, `x = L` | `(L, H, 0)` | `+Z` (Width) | `−Y` | `+X` |
+
+Three things to remember:
+
+1. **RS 1 to 4 wrap around the beam**, and on all four X runs along the Length, so `StartX` is always "how far along the beam". RS 1 is opposite RS 3, RS 2 is opposite RS 4.
+2. **RS 5 and RS 6 are the two end-grain faces.** Their X runs across the Width.
+3. The origin is always the corner that makes `(X, Y, out)` right-handed. That is why on the top face RS 3 the origin is at the **front** top corner `(0, H, W)` and +Y runs towards the **back**.
+
+```xml
+<!-- a hole entered from the top face: all numbers are measured on RS 3 -->
+<Drilling ReferencePlaneID="3">
+  <StartX>235</StartX>          <!-- 235 mm along the reference edge RE 3 (front top edge) -->
+  <StartY>35</StartY>           <!-- 35 mm across the top, from the front edge towards the back -->
+  <Angle>146.3099</Angle>
+  <Inclination>58.9973</Inclination>
+  <DepthLimited>no</DepthLimited>
+  <Depth>120</Depth>
+  <Diameter>28</Diameter>
+</Drilling>
+```
+
+See the [manual, page 5](https://www.design2machine.com/btlx/BTLx_2_2_0.pdf#page=5), for the official drawing of the same six frames.
+
+## 3. User reference planes: a seventh face anywhere {#fab_urp}
+
+![](btl/btl_face_curved_stored.png)
+
+When a cut sits on no face of the box — a mitre across a curved shell strip, a hole that starts inside the part — the part declares an extra face, a **user reference plane**, with `ID="100"` and up. It is stored like a `<Position>`, but **in the part frame**: an origin and two unit vectors, with `+Z = X × Y` out of the wood. A processing then names it exactly like RS 1 to 6.
+
+```xml
+<UserReferencePlanes>
+  <UserReferencePlane ID="100">
+    <Position>
+      <ReferencePoint X="0" Y="55" Z="400"/>   <!-- in the part frame, not the project -->
+      <XVector X="0" Y="0.963" Z="0.2696"/>
+      <YVector X="0" Y="-0.2696" Z="0.963"/>
+    </Position>
+  </UserReferencePlane>
+</UserReferencePlanes>
+...
+<JackRafterCut ReferencePlaneID="100">        <!-- a square cut on plane 100 -->
+  <Orientation>start</Orientation>
+  <StartX>0</StartX> <StartY>0</StartY> <StartDepth>0</StartDepth>
+  <Angle>90</Angle> <Inclination>90</Inclination>
+</JackRafterCut>
+```
+
+See the [manual, page 6](https://www.design2machine.com/btlx/BTLx_2_2_0.pdf#page=6).
+
+## 4. The types of geometry in a part {#fab_types}
+
+A part's shape can be described in four ways. Knowing which one is used tells you how the machine will cut it.
+
+```mermaid
+flowchart TD
+    P["Part: box Length × Height × Width"] --> O["Outlines: the outer shape"]
+    P --> R["Processings: features cut into the box"]
+    P --> U["UserReferencePlanes: extra faces"]
+    P --> S["Shape: finished mesh, optional"]
+    O --> O1["Outline: one closed contour, cut all the way through"]
+    O --> O2["Aperture: a closed hole inside an outline"]
+    R --> R1["parametric: JackRafterCut, Drilling, Lap, Slot, Text ..."]
+    R --> R2["contour: MillContour, SawContour, FreeContour"]
+    R --> R3["surface: FreeSurface"]
+```
+
+| Type | What it means | Typical use in `wood` | Manual |
+|---|---|---|---|
+| `<Outline>` | The whole outside of the part, one closed contour on one face, cut through. `Process="yes"`: cut it from the box. `"no"`: the blank already has this shape. | Plate perimeters with their tenons and fingers (RS 3), round logs and profiles (RS 5) | [p. 104](https://www.design2machine.com/btlx/BTLx_2_2_0.pdf#page=104) |
+| `<Aperture>` | A closed hole inside an outline, also cut through | Mortises and windows in plates | [p. 104](https://www.design2machine.com/btlx/BTLx_2_2_0.pdf#page=104) |
+| Parametric processing | A named feature with a few numbers; the machine knows the best tool | Plane cuts, holes, laps, slots, labels | [p. 9](https://www.design2machine.com/btlx/BTLx_2_2_0.pdf#page=9) |
+| Contour processing | Any closed or open contour milled or sawn to a depth | Pockets and housings in beams | [p. 104](https://www.design2machine.com/btlx/BTLx_2_2_0.pdf#page=104) |
+| `<FreeSurface>` | A NURBS surface the machine mills down to | Curved glulam and curved shells | [p. 107](https://www.design2machine.com/btlx/BTLx_2_2_0.pdf#page=107) |
+
+### Contours: Line, Arc, Contour and DualContour
+
+![](btl/btl_explain_contours.png)
+
+Outlines, apertures and contour processings are all made of the same pieces, written in the reference side's frame:
+
+- `<StartPoint>` — where the contour begins.
+- `<Line>` with an `<EndPoint>` — a straight segment.
+- `<Arc>` with an `<EndPoint>` and a `<PointOnArc>` — a circular arc through three points (start, middle, end). A full circle is **two half arcs**, as in the round log below.
+- `<Contour>` — one contour on the face (`Z = 0`), cut square to the face.
+- `<DualContour>` — two contours with the same number of segments: `<PrincipalContour>` on the face and `<AssociatedContour>` deeper in the part. The machine cuts the ruled surface between them, which gives **bevelled** edges (a 60° plate joint, a tapered beam).
+
+For a plate (RS 3) the face is the top of the plate, so `Z = 0` is the top and `Z = −Height` the bottom. A plate is cut **in one continuous pass** along its outline: tenons and fingers are just part of the outline, not separate cuts.
+
+```xml
+<!-- a round log: a circle on the end face RS 5, made of two half arcs -->
+<Outline ReferencePlaneID="5" Process="yes">
+  <Contour>
+    <StartPoint X="170" Y="85" Z="0"/>
+    <Arc><EndPoint X="0" Y="85" Z="0"/>   <PointOnArc X="85" Y="170" Z="0"/></Arc>
+    <Arc><EndPoint X="170" Y="85" Z="0"/> <PointOnArc X="85" Y="0" Z="0"/></Arc>
+  </Contour>
+</Outline>
+```
+
+```xml
+<!-- a bevelled plate edge: the face contour and the contour one thickness lower -->
+<Outline ReferencePlaneID="3" Process="yes">
+  <DualContour>
+    <PrincipalContour>
+      <StartPoint X="66.188" Y="214.2857" Z="0"/>
+      <Line><EndPoint X="20" Y="214.2857" Z="0"/></Line>
+      ...
+    </PrincipalContour>
+    <AssociatedContour>
+      <StartPoint X="46.188" Y="214.2857" Z="-34.641"/>   <!-- 20 mm further at the bottom: a 60° bevel -->
+      <Line><EndPoint X="0" Y="214.2857" Z="-34.641"/></Line>
+      ...
+    </AssociatedContour>
+  </DualContour>
+</Outline>
+```
+
+## 5. Processings and their parameters {#fab_processings}
+
+Every processing names its face (`ReferencePlaneID`), a start point on it (`StartX`, `StartY`, sometimes `StartDepth`), and then its own numbers. Angles are in degrees, lengths in millimetres.
+
+### Plane cut and drilling
+
+![](btl/btl_explain_cut_drill.png)
+
+**`<JackRafterCut>`** cuts the part with one infinite plane ([manual p. 10–11](https://www.design2machine.com/btlx/BTLx_2_2_0.pdf#page=10)).
+
+| Parameter | Meaning | Range |
+|---|---|---|
+| `Orientation` | Which end is cut away: `start` removes the part towards `x = 0`, `end` removes the part towards `x = L` | `start`, `end` |
+| `StartX`, `StartY`, `StartDepth` | The point where the plane crosses the reference edge (usually `StartY = StartDepth = 0`) | mm |
+| `Angle` | On the face: the angle between the reference edge and the cut line, measured in the wood that stays | 0.1 … 179.9, **90 = square** |
+| `Inclination` | Through the part: the angle between the face and the cut plane, measured in the wood that stays | 0.1 … 179.9, **90 = plumb** |
+
+**`<Drilling>`** is a cylinder ([manual p. 48–49](https://www.design2machine.com/btlx/BTLx_2_2_0.pdf#page=48)).
+
+| Parameter | Meaning | Range |
+|---|---|---|
+| `StartX`, `StartY` | Where the hole enters the face | mm |
+| `Angle` | Direction of the hole seen from above the face, measured from **−X** (back along the reference edge) turning towards **+Y** | 0 … 360 |
+| `Inclination` | Angle between the face and the hole axis; 90 is square to the face | 0.1 … 179.9 |
+| `DepthLimited` | `yes`: a blind hole; `no`: through the part | |
+| `Depth` | How deep the hole goes, measured **square to the face**, not along a tilted axis | mm |
+| `Diameter` | Hole diameter | mm |
+
+```xml
+<!-- a counterbore and its through shank on the same axis: two Drillings, both on RS 4 -->
+<Drilling ReferencePlaneID="4">
+  <StartX>224</StartX> <StartY>34</StartY> <Angle>0</Angle> <Inclination>90</Inclination>
+  <DepthLimited>yes</DepthLimited> <Depth>24</Depth> <Diameter>32</Diameter>
+</Drilling>
+<Drilling ReferencePlaneID="4">
+  <StartX>224</StartX> <StartY>34</StartY> <Angle>0</Angle> <Inclination>90</Inclination>
+  <DepthLimited>no</DepthLimited> <Depth>120</Depth> <Diameter>14</Diameter>
+</Drilling>
+```
+
+### Lap and slot
+
+![](btl/btl_explain_lap_slot.png)
+
+**`<Lap>`** removes a rectangular step `Length × Width × Depth` ([manual p. 31–34](https://www.design2machine.com/btlx/BTLx_2_2_0.pdf#page=31)). Its `<MachiningLimits>` lists which of the step's six sides are wood (`FaceLimited…="yes"`) and which are open air. **`<Slot>`** is a thin kerf of `Length × Depth × Thickness` for a steel or timber gusset plate ([manual p. 20–23](https://www.design2machine.com/btlx/BTLx_2_2_0.pdf#page=20)).
+
+```xml
+<Lap ReferencePlaneID="1">
+  <Orientation>start</Orientation>
+  <StartX>0</StartX> <StartY>0</StartY>
+  <Angle>90</Angle> <Inclination>90</Inclination> <Slope>0</Slope>
+  <Length>120</Length> <Width>120</Width> <Depth>60</Depth>   <!-- half the height, full width -->
+  <MachiningLimits FaceLimitedStart="no" FaceLimitedEnd="yes" FaceLimitedFront="no"
+                   FaceLimitedBack="no" FaceLimitedTop="no" FaceLimitedBottom="yes"/>
+</Lap>
+```
+
+```xml
+<Slot ReferencePlaneID="2">
+  <Orientation>start</Orientation>
+  <StartX>270</StartX> <StartY>80</StartY> <StartDepth>0</StartDepth>
+  <Angle>0</Angle> <Inclination>90</Inclination>
+  <Length>360</Length> <Depth>160</Depth> <Thickness>14</Thickness>
+  <AngleRefPoint>90</AngleRefPoint> <AngleOppPoint>90</AngleOppPoint>
+</Slot>
+```
+
+### Pockets: MillContour and FreeContour
+
+A pocket of any shape is a `<Contour>` milled to `Depth` (`DepthBounded="yes"` for a blind pocket). A round tool cannot make a sharp inside corner, so `wood` writes the corner as an `<Arc>` of the tool radius (see [corner reliefs](#fab_reliefs)). When no standard feature can describe a cavity, `wood` writes a roughing `<FreeContour Recess="manual">` and adds the finished part as a `<Shape>` mesh.
+
+```xml
+<MillContour ReferencePlaneID="3" ToolPosition="left">
+  <Contour DepthBounded="yes" Depth="60" Inclination="0">
+    <StartPoint X="65" Y="163.5454" Z="0"/>
+    <Line Recess="noPassOver"><EndPoint X="65" Y="76.4546" Z="0"/></Line>
+    <Arc Recess="noPassOver">                                  <!-- relief for a Ø16 tool -->
+      <EndPoint X="64.9434" Y="64.9434" Z="0"/> <PointOnArc X="62.5711" Y="70.7108" Z="0"/>
+    </Arc>
+    ...
+  </Contour>
+</MillContour>
+```
+
+### Free surfaces and raw parts
+
+![](btl/btl_explain_surface_raw.png)
+
+**`<FreeSurface>`** is a NURBS patch written on RS 3 ([manual p. 107](https://www.design2machine.com/btlx/BTLx_2_2_0.pdf#page=107)): `DegreeU`, `DegreeV`, `CountU × CountV` control points (listed row by row, `u` inside `v`), and the two knot vectors. Points below the face have `Z < 0`. A curved glulam beam is its straight box plus the free surfaces that bound it.
+
+**`<Rawpart>`** is a blank that is not a box — for example a scanned tree fork. It stores its own `<Shape>` mesh and refers to the `<Part>` that is cut from it with a `<PartRef>` ([manual p. 7](https://www.design2machine.com/btlx/BTLx_2_2_0.pdf#page=7)).
+
+```xml
+<FreeSurface ReferencePlaneID="3">
+  <Surface DegreeU="3" DegreeV="1" CountU="34" CountV="2">
+    <ControlPoints>
+      <ControlPoint X="0"       Y="0" Z="-83.7672" W="1"/>
+      <ControlPoint X="40.5505" Y="0" Z="-69.7387" W="1"/>
+      ...
+    </ControlPoints>
+    <KnotsU> ... </KnotsU> <KnotsV> ... </KnotsV>
+  </Surface>
+</FreeSurface>
+```
+
+### Which processings wood writes
+
+| Processing | Written by `wood` for | Manual |
+|---|---|---|
+| `JackRafterCut` | End cuts, mitres, any plane trim | [p. 10](https://www.design2machine.com/btlx/BTLx_2_2_0.pdf#page=10) |
+| `Slot` | Gusset kerfs | [p. 20](https://www.design2machine.com/btlx/BTLx_2_2_0.pdf#page=20) |
+| `Lap` | Half laps, steps | [p. 31](https://www.design2machine.com/btlx/BTLx_2_2_0.pdf#page=31) |
+| `Drilling` | Pins, dowels, bolts, counterbores | [p. 48](https://www.design2machine.com/btlx/BTLx_2_2_0.pdf#page=48) |
+| `Text` | Part numbers on RS 3 | [p. 68](https://www.design2machine.com/btlx/BTLx_2_2_0.pdf#page=68) |
+| `MillContour`, `SawContour`, `FreeContour` | Pockets, housings, dovetails | [p. 104](https://www.design2machine.com/btlx/BTLx_2_2_0.pdf#page=104) |
+| `FreeSurface` | Curved members | [p. 107](https://www.design2machine.com/btlx/BTLx_2_2_0.pdf#page=107) |
+| `Outline`, `Aperture` | Plates, profiles, round logs, windows | [p. 104](https://www.design2machine.com/btlx/BTLx_2_2_0.pdf#page=104) |
+
+The manual defines many more (tenon, mortise, birdsmouth, step joint, dovetail …, [list on p. 9](https://www.design2machine.com/btlx/BTLx_2_2_0.pdf#page=9)); `wood` describes those joints with the general types above, which every machine accepts.
+
+## 6. Corner reliefs {#fab_reliefs}
+
+A rotating tool always leaves a radius in an inside corner. A `.btlx` file does not say which part is the male and which the female of a joint, so `wood` bakes the relief into the stored contours:
+
+- **male** tenons, fingers, dovetail tails, wedges and keys keep **sharp** corners (only `<Line>`s);
+- **female** apertures and pockets get an `<Arc>` of radius `tool diameter / 2 + margin` in every inside corner, so the male part fits.
+
+```cpp
+BtlOptions opts;
+opts.plate_tool_diameter = 10.0; // R = 5.1 relief arcs in plate housings, 0 = sharp corners
+opts.beam_tool_diameter  = 16.0; // R = 8.1 relief arcs in beam housings, 0 = sharp corners
+opts.relief_margin       = 0.1;  // added to half the tool diameter
+opts.emit_markings       = true; // <Text> part numbers on RS 3
+opts.emit_x3d_shape      = false;// <Shape> mesh on every part
+```
+
+## 7. Writing a file from C++ {#fab_format}
 
 ```cpp
 #include "wood_session.h"
 #include "wood_btl.h"
 
-// 1. Export any solved WoodSession directly to BTLx 2.2 (.btlx):
-scene.btlx_dump(btlx_path("project"));
+scene.btlx_dump(btlx_path("project"));          // write project.btlx
 
-// 2. Inspect stored BTLx stock + cutting geometry, machined solids (Stock ∩ Outlines − Processings), and XSD/CSG checks:
-BtlOptions opts;
-opts.plate_tool_diameter = 10.0; // mm -> R = 5.1 mm female relief <Arc>s on plates (0.0 = sharp CAD corners)
-opts.beam_tool_diameter  = 16.0; // mm -> R = 8.1 mm female relief <Arc>s on beams  (0.0 = sharp CAD corners)
-opts.relief_margin       = 0.1;  // mm clearance margin
-
-const WoodBtl btl(scene, opts);
-for (const BtlCheck& chk : btl.checks(scene)) {
+const WoodBtl btl(scene, BtlOptions{});
+for (const BtlCheck& chk : btl.checks(scene))   // schema and solid checks
     assert(chk.ok);
-}
-WoodSession stored   = btl.stored_session();   // uncut <Part> stock blanks + stored BTLx cutting volumes
-WoodSession machined = btl.machined_session(); // exact NURBS BReps of (Stock ∩ Outlines − Processings)
+WoodSession stored   = btl.stored_session();    // boxes + features, exactly as in the file
+WoodSession machined = btl.machined_session();  // (box ∩ outlines) − (apertures ∪ processings)
 ```
 
-## Stock Box & Reference Planes (`RS 1..6` & `UserReferencePlane`) {#fab_frames}
+## 8. Showcase {#fab_showcase}
 
-![](btl/btl_reference_sides.png)
+Each row: on the left, the `.btlx` file drawn as it is stored (the part box in grey, the part frame as red X / green Y / blue Z at the `ReferencePoint`, outlines and cuts in brown, free surfaces in blue); in the middle, the solid the machine cuts from it. Download a file and drop it into the [Lignocam BTL Web Viewer](https://btlwebviewer.lignocam.com/) to check it yourself.
 
-BTLx 2.2 uses a **three-level right-handed coordinate hierarchy** (all lengths in `mm`, angles in degrees):
+### Elements
 
-1. **Project Space → `<Part>` Local Stock Frame (`PartRef`)**:
-   - Every `<Part Length="L" Height="H" Width="W">` defines an uncut positive-octant rectangular stock box `[0, L] × [0, H] × [0, W]` in its local frame `PartRef`:
-     - **Red `+X_part`** (`<XVector>`): runs along **`Length`** (`0 → L`; beam axis / grain direction).
-     - **Green `+Y_part`** (`<YVector>`): runs along **`Height`** (`0 → H`; plate thickness on `FacePlanarElement`).
-     - **Blue `+Z_part = X_part × Y_part`**: derived by the right-hand rule, running along **`Width`** (`0 → W`).
-   - `<Transformations><Transformation GUID><Position>` places the part's `(0, 0, 0)` corner (`<ReferencePoint>`) and unit axes (`<XVector>`, `<YVector>`) in 3D project space.
-2. **`PartRef` → Six Standard Reference Sides (`RS 1..6`, `ReferencePlaneID="1..6"`)**:
-   - `<Outline>`, `<Processing>`, and `<FreeSurface>` coordinates are **never** written in project or raw `PartRef` coordinates — every operation is anchored via `ReferencePlaneID` to one of the six faces `RS 1..6` of the `[0, L] × [0, H] × [0, W]` stock box (or to a `<UserReferencePlane>`).
-   - On every reference side, **outward `+Z_rs = X_rs × Y_rs` points away from the wood**, so machining **`Depth > 0` always cuts along `-Z_rs` into the timber** (interior points have `Z_rs <= 0`).
-   - On the four longitudinal sides **`RS 1..4`**, `+X_rs = (1, 0, 0)` always runs along `+X_part`, and each face's origin sits at the corner that keeps `(+X_rs, +Y_rs, outward +Z_rs)` right-handed — e.g. **`RS 3` (Top, `Y_part = H`)** has its origin at **`(0, H, W)`** with `+Y_rs = (0, 0, -1)` running along `-Z_part`.
-   - On the two end-grain sides **`RS 5..6`**, `+X_rs = (0, 0, 1)` runs along `+Z_part` (`Width`).
-3. **Custom Oblique Planes (`<UserReferencePlane ID="100..">`)**:
-   - Stored inside `<Part><UserReferencePlanes>` via `<ReferencePoint>`, `<XVector>`, `<YVector>` **expressed in `PartRef` coordinates** (`+Z_urp = X × Y` outward), and referenced by `ReferencePlaneID="100.."`.
-
-| Plane ID | Stock Face | Origin in `PartRef` | `+X_rs` | `+Y_rs` | Outward `+Z_rs` | Stored Operations |
-|---|---|---|---|---|---|---|
-| `RS 1` | Bottom (`Y = 0`) | `(0, 0, 0)` | `(1, 0, 0)` | `(0, 0, 1)` | `(0, -1, 0)` | Underside `<Lap>`, pockets, `<Drilling>` |
-| `RS 2` | Back (`Z = 0`) | `(0, H, 0)` | `(1, 0, 0)` | `(0, -1, 0)` | `(0, 0, -1)` | Side mortises, notches, cross `<Drilling>` |
-| `RS 3` | Top (`Y = H`) | `(0, H, W)` | `(1, 0, 0)` | `(0, 0, -1)` | `(0, 1, 0)` | Plate `<Outline>` / `<Apertures>`, `<FreeSurface>`, top `<Lap>`, `<MillContour>`, `<Text>` |
-| `RS 4` | Front (`Z = W`) | `(0, 0, W)` | `(1, 0, 0)` | `(0, 1, 0)` | `(0, 0, 1)` | Front housings, side `<Slot>` |
-| `RS 5` | Start end (`X = 0`) | `(0, 0, 0)` | `(0, 0, 1)` | `(0, 1, 0)` | `(-1, 0, 0)` | Beam cross-section `<Outline>`, end `<Slot>`, counterbore `<Drilling>` |
-| `RS 6` | End grain (`X = L`) | `(L, H, 0)` | `(0, 0, 1)` | `(0, -1, 0)` | `(1, 0, 0)` | End-grain `<Slot>`, tenon kerfs, dowels |
-| `ID >= 100` | `<UserReferencePlane>` | `(x, y, z)` in `PartRef` | Unit `e_x` | Unit `e_y` | `e_x × e_y` | Oblique `<JackRafterCut>`, inclined `<MillContour>` / `<Drilling>` |
-
-## Stored Cutting Geometry: Outlines, Apertures & Processings {#fab_processings}
-
-Every geometric modification to a `<Part>`'s stock box is stored using one of the following standard BTLx 2.2 elements:
-
-| BTLx 2.2 Element | Stored Geometric Parameters |
-|---|---|
-| `<Outlines><Outline>` | Outer part cross-section (`RS 5`) or plate perimeter (`RS 3`), with `Process="yes"` (machined from rectangular stock) or `"no"` (pre-shaped round stock), stored as `<Contour>` or `<DualContour>` |
-| `<Apertures><Aperture>` | Interior through-cutout loop inside an `<Outline>`, stored as `<Contour>` or `<DualContour>` |
-| `<JackRafterCut>` | Infinite planar half-space cut: `Orientation` (`start`/`end`), `StartX`, `StartY`, `StartDepth`, `Angle`, `Inclination` |
-| `<Lap>` | Rectangular step/halving prism: `Orientation`, `StartX`, `StartY`, `Angle`, `Inclination`, `Slope`, `Length`, `Width`, `Depth`, `<MachiningLimits>` |
-| `<Slot>` | Narrow gusset or kerf slot: `Orientation`, `StartX`, `StartY`, `StartDepth`, `Angle`, `Inclination`, `Length`, `Depth`, `Thickness`, `<MachiningLimits>` |
-| `<Drilling>` | Cylindrical bore or circular counterbore: `StartX`, `StartY`, `Angle`, `Inclination`, `DepthLimited` (`yes`/`no`), `Depth`, `Diameter` |
-| `<MillContour>` / `<SawContour>` / `<FreeContour>` | General pocket or kerf prism (`ToolPosition`, `Recess`), defined by `<Contour Depth DepthBounded Inclination>` or ruled `<DualContour>` (`<PrincipalContour>` + `<AssociatedContour>`) composed of `<StartPoint>`, `<Line FaceLimited>`, and 3-point `<Arc>` (`<EndPoint>`, `<PointOnArc>`) |
-| `<FreeSurface>` | Exact rational NURBS boundary surface (`DegreeU`, `DegreeV`, `KnotsU`, `KnotsV`, `<ControlPoints>`) |
-| `<Text>` / `<Marking>` | Member label (`StartX`, `StartY`, `Angle`, `TextHeight`, `Text`) and contact layout lines |
-| `<Shape><IndexedFaceSet>` | Closed X3D target mesh in `PartRef` coordinates (`coordIndex` + `<Coordinate point="..."/>`), emitted when `emit_x3d_shape` is set or alongside `Recess="manual"` |
-
-### Female `<Arc>` Corner Reliefs Stored in Contours
-
-Because a `.btlx` file stores each `<Part>` independently without recording which contour mates against a sharp male tenon versus a female housing, `WoodBtl` bakes corner relief directly into the stored `<Contour>` / `<DualContour>` geometry:
-
-- **Male tenons, fingers, dovetail tails, wedges, and keys**: stored purely with sharp `<Line>` segments (`0` relief arcs).
-- **Female `<Aperture>` and `<MillContour>` housings**: every trapped concave interior corner bounded by wood on both walls stores explicit circular `<Arc>` segments (`R = 0.5 * D_tool + relief_margin`, `Recess="noPassOver"` — symmetric bisector dogbone for `β >= 82°`, or tangent-flank relief for acute dovetail/butterfly corners `β < 82°` so the angled wedging flank remains straight).
-- **Blind non-prism cavities or preserved internal round posts** (such as *Chidori*): stored as roughing `<FreeContour Recess="manual">` pockets paired with the finished `<Shape>` mesh on `<Part>`.
-
-| `BtlOptions` Field | Default | Stored Effect |
+| Stored in the file | Machined | File and stored features |
 |---|---|---|
-| `btlx_version` | `"2.2.0"` | Target BTLx schema version (`"2.1.0"`, `"2.2.0"`, or `"2.4.0"`) |
-| `plate_tool_diameter` | `10.0` mm | Female `<Arc>` relief diameter on plates (`R = 5.1 mm`; `0` emits sharp contours) |
-| `beam_tool_diameter` | `16.0` mm | Female `<Arc>` relief diameter on beams (`R = 8.1 mm`; `0` emits sharp contours) |
-| `relief_margin` | `0.1` mm | Radial clearance added to `0.5 * tool_diameter` on female relief `<Arc>`s |
-| `emit_markings` | `true` | Emits `<Text>` member numbering on `RS 3` |
-| `emit_x3d_shape` | `false` | Attaches `<Shape><IndexedFaceSet>` to every `<Part>` |
+| ![](btl/btl_beam_cut_drill_stored.png) | ![](btl/btl_beam_cut_drill.png) | **Beam with plane cut and hole**<br>[btl_beam_cut_drill.btlx](btl_beam_cut_drill.btlx)<br>`JackRafterCut`, `Drilling` |
+| ![](btl/btl_edge_round_stored.png) | ![](btl/btl_edge_round.png) | **Round log**<br>[btl_edge_round.btlx](btl_edge_round.btlx)<br>`Outline` on RS 5 (2 arcs), `JackRafterCut`, `Drilling` |
+| ![](btl/btl_edge_profile_stored.png) | ![](btl/btl_edge_profile.png) | **Profile**<br>[btl_edge_profile.btlx](btl_edge_profile.btlx)<br>`Outline` on RS 5 (8 lines), `JackRafterCut`, `Drilling` |
+| ![](btl/btl_edge_variable_stored.png) | ![](btl/btl_edge_variable.png) | **Tapered beam**<br>[btl_edge_variable.btlx](btl_edge_variable.btlx)<br>`Outline` `DualContour` on RS 5, `JackRafterCut`, `Drilling` |
+| ![](btl/btl_edge_curved_stored.png) | ![](btl/btl_edge_curved.png) | **Curved glulam**<br>[btl_edge_curved.btlx](btl_edge_curved.btlx)<br>`FreeSurface`, `JackRafterCut`, blind `Drilling`, `Shape` |
+| ![](btl/btl_edge_raw_stored.png) | ![](btl/btl_edge_raw.png) | **Scanned fork**<br>[btl_edge_raw.btlx](btl_edge_raw.btlx)<br>`Rawpart` mesh, 3 `JackRafterCut`, `Drilling` |
+| ![](btl/btl_beveled_plate_stored.png) | ![](btl/btl_beveled_plate.png) | **Bevelled plate**<br>[btl_beveled_plate.btlx](btl_beveled_plate.btlx)<br>`Outline` `DualContour`, `Aperture` with arcs, `Drilling` |
+| ![](btl/btl_face_curved_stored.png) | ![](btl/btl_face_curved.png) | **Curved shell**<br>[btl_face_curved.btlx](btl_face_curved.btlx)<br>`FreeSurface`, `JackRafterCut` on plane 100, blind `Drilling` |
+| ![](btl/btl_node_block_stored.png) | ![](btl/btl_node_block.png) | **Block**<br>[btl_node_block.btlx](btl_node_block.btlx)<br>`Outline` `DualContour`, `JackRafterCut`, `MillContour`, `Drilling` |
+| ![](btl/btl_column_support_stored.png) | ![](btl/btl_column_support.png) | **Column on a support**<br>[btl_column_support.btlx](btl_column_support.btlx)<br>blind `Drilling` counterbore on RS 5, 3 pin `Drilling` |
+| ![](btl/btl_joint_pin_stored.png) | ![](btl/btl_joint_pin.png) | **Headed pins**<br>[btl_joint_pin.btlx](btl_joint_pin.btlx)<br>4 counterbores + 4 shanks, 4 blind end-grain `Drilling` |
+| ![](btl/btl_connector_wedge_stored.png) | ![](btl/btl_connector_wedge.png) | **Wooden wedge**<br>[btl_connector_wedge.btlx](btl_connector_wedge.btlx)<br>2 beams with `MillContour` housings, wedge `Part` with `Outline` |
 
-## Stored Geometry & Machined `BRep` Showcase {#fab_showcase}
+### Plates
 
-Every row below renders **strictly what the downloadable `.btlx` file stores**:
-
-- **Left (`Stored in BTLx`)**: Parsed **directly from the downloadable `.btlx` XML file** at its assembled `<Transformation><Position>` — showing each `<Part Length Height Width>` reference stock box `[0, L] × [0, H] × [0, W]` (and `<Rawpart>` mesh where present), its **`PartRef` RGB coordinate triad** at `<ReferencePoint>` (`Red = +X / Length`, `Green = +Y / Height`, `Blue = +Z / Width`), warm-brown **`<Outlines><Outline>` & `<Apertures><Aperture>` contour curves**, steel-blue **`<FreeSurface>` NURBS `(u, v)` surface grids**, planar **`<JackRafterCut>` cut sheets**, and warm-brown **`<Drilling>`, `<Lap>`, `<Slot>`, `<MillContour>` cutting volumes**.
-- **Middle (`Machined Solid`)**: `WoodBtl::machined_session()` — the boolean result (`Stock ∩ Outlines − Processings`) reconstructed directly from those stored BTLx tags as watertight analytic NURBS `BRep`s (exploded on multi-part joints so internal mating surfaces are visible, with wooden connector `<Part>`s in warm brown).
-
-### Elements & Reference Processings
-
-| Stored in BTLx (`Stock + Processings`) | Machined Solid (`Stock − Processings`) | Element Class, File & Stored Tags |
+| Stored in the file | Machined | File and stored features |
 |---|---|---|
-| ![](btl/btl_beam_cut_drill_stored.png) | ![](btl/btl_beam_cut_drill.png) | **`EdgeStraightElement` (Rectangular)** + `JointCutPlaneElement` + `JointElement::drill`<br>[btl_beam_cut_drill.btlx](btl_beam_cut_drill.btlx) · [Open in BTL Web Viewer](https://btlwebviewer.lignocam.com/)<br>1 `<Part>` (`120 × 120` section): compound `<JackRafterCut>` end plane and inclined through `<Drilling DepthLimited="no">`. |
-| ![](btl/btl_edge_round_stored.png) | ![](btl/btl_edge_round.png) | **`EdgeStraightElement` (Round)**<br>[btl_edge_round.btlx](btl_edge_round.btlx) · [Open in BTL Web Viewer](https://btlwebviewer.lignocam.com/)<br>1 `<Part>` (Ø170 mm round log inside `170 × 170` reference box): 2-`<Arc>` circular `<Outline ReferencePlaneID="5" Process="yes">`, compound `<JackRafterCut>` end bevel, and 2 orthogonal cross `<Drilling>` bores. |
-| ![](btl/btl_edge_profile_stored.png) | ![](btl/btl_edge_profile.png) | **`EdgeStraightElement` (Profile)**<br>[btl_edge_profile.btlx](btl_edge_profile.btlx) · [Open in BTL Web Viewer](https://btlwebviewer.lignocam.com/)<br>1 `<Part>` (`profile_t` `220 × 200` section): 8-`<Line>` `<Outline ReferencePlaneID="5" Process="yes"><Contour>`, angled `<JackRafterCut>` end cut, and web `<Drilling>` bore. |
-| ![](btl/btl_edge_variable_stored.png) | ![](btl/btl_edge_variable.png) | **`EdgeVariableElement` (Tapered Beam)**<br>[btl_edge_variable.btlx](btl_edge_variable.btlx) · [Open in BTL Web Viewer](https://btlwebviewer.lignocam.com/)<br>1 `<Part>` (`160 × 260` tapering to `115 × 155`): `<Outline ReferencePlaneID="5" Process="yes"><DualContour>` (`<PrincipalContour>` + `<AssociatedContour>`), end `<JackRafterCut>`, and cross `<Drilling>`. |
-| ![](btl/btl_edge_curved_stored.png) | ![](btl/btl_edge_curved.png) | **`EdgeCurvedElement` (Curved Glulam Arch)**<br>[btl_edge_curved.btlx](btl_edge_curved.btlx) · [Open in BTL Web Viewer](https://btlwebviewer.lignocam.com/)<br>2 `<Part>`s (`110 × 160` curved glulam ribs): `<FreeSurface>` NURBS boundary patches, crown `<JackRafterCut>` trims, blind `centred_pins` `<Drilling DepthLimited="yes">` bores, and `<Shape>`. |
-| ![](btl/btl_edge_raw_stored.png) | ![](btl/btl_edge_raw.png) | **`EdgeRawElement` (Scanned Tree Fork)**<br>[btl_edge_raw.btlx](btl_edge_raw.btlx) · [Open in BTL Web Viewer](https://btlwebviewer.lignocam.com/)<br>`<Rawparts><Rawpart PartType="blank"><Shape><PartRefs>` linking the scanned spruce fork mesh (`raw_fork_1`) to `<Part>`, trimmed by 3 butt/stem/branch `<JackRafterCut>`s and a cross `<Drilling>`. |
-| ![](btl/btl_beveled_plate_stored.png) | ![](btl/btl_beveled_plate.png) | **`FacePlanarElement` (Beveled Plate)**<br>[btl_beveled_plate.btlx](btl_beveled_plate.btlx) · [Open in BTL Web Viewer](https://btlwebviewer.lignocam.com/)<br>1 `<Part>` (`300 × 40 × 400`): continuous `<Outline ReferencePlaneID="3"><DualContour>` beveled outer perimeter, `<Apertures><Aperture><Contour>` window cutout with Ø10 mm `<Arc>` corner reliefs, and through `<Drilling>`. |
-| ![](btl/btl_face_curved_stored.png) | ![](btl/btl_face_curved.png) | **`FaceCurvedElement` (Curved Shell / Barrel Vault)**<br>[btl_face_curved.btlx](btl_face_curved.btlx) · [Open in BTL Web Viewer](https://btlwebviewer.lignocam.com/)<br>2 `<Part>`s (`120 mm` thick curved vault strips): `<FreeSurface>` NURBS patches, oblique edge `<JackRafterCut>` on `<UserReferencePlane>`, blind seam `<Drilling DepthLimited="yes">` pin bores, and `<Shape>`. |
-| ![](btl/btl_node_block_stored.png) | ![](btl/btl_node_block.png) | **`NodeBlockElement` (3D Timber Block)**<br>[btl_node_block.btlx](btl_node_block.btlx) · [Open in BTL Web Viewer](https://btlwebviewer.lignocam.com/)<br>1 `<Part>` (`300 × 200 × 300` block): `<Outline ReferencePlaneID="3" Process="yes"><DualContour>` frustum taper + oblique corner `<JackRafterCut>`, blind `<MillContour DepthBounded="yes">` seat pocket with Ø16 mm `<Arc>` reliefs, and through `<Drilling>`. |
-| ![](btl/btl_column_support_stored.png) | ![](btl/btl_column_support.png) | **`NodeSupportElement` + `JointElement::support`**<br>[btl_column_support.btlx](btl_column_support.btlx) · [Open in BTL Web Viewer](https://btlwebviewer.lignocam.com/)<br>1 timber `<Part>` (`NodeSupportElement` steel hardware omitted): blind circular `<Drilling DepthLimited="yes">` counterbore on `RS 5` + 3 blind inclined pin `<Drilling>` bores. |
-| ![](btl/btl_joint_pin_stored.png) | ![](btl/btl_joint_pin.png) | **`JointPinElement` (`headed_pins` Tee Connection)**<br>[btl_joint_pin.btlx](btl_joint_pin.btlx) · [Open in BTL Web Viewer](https://btlwebviewer.lignocam.com/)<br>2 `<Part>`s (`JointPinElement` steel fasteners omitted): 4 blind counterbore `<Drilling>` seats + 4 through shank `<Drilling>`s on `carrier_beam`, and 4 blind end-grain `<Drilling>`s on `tee_joist`. |
-| ![](btl/btl_connector_wedge_stored.png) | ![](btl/btl_connector_wedge.png) | **`JointConnectorPartElement` (Wooden Wedge Connector)**<br>[btl_connector_wedge.btlx](btl_connector_wedge.btlx) · [Open in BTL Web Viewer](https://btlwebviewer.lignocam.com/)<br>3 `<Part>`s: `left_beam` and `right_beam` with tapered `<MillContour>` housings (Ø16 mm `<Arc>` reliefs) and pin `<Drilling>`s, plus `wedge_part` with `<Outline ReferencePlaneID="5" Process="yes"><Contour>` and cross `<Drilling>`. |
+| ![](btl/btl_plate_top_side_90_stored.png) | ![](btl/btl_plate_top_side_90.png) | **Tenons, 90°**<br>[btl_plate_top_side_90.btlx](btl_plate_top_side_90.btlx)<br>sharp `Outline` on the upright, 3 `Aperture` with arcs on the base |
+| ![](btl/btl_plate_top_side_60_stored.png) | ![](btl/btl_plate_top_side_60.png) | **Tenons, 60°**<br>[btl_plate_top_side_60.btlx](btl_plate_top_side_60.btlx)<br>`Outline` `DualContour` on the upright, 3 tilted `Aperture` `DualContour` |
+| ![](btl/btl_plate_inplane_butterfly_stored.png) | ![](btl/btl_plate_inplane_butterfly.png) | **Butterfly keys**<br>[btl_plate_inplane_butterfly.btlx](btl_plate_inplane_butterfly.btlx)<br>2 plates with housings in the `Outline`, 2 key `Part`s |
+| ![](btl/btl_plate_outplane_fingers_stored.png) | ![](btl/btl_plate_outplane_fingers.png) | **Fingers, 90° fold**<br>[btl_plate_outplane_fingers.btlx](btl_plate_outplane_fingers.btlx)<br>`Outline` and `Outline` `DualContour` with arcs |
+| ![](btl/btl_slotted_truss_node_stored.png) | ![](btl/btl_slotted_truss_node.png) | **Slotted gusset**<br>[btl_slotted_truss_node.btlx](btl_slotted_truss_node.btlx)<br>`Slot` + `Drilling` on chord and web, gusset `Part` |
 
-### Plate & Gusset Joinery
+### Beams
 
-| Stored in BTLx (`Stock + Processings`) | Machined Solid (`Stock − Processings`) | File & Stored Tags |
+| Stored in the file | Machined | File and stored features |
 |---|---|---|
-| ![](btl/btl_plate_top_side_90_stored.png) | ![](btl/btl_plate_top_side_90.png) | **Orthogonal Plate Tenons (90°)**<br>[btl_plate_top_side_90.btlx](btl_plate_top_side_90.btlx) · [Open in BTL Web Viewer](https://btlwebviewer.lignocam.com/)<br>2 `<Part>`s: continuous sharp 16-`<Line>` `<Outline><Contour>` on `upright` (`0` `<Arc>`s) and `<Outline><Contour>` + 3 `<Apertures><Aperture><Contour>` mortises on `base` (`12` Ø10 mm dogbones = `24` `<Arc>`s). |
-| ![](btl/btl_plate_top_side_60_stored.png) | ![](btl/btl_plate_top_side_60.png) | **Inclined Plate Tenons (60°)**<br>[btl_plate_top_side_60.btlx](btl_plate_top_side_60.btlx) · [Open in BTL Web Viewer](https://btlwebviewer.lignocam.com/)<br>2 `<Part>`s: single continuous 16-`<Line>` `<Outline><DualContour>` on `upright` (all 3 tenons + 60° shoulder/top bevels), and `<Outline><Contour>` + 3 ruled `<Apertures><Aperture><DualContour>` mortises (`PrincipalContour` + `AssociatedContour` with tilted Ø10 mm `<Arc>`s) on `base`. |
-| ![](btl/btl_plate_inplane_butterfly_stored.png) | ![](btl/btl_plate_inplane_butterfly.png) | **In-Plane Plate Butterfly Keys**<br>[btl_plate_inplane_butterfly.btlx](btl_plate_inplane_butterfly.btlx) · [Open in BTL Web Viewer](https://btlwebviewer.lignocam.com/)<br>4 `<Part>`s: 2 plates with continuous `<Outline><Contour>` half-butterfly edge housings (tangent-flank Ø10 mm `<Arc>` reliefs) + 2 tight-oriented wooden double-dovetail key `<Part>`s each cut as one continuous `<Outline><Contour>`. |
-| ![](btl/btl_plate_outplane_fingers_stored.png) | ![](btl/btl_plate_outplane_fingers.png) | **Out-of-Plane Plate Fingers**<br>[btl_plate_outplane_fingers.btlx](btl_plate_outplane_fingers.btlx) · [Open in BTL Web Viewer](https://btlwebviewer.lignocam.com/)<br>2 `<Part>`s: continuous merged `<Outline><Contour>` and `<Outline><DualContour>` finger perimeters with Ø10 mm `<Arc>` corner reliefs on both plates along the 90° folded seam. |
-| ![](btl/btl_slotted_truss_node_stored.png) | ![](btl/btl_slotted_truss_node.png) | **Slotted Gusset Plate Truss Node**<br>[btl_slotted_truss_node.btlx](btl_slotted_truss_node.btlx) · [Open in BTL Web Viewer](https://btlwebviewer.lignocam.com/)<br>3 `<Part>`s: axial `<Slot>` kerfs and dowel `<Drilling>` bores on `chord` and `web`, plus tight-oriented `connector_gusset` plate `<Part>` with continuous `<Outline>` and matching `<Drilling>` pattern. |
+| ![](btl/btl_half_lap_splice_stored.png) | ![](btl/btl_half_lap_splice.png) | **Half-lap splice**<br>[btl_half_lap_splice.btlx](btl_half_lap_splice.btlx)<br>`Lap` on RS 1 and RS 3 |
+| ![](btl/btl_dovetail_half_lap_stored.png) | ![](btl/btl_dovetail_half_lap.png) | **Dovetail half-lap**<br>[btl_dovetail_half_lap.btlx](btl_dovetail_half_lap.btlx)<br>`Lap` + `MillContour` on the tail, blind `MillContour` on the carrier |
+| ![](btl/btl_notched_oblique_thrust_stored.png) | ![](btl/btl_notched_oblique_thrust.png) | **Oblique thrust notch**<br>[btl_notched_oblique_thrust.btlx](btl_notched_oblique_thrust.btlx)<br>`JackRafterCut` on the strut, V-notch `MillContour` on the beam |
+| ![](btl/btl_chidori_puzzle_stored.png) | ![](btl/btl_chidori_puzzle.png) | **Chidori**<br>[btl_chidori_puzzle.btlx](btl_chidori_puzzle.btlx)<br>`Lap` + `MillContour`, `FreeContour` manual + `Shape` on the post |
 
-### Beam Joinery Compendium
+## Questions and answers {#fab_qa}
 
-| Stored in BTLx (`Stock + Processings`) | Machined Solid (`Stock − Processings`) | File & Stored Tags |
-|---|---|---|
-| ![](btl/btl_half_lap_splice_stored.png) | ![](btl/btl_half_lap_splice.png) | **Half-Lap Splice**<br>[btl_half_lap_splice.btlx](btl_half_lap_splice.btlx) · [Open in BTL Web Viewer](https://btlwebviewer.lignocam.com/)<br>2 `<Part>`s: parametric `<Lap>` steps across full beam width on `RS 1` and `RS 3` with `<MachiningLimits>`. |
-| ![](btl/btl_dovetail_half_lap_stored.png) | ![](btl/btl_dovetail_half_lap.png) | **Stopped Dovetail Half-Lap**<br>[btl_dovetail_half_lap.btlx](btl_dovetail_half_lap.btlx) · [Open in BTL Web Viewer](https://btlwebviewer.lignocam.com/)<br>2 `<Part>`s: `<Lap>` + symmetric `Depth="60"` `<MillContour>` shoulder cuts on the male dovetail beam, and a blind `<MillContour>` (`DepthBounded="yes"`, `Depth="60"`) with Ø16 mm tangent-flank `<Arc>` reliefs on the carrier beam. |
-| ![](btl/btl_notched_oblique_thrust_stored.png) | ![](btl/btl_notched_oblique_thrust.png) | **Notched Oblique Thrust Joint**<br>[btl_notched_oblique_thrust.btlx](btl_notched_oblique_thrust.btlx) · [Open in BTL Web Viewer](https://btlwebviewer.lignocam.com/)<br>2 `<Part>`s: angled `<JackRafterCut>` heel/toe planes on the tight-bounded inclined strut and an open two-plane V-notch `<MillContour>` across the carrier beam. |
-| ![](btl/btl_chidori_puzzle_stored.png) | ![](btl/btl_chidori_puzzle.png) | **Chidori Three-Way Interlocking Node**<br>[btl_chidori_puzzle.btlx](btl_chidori_puzzle.btlx) · [Open in BTL Web Viewer](https://btlwebviewer.lignocam.com/)<br>3 `<Part>`s: `<Lap>` + `<MillContour>` housings on the horizontal beams and `<FreeContour ReferencePlaneID="4" Recess="manual">` paired with `<Shape><IndexedFaceSet>` for the preserved cylindrical post on `chidori_puzzle_c`. |
+**Why does a lying beam have its "up" along Y and not Z?**
+Because the part frame is fixed by BTLx: X is the Length, Y the Height, Z the Width. The `<Transformation>` turns this frame into the project, where `wood` uses Z-up. For the beam in section 1, `<YVector>` is project `(0, 0, 1)`: the part's Height points up.
 
-## Element & Joinery BTLx 2.2 Mapping {#fab_mapping}
+**On the top face RS 3, why does +Y point to the back of the beam?**
+Because +Z of every face must point out of the wood. On the top face "out" is up (`+Y` of the part), and with X along the beam the only right-handed choice for the face's Y is towards the back (`−Z` of the part). Looking down on the top face from outside, the origin is at the front left — just like reading a drawing.
 
-### Timber Elements
+**A hole on the bottom face has `Inclination = 90`. Does it go down?**
+No. Every face measures depth **into the wood**, along its own −Z. On RS 1 the face's +Z points down (out of the bottom), so the hole goes **up** into the beam.
 
-| Element Class | Stored BTLx 2.2 Tags |
-|---|---|
-| `EdgeStraightElement` (rectangular) | `<Part Length Height Width>` + `<JackRafterCut>` + hosted `<Processings>` |
-| `EdgeStraightElement` (round) | `<Part>` + 2-`<Arc>` circular `<Outline ReferencePlaneID="5" Process="yes">` + `<Processings>` |
-| `EdgeStraightElement` (profile) | `<Part>` + `<Outline ReferencePlaneID="5" Process="yes"><Contour>` |
-| `EdgeVariableElement` | `<Part>` + `<Outline ReferencePlaneID="5" Process="yes"><DualContour>` |
-| `EdgeCurvedElement` | `<Part>` + `<FreeSurface>` NURBS patches + hosted `<Processings>` |
-| `EdgeRawElement` | `<Rawparts><Rawpart PartType="blank"><Shape><PartRefs>` + `<Part>` |
-| `FacePlanarElement` | `<Part Height=thickness>` + `<Outline ReferencePlaneID="3">` (`<Contour>` / `<DualContour>`) + `<Apertures>` |
-| `FaceCurvedElement` | `<Part>` + `<FreeSurface>` NURBS patches + boundary `<Processings>` |
-| `NodeBlockElement` | `<Part>` + `<JackRafterCut>` / `<MillContour>` / `<FreeContour>` (+ `<Shape>` when `Recess="manual"`) |
-| `NodeSupportElement` | Non-timber hardware (omitted from `<Parts>`); its `JointElement::support` emits `<Drilling>` counterbore + pin bores on the hosted column |
-| `JointPinElement` | Fastener hardware (omitted from `<Parts>`); emits blind/through `<Drilling>` bores and counterbores on target `<Part>`s |
-| `JointConnectorPartElement` | Separate `<Part>` per wooden wedge, spline, butterfly key, or gusset plate + housings/slots/bores on target `<Part>`s |
+**Why are a counterbore and its shank two separate `<Drilling>`s?**
+A `<Drilling>` has one diameter. A stepped hole is two holes on the same axis: a short blind one (`DepthLimited="yes"`) with the large diameter, and a through one with the small diameter.
 
-### Plate & Beam Joinery
-
-| Joint Family | Representative Constructors | Stored BTLx 2.2 Geometry |
-|---|---|---|
-| Plate Top-to-Side (`90°`) | `top_side_three_tenons`, `top_side_tenons`, `top_side_dense_tenons`, `top_side_snap_fit` | Sharp male `<Outline><Contour>` (`0` `<Arc>`s) + female `<Aperture><Contour>` with Ø10 mm `<Arc>` reliefs |
-| Plate Top-to-Side (`≠ 90°`, Annen) | `top_side_three_tenons` (`θ ≠ 90°`), `top_side_annen_tenons`, `top_side_milled_wedge` | `<Outline><DualContour>` + `<Aperture><DualContour>` / `<MillContour><DualContour>` (`PrincipalContour` + `AssociatedContour`) with tilted Ø10 mm `<Arc>`s |
-| Plate Side-to-Side In-Plane | `side_side_inplane_three_fingers`, `dovetails`, `butterfly_keys`, `tooth_keys` | `<Outline><Contour>` (+ `<MillContour>` blind pockets) with Ø10 mm `<Arc>` reliefs + separate wooden key `<Part>`s (`<Outline><Contour>`) |
-| Plate Side-to-Side Out-of-Plane | `side_side_outplane_fingers`, `graded_fingers`, `miter_tenon`, `annen_fingers` | `<Outline><Contour>` / `<Outline><DualContour>` (+ `<MillContour><DualContour>`) mitered finger perimeters |
-| Plate Rotated, Cross & Top-to-Top | `side_side_rotated_*`, `JointVidyElement::folded_double_layer_node`, `cross_*`, `top_top_*`, `border` | `<JackRafterCut>`, `<SawContour>` / `<Outline>`, spline key `<Part>`s, and `<Drilling>` bore arrays |
-| Beam Butts & Laps | `butt*`, `half_lap_splice`, `cross_half_lap` | `<JackRafterCut>` and `<Lap>` with `<MachiningLimits>` |
-| Beam Gussets, Keys & Pins | `node_plate` + `slotted_plate`, `let_in_plate` + `rectangle_plate`, `butterfly_key`, `wedge`, `keyed_lierne`, `*_pins` | `<Slot>`, `<Drilling>`, dogboned `<MillContour>` housings, and connector `<Part>`s |
-| 407-Design Beam Compendium (`data/joints/*.yaml`) | `JointBeamElement::from_library(...)` | All 407 records validated against `BTLx_2_2_0.xsd` (`<JackRafterCut>`, `<Lap>`, `<Slot>`, `<Drilling>`, `<MillContour>` with Ø16 mm `<Arc>` reliefs, and `<FreeContour Recess="manual">` + `<Shape>` where blind undercuts or internal posts exist) |
+**My plate is cut in one continuous contour. Does BTLx store it as many small cuts?**
+No. A plate's whole perimeter, tenons and fingers included, is **one** `<Outline>`; mortises and windows are `<Aperture>`s. The machine follows each contour in one pass.
