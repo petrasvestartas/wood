@@ -328,7 +328,7 @@ set(WOOD_TEMPLATE_TARGETS ON)
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR})
 foreach(template IN ITEMS
     chevron reciprocal plaited cross module folding_flat folding_cylindrical folding_developable vidy
-    floor frame grid truss vault tiling loft_panels translation_shells delorme)
+    floor frame grid truss vault loft_panels translation_shells delorme)
     if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/templates/${template}/CMakeLists.txt")
         add_subdirectory(templates/${template})
     else()

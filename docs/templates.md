@@ -64,10 +64,6 @@ held by wood as a submodule under `templates/`: its code, examples and tests liv
     <img src="card_vault.gif" alt="Vault">
     <span class="wood-card-title">Vault</span>
   </a>
-  <a class="wood-card" href="templates_tiling.html" data-repo="template_tiling">
-    <img src="card_tiling.gif" alt="Tiling">
-    <span class="wood-card-title">Tiling</span>
-  </a>
   <a class="wood-card" href="templates_plaited.html" data-repo="template_plaited">
     <img src="card_plaited.gif" alt="Plaited">
     <span class="wood-card-title">Plaited</span>
@@ -126,7 +122,7 @@ flowchart LR
 | [template_module](https://github.com/petrasvestartas/template_module) | template_cross |
 | [template_folding_flat](https://github.com/petrasvestartas/template_folding_flat) | wood |
 | [template_vidy](https://github.com/petrasvestartas/template_vidy) | template_folding_flat |
-| [template_folding_cylindrical](https://github.com/petrasvestartas/template_folding_cylindrical), [template_folding_developable](https://github.com/petrasvestartas/template_folding_developable), [template_floor](https://github.com/petrasvestartas/template_floor), [template_frame](https://github.com/petrasvestartas/template_frame), [template_grid](https://github.com/petrasvestartas/template_grid), [template_truss](https://github.com/petrasvestartas/template_truss), [template_vault](https://github.com/petrasvestartas/template_vault), [template_tiling](https://github.com/petrasvestartas/template_tiling), [template_loft_panels](https://github.com/petrasvestartas/template_loft_panels), [template_translation_shells](https://github.com/petrasvestartas/template_translation_shells), [template_delorme](https://github.com/petrasvestartas/template_delorme) | wood |
+| [template_folding_cylindrical](https://github.com/petrasvestartas/template_folding_cylindrical), [template_folding_developable](https://github.com/petrasvestartas/template_folding_developable), [template_floor](https://github.com/petrasvestartas/template_floor), [template_frame](https://github.com/petrasvestartas/template_frame), [template_grid](https://github.com/petrasvestartas/template_grid), [template_truss](https://github.com/petrasvestartas/template_truss), [template_vault](https://github.com/petrasvestartas/template_vault), [template_loft_panels](https://github.com/petrasvestartas/template_loft_panels), [template_translation_shells](https://github.com/petrasvestartas/template_translation_shells), [template_delorme](https://github.com/petrasvestartas/template_delorme) | wood |
 
 To work on one template alone:
 
@@ -154,7 +150,6 @@ ctest --test-dir build --output-on-failure
 - @subpage templates_timber_floor
 - @subpage templates_truss
 - @subpage templates_vault
-- @subpage templates_tiling
 - @subpage templates_plaited
 - @subpage templates_vidy
 - @subpage templates_delorme

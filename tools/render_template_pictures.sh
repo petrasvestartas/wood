@@ -4,7 +4,7 @@
 # reads these lines to prove every picture on a page is made here.
 #
 #   bash tools/render_template_pictures.sh            every family
-#   bash tools/render_template_pictures.sh module     one family: shells, loft_panels, folding, cylindrical_folding, developable_folding, chevron, cross, reciprocal, module, timber_floor, grid, frame, vault, tiling, plaited, vidy, delorme, truss or bow
+#   bash tools/render_template_pictures.sh module     one family: shells, loft_panels, folding, cylindrical_folding, developable_folding, chevron, cross, reciprocal, module, timber_floor, grid, frame, vault, plaited, vidy, delorme, truss or bow
 #
 # PYTHON names the interpreter that runs the renderer (python3 by default, python on Windows). SHOT_PORT_BASE moves the Chrome ports off 9333.
 set -euo pipefail
@@ -270,24 +270,6 @@ if [ "$FAMILY" = all ] || [ "$FAMILY" = vault ]; then
     "${RENDER[@]}" --scene "$VAULT13_SCENE" --view bottom --name calgary_blocks_bottom templates_vault_13_calgary_dual_shell calgary_blocks
     "${RENDER[@]}" --scene "$VAULT13_SCENE" --view bottom --name calgary_chamfered_bottom templates_vault_13_calgary_dual_shell calgary_chamfered
     "${RENDER[@]}" --scene "$VAULT13_SCENE" --view bottom --name calgary_bevelled_bottom templates_vault_13_calgary_dual_shell calgary_bevelled
-fi
-
-if [ "$FAMILY" = all ] || [ "$FAMILY" = tiling ]; then
-    SAIL_SCENE="$(mktemp -d)/sail.pb"
-    "${RENDER[@]}" --scene "$SAIL_SCENE" --name all templates_tiling_1_sail_vault lips+web_0+web_1
-    "${RENDER[@]}" --scene "$SAIL_SCENE" --view front --name front templates_tiling_1_sail_vault lips+web_0+web_1
-    "${RENDER[@]}" --scene "$SAIL_SCENE" --view top --name plan templates_tiling_1_sail_vault lips+web_0
-    "${RENDER[@]}" --scene "$SAIL_SCENE" --view top --name second_layer templates_tiling_1_sail_vault lips+web_1
-    "${RENDER[@]}" --scene "$SAIL_SCENE" --name first_layer templates_tiling_1_sail_vault lips+web_0
-    "${RENDER[@]}" --scene "$SAIL_SCENE" --name lips templates_tiling_1_sail_vault surface+lips
-    "${RENDER[@]}" --scene "$SAIL_SCENE" templates_tiling_1_sail_vault surface
-    GUASTAVINO_SCENE="$(mktemp -d)/guastavino.pb"
-    GUASTAVINO=layer_0+layer_1
-    "${RENDER[@]}" --scene "$GUASTAVINO_SCENE" --name all templates_tiling_2_guastavino_vault "$GUASTAVINO"
-    "${RENDER[@]}" --scene "$GUASTAVINO_SCENE" --view front --name front templates_tiling_2_guastavino_vault "$GUASTAVINO"
-    "${RENDER[@]}" --scene "$GUASTAVINO_SCENE" --view top --name plan templates_tiling_2_guastavino_vault "$GUASTAVINO"
-    "${RENDER[@]}" --scene "$GUASTAVINO_SCENE" --name first_layer templates_tiling_2_guastavino_vault layer_0
-    "${RENDER[@]}" --scene "$GUASTAVINO_SCENE" templates_tiling_2_guastavino_vault intrados
 fi
 
 if [ "$FAMILY" = all ] || [ "$FAMILY" = plaited ]; then

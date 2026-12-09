@@ -54,10 +54,6 @@
 	path = templates/vault
 	url = https://github.com/petrasvestartas/template_vault.git
 	branch = main
-[submodule "templates/tiling"]
-	path = templates/tiling
-	url = https://github.com/petrasvestartas/template_tiling.git
-	branch = main
 [submodule "templates/loft_panels"]
 	path = templates/loft_panels
 	url = https://github.com/petrasvestartas/template_loft_panels.git
